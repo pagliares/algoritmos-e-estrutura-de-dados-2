@@ -1,0 +1,177 @@
+"""Gera as figuras do livro.
+
+Uso:  python3 scripts/gerar_figuras_livro.py
+Saída: livro/figuras/*.svg
+
+As figuras têm fundo claro próprio, para funcionarem no modo claro, no modo
+escuro e no PDF. O texto usa DejaVu Sans Mono, que já vem com o Typst do Quarto.
+Só usa a biblioteca padrão.
+"""
+from html import escape
+from pathlib import Path
+
+SAIDA = Path(__file__).resolve().parent.parent / "livro" / "figuras"
+
+TINTA = "#20090f"      # texto e contornos
+SUAVE = "#62575a"      # rótulos secundários
+VINHO = "#62182d"      # setas e referências
+CELULA = "#f6dfe6"     # nó
+VAZIA = "#ffffff"      # nome ou posição livre
+DESTAQUE = "#ffc857"   # o que merece atenção
+FUNDO = "#fcf6f8"
+FONTE = "'DejaVu Sans Mono', Menlo, Consolas, monospace"
+
+
+class Figura:
+    def __init__(self, largura, altura, descricao):
+        self.largura, self.altura, self.descricao = largura, altura, descricao
+        self.partes = []
+
+    def texto(self, x, y, conteudo, tamanho=16, cor=TINTA, ancora="middle", negrito=False):
+        peso = ' font-weight="bold"' if negrito else ""
+        self.partes.append(
+            f'<text x="{x}" y="{y}" font-size="{tamanho}" fill="{cor}" '
+            f'text-anchor="{ancora}"{peso}>{escape(str(conteudo))}</text>')
+
+    def caixa(self, x, y, largura, altura, fundo=CELULA, raio=0, tracejado=False):
+        traco = ' stroke-dasharray="5 4"' if tracejado else ""
+        self.partes.append(
+            f'<rect x="{x}" y="{y}" width="{largura}" height="{altura}" rx="{raio}" '
+            f'fill="{fundo}" stroke="{TINTA}" stroke-width="1.5"{traco}/>')
+
+    def celula(self, x, y, conteudo="", largura=64, altura=46, fundo=CELULA, tamanho=18):
+        self.caixa(x, y, largura, altura, fundo)
+        if conteudo != "":
+            self.texto(x + largura / 2, y + altura / 2 + tamanho * 0.36, conteudo, tamanho)
+
+    def circulo(self, x, y, conteudo, fundo=CELULA, raio=24):
+        self.partes.append(
+            f'<circle cx="{x}" cy="{y}" r="{raio}" fill="{fundo}" '
+            f'stroke="{TINTA}" stroke-width="1.5"/>')
+        self.texto(x, y + 6.5, conteudo, 18)
+
+    def linha(self, x1, y1, x2, y2, cor=VINHO, espessura=2, seta=True, tracejado=False):
+        ponta = ' marker-end="url(#ponta)"' if seta else ""
+        traco = ' stroke-dasharray="4 5"' if tracejado else ""
+        self.partes.append(
+            f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{cor}" '
+            f'stroke-width="{espessura}"{traco}{ponta}/>')
+
+    def ponto(self, x, y):
+        self.partes.append(f'<circle cx="{x}" cy="{y}" r="4.5" fill="{VINHO}"/>')
+
+    def salvar(self, nome):
+        svg = (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.largura} {self.altura}" '
+            f'width="{self.largura}" height="{self.altura}" role="img" font-family="{FONTE}">\n'
+            f"<title>{escape(self.descricao)}</title>\n"
+            '<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" '
+            f'markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="{VINHO}"/></marker></defs>\n'
+            f'<rect width="{self.largura}" height="{self.altura}" rx="10" fill="{FUNDO}"/>\n'
+            + "\n".join(self.partes) + "\n</svg>\n")
+        SAIDA.mkdir(parents=True, exist_ok=True)
+        (SAIDA / nome).write_text(svg, encoding="utf-8")
+
+
+def ligar_circulos(f, x1, y1, x2, y2, raio=24):
+    """Seta da borda de um nó redondo até a borda do outro."""
+    dx, dy = x2 - x1, y2 - y1
+    d = (dx * dx + dy * dy) ** 0.5
+    f.linha(round(x1 + dx * raio / d, 1), round(y1 + dy * raio / d, 1),
+            round(x2 - dx * (raio + 2) / d, 1), round(y2 - dy * (raio + 2) / d, 1))
+
+
+def suporte():
+    f = Figura(860, 440, "Árvore de atendimento com três perguntas e quatro soluções")
+    larg, alt = 230, 56
+    # centro x, topo y, linhas do texto, é solução?
+    nos = {
+        "ligado": (300, 24, ["O modem", "está ligado?"], False),
+        "ligue": (140, 134, ["Ligue o modem", "na tomada"], True),
+        "wifi": (460, 134, ["O Wi-Fi aparece", "no celular?"], False),
+        "modem": (300, 244, ["Reinicie", "o modem"], True),
+        "outro": (620, 244, ["Outro aparelho", "navega?"], False),
+        "tecnico": (460, 354, ["Chame", "o técnico"], True),
+        "celular": (725, 354, ["Reinicie", "o celular"], True),
+    }
+    for pai, nao, sim in (("ligado", "ligue", "wifi"), ("wifi", "modem", "outro"),
+                          ("outro", "tecnico", "celular")):
+        x, y = nos[pai][0], nos[pai][1] + alt
+        for filho, rotulo, lado in ((nao, "não", -1), (sim, "sim", 1)):
+            xf, yf = nos[filho][0], nos[filho][1]
+            f.linha(x + 40 * lado, y, xf, yf - 2)
+            meio = (x + 40 * lado + xf) / 2
+            f.texto(meio + 20 * lado, (y + yf) / 2, rotulo, 14, SUAVE,
+                    "end" if lado < 0 else "start")
+    for x, y, linhas, solucao in nos.values():
+        f.caixa(x - larg / 2, y, larg, alt, DESTAQUE if solucao else CELULA, raio=8)
+        f.texto(x, y + 24, linhas[0], 15)
+        f.texto(x, y + 43, linhas[1], 15)
+    f.salvar("1-1-suporte.svg")
+
+
+def vocabulario():
+    f = Figura(860, 420, "Árvore com sete nós, de A a G, em quatro níveis, com altura 3")
+    niveis = [56, 156, 256, 356]
+    pos = {"A": (470, 0), "B": (330, 1), "C": (610, 1), "D": (250, 2),
+           "E": (410, 2), "F": (690, 2), "G": (340, 3)}
+    for k, y in enumerate(niveis):
+        f.linha(120, y, 830, y, "#dccbd0", 1, seta=False, tracejado=True)
+        f.texto(30, y + 5, f"nível {k}", 15, SUAVE, "start")
+    centro = lambda n: (pos[n][0], niveis[pos[n][1]])
+    for pai, filho in ("AB", "AC", "BD", "BE", "CF", "EG"):
+        ligar_circulos(f, *centro(pai), *centro(filho))
+    for n in pos:
+        f.circulo(*centro(n), n, DESTAQUE if n in "DFG" else CELULA)
+    f.texto(506, 44, "raiz", 14, SUAVE, "start")
+    f.texto(206, 284, "folha", 14, SUAVE, "middle")
+    f.texto(726, 284, "folha", 14, SUAVE, "start")
+    f.texto(376, 384, "folha", 14, SUAVE, "start")
+    f.salvar("1-1-vocabulario.svg")
+
+
+def lista_e_arvore():
+    f = Figura(860, 440, "O nó da lista tem uma referência; o nó da árvore tem duas")
+    f.texto(30, 36, "Lista: cada nó tem um próximo", 15, ancora="start", negrito=True)
+    for i, dado in enumerate("ABC"):
+        x = 60 + 190 * i
+        f.celula(x, 56, dado, largura=56)
+        f.celula(x + 56, 56, largura=40)
+        f.ponto(x + 76, 79)
+        f.linha(x + 76, 79, x + 187, 79)
+    f.texto(636, 84, "None", 15, SUAVE, "start")
+
+    f.texto(30, 158, "Árvore binária: cada nó tem dois filhos possíveis", 15,
+            ancora="start", negrito=True)
+
+    def no(x, y, dado):
+        """Nó com centro em x: esquerda, dado e direita."""
+        f.celula(x - 68, y, largura=40)
+        f.celula(x - 28, y, dado, largura=56)
+        f.celula(x + 28, y, largura=40)
+        f.ponto(x - 48, y + 23)
+        f.ponto(x + 48, y + 23)
+
+    def nada(x, y, lado):
+        xp = x + 48 * lado
+        f.linha(xp, y + 23, xp + 12 * lado, y + 76)
+        f.texto(xp + 14 * lado, y + 94, "None", 15, SUAVE)
+
+    a, b, c = (430, 186), (240, 306), (620, 306)
+    no(*a, "A")
+    no(*b, "B")
+    no(*c, "C")
+    f.linha(a[0] - 48, a[1] + 23, b[0], b[1] - 3)
+    f.linha(a[0] + 48, a[1] + 23, c[0], c[1] - 3)
+    for x, y in (b, c):
+        nada(x, y, -1)
+        nada(x, y, 1)
+    f.texto(330, 205, "esquerda", 13, SUAVE, "end")
+    f.texto(530, 205, "direita", 13, SUAVE, "start")
+    f.salvar("1-1-lista-e-arvore.svg")
+
+
+if __name__ == "__main__":
+    for desenhar in (suporte, vocabulario, lista_e_arvore):
+        desenhar()
+    print("Figuras em", SAIDA)

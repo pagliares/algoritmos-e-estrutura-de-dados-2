@@ -3,10 +3,501 @@ title: "1.1 Da lista à árvore"
 subtitle: "Capítulo 1 · Árvores binárias"
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [2](../aulas/aula-02/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha a aula [2](../aulas/aula-02/index.qmd).
 
-## Temas previstos
+A internet da sua casa caiu, e você liga para a operadora. A gravação pergunta se o modem está ligado. Se você responde que não, ela manda ligá-lo na tomada, e a conversa termina. Se responde que sim, vem outra pergunta: o Wi-Fi aparece no celular? A próxima fala depende sempre da sua última resposta.
 
-- Hierarquias
-- Raiz, folha, altura e nível
-- O nó com dois filhos
+Tente guardar esse atendimento em uma lista encadeada. Depois da primeira pergunta, qual é o próximo nó? Há dois candidatos, um para o "não" e outro para o "sim", e o nó da lista só tem lugar para um `proximo`.
+
+A saída é dar ao nó mais uma referência. Com essa pequena mudança, a sequência se ramifica e vira uma **árvore**. Nesta seção, você vai aprender o vocabulário das árvores, criar o nó com dois filhos e programar o atendimento da operadora.
+
+O livro segue o mesmo roteiro do livro de AED I, em cinco etapas: conceito, visualização, previsão, implementação e testes com análise de complexidade. Tenha papel e lápis por perto. Em árvores, desenhar resolve metade do problema.
+
+::: {.callout-note}
+## O que você precisa lembrar de AED I
+Esta seção usa classes, nós e referências. Se precisar, releia a [seção 4.1, Classes, objetos e nós](https://pagliares.github.io/algoritmos-e-estrutura-de-dados-1/livro/4-1-classes-objetos-e-nos.html). A recursão volta na próxima seção, então vale rever também a [seção 2.1, Recursão](https://pagliares.github.io/algoritmos-e-estrutura-de-dados-1/livro/2-1-recursao.html).
+:::
+
+## 1. O conceito
+
+### Sequências e hierarquias
+
+Arrays, listas, pilhas e filas são estruturas **lineares**: cada elemento tem, no máximo, um anterior e um próximo. Elas servem bem para uma rota de entregas ou uma fila de atendimento.
+
+Outros dados não formam uma sequência, e sim uma **hierarquia**, em que um elemento fica acima de vários outros:
+
+- uma pasta contém arquivos e outras pastas;
+- um país se divide em estados, e cada estado, em municípios;
+- uma página da web tem seções, que têm parágrafos, que têm links;
+- uma pergunta do atendimento leva a outras perguntas ou a uma solução.
+
+Uma **árvore** representa uma hierarquia com nós. Cada nó guarda um dado e referências aos nós que estão logo abaixo dele.
+
+### O vocabulário
+
+Os nomes misturam plantas e famílias. Acompanhe na figura, que tem sete nós. Na computação, a árvore cresce para baixo:
+
+![Uma árvore com sete nós. As folhas estão em destaque.](figuras/1-1-vocabulario.svg){fig-alt="A raiz A tem os filhos B e C. O nó B tem os filhos D e E. O nó C tem só o filho direito, F. O nó E tem só o filho esquerdo, G. A está no nível 0, B e C no nível 1, D, E e F no nível 2 e G no nível 3. As folhas são D, F e G." width="90%"}
+
+| Termo | O que é | Na figura |
+|---|---|---|
+| Raiz | o nó do topo, o único sem pai | A |
+| Filho | nó ligado logo abaixo de outro | D e E são filhos de B |
+| Pai | nó ligado logo acima | B é o pai de D e de E |
+| Irmãos | nós com o mesmo pai | D e E |
+| Folha | nó sem filhos | D, F e G |
+| Nó interno | nó com pelo menos um filho | A, B, C e E |
+| Aresta | a ligação entre um pai e um filho | a seta de A para B |
+| Caminho | a sequência de nós que se percorre ao descer | A, B, E, G |
+| Subárvore | um nó com tudo o que está abaixo dele | B, D, E e G |
+
+: {tbl-colwidths="[18,48,34]"}
+
+Duas regras valem para toda árvore com pelo menos um nó:
+
+1. todo nó tem **exatamente um pai**, menos a raiz, que não tem nenhum;
+2. a partir da raiz, chega-se a qualquer nó por **um único caminho**.
+
+Uma consequência ajuda a conferir desenhos: uma árvore com n nós tem **n − 1 arestas**. Cada nó, menos a raiz, está pendurado por exatamente uma. Na figura, são 7 nós e 6 arestas.
+
+### Nível e altura
+
+O **nível** de um nó é o número de arestas da raiz até ele. A raiz está no nível 0, os filhos dela no nível 1, e assim por diante.
+
+A **altura** de uma árvore é o número de arestas do caminho mais longo da raiz até uma folha. É também o maior nível que aparece nela. A árvore da figura tem altura 3, por causa do caminho A, B, E, G.
+
+Podemos falar ainda da altura de um nó: é a altura da subárvore que começa nele. Na figura, B tem altura 2, C tem altura 1 e toda folha tem altura 0. O nível se conta **de cima para baixo**, e a altura, **de baixo para cima**.
+
+::: {.callout-warning}
+## Outros materiais contam diferente
+Alguns autores põem a raiz no nível 1 ou medem a altura em nós, e não em arestas. As contas mudam em uma unidade. Neste livro, a raiz está no nível 0, uma árvore com um só nó tem altura 0 e, por convenção, a árvore vazia tem altura −1.
+:::
+
+### A árvore binária
+
+Em uma **árvore binária**, cada nó tem no máximo dois filhos, e eles têm nome: **esquerdo** e **direito**. O nome importa. Uma raiz só com o filho esquerdo e uma raiz só com o filho direito são duas árvores diferentes, assim como "não" e "sim" são respostas diferentes.
+
+A árvore binária também pode ser definida a partir dela mesma. Uma árvore binária é:
+
+- vazia; ou
+- um nó com um dado e duas árvores binárias menores, a da esquerda e a da direita.
+
+É uma definição recursiva. A árvore vazia é o caso base. Vamos aproveitá-la nas seções [1.2](1-2-percursos.qmd) e [1.3](1-3-algoritmos-recursivos.qmd).
+
+### O nó com dois filhos
+
+O nó da lista encadeada tinha `dado` e `proximo`. O da árvore binária troca `proximo` por duas referências:
+
+```python
+class No:
+    def __init__(self, dado, esquerda=None, direita=None):
+        self.dado = dado
+        self.esquerda = esquerda
+        self.direita = direita
+```
+
+`No("A")` cria uma folha, porque as duas referências começam em `None`. A árvore inteira é representada pela referência à **raiz**, assim como a lista era representada pelo seu início. A árvore vazia é `None`.
+
+## 2. Visualização
+
+### Na memória
+
+![Três nós em uma lista e em uma árvore binária.](figuras/1-1-lista-e-arvore.svg){fig-alt="Na lista, A aponta para B, que aponta para C, que aponta para None. Na árvore, a referência esquerda de A aponta para B e a direita aponta para C. As duas referências de B e as duas de C apontam para None." width="90%"}
+
+Na lista, o C só é alcançado passando pelo B. Na árvore, os dois estão a um passo da raiz. O código que monta essa árvore é este:
+
+```python
+raiz = No("A")
+raiz.esquerda = No("B")
+raiz.direita = No("C")
+```
+
+As expressões se leem como na lista, uma seta de cada vez:
+
+| Expressão | Onde estamos |
+|---|---|
+| `raiz` | no nó A |
+| `raiz.esquerda` | no nó B |
+| `raiz.direita.dado` | no valor C |
+| `raiz.direita.esquerda` | em `None`: o C não tem filho esquerdo |
+
+: {tbl-colwidths="[46,54]"}
+
+Um passo além de `None` causa um erro que você já conhece:
+
+```python
+print(raiz.direita.esquerda.dado)
+```
+
+```
+AttributeError: 'NoneType' object has no attribute 'dado'
+```
+
+Veja os três nós surgirem [no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=class%20No%3A%0A%20%20%20%20def%20__init__%28self%2C%20dado%2C%20esquerda%3DNone%2C%20direita%3DNone%29%3A%0A%20%20%20%20%20%20%20%20self.dado%20%3D%20dado%0A%20%20%20%20%20%20%20%20self.esquerda%20%3D%20esquerda%0A%20%20%20%20%20%20%20%20self.direita%20%3D%20direita%0A%0Araiz%20%3D%20No%28%22A%22%29%0Araiz.esquerda%20%3D%20No%28%22B%22%29%0Araiz.direita%20%3D%20No%28%22C%22%29%0Aprint%28raiz.direita.dado%29&mode=display&py=311). Antes de cada clique em **Next**, diga qual referência vai mudar.
+
+### O atendimento da operadora
+
+Nesta árvore, a esquerda é o "não" e a direita é o "sim". Os nós internos são perguntas. As folhas são soluções:
+
+![A árvore do atendimento. As soluções, em destaque, são as folhas.](figuras/1-1-suporte.svg){fig-alt="A raiz pergunta se o modem está ligado. No não, a solução é ligar o modem na tomada. No sim, a pergunta é se o Wi-Fi aparece no celular. No não, a solução é reiniciar o modem. No sim, a pergunta é se outro aparelho navega. No não, a solução é chamar o técnico. No sim, a solução é reiniciar o celular." width="90%"}
+
+Acompanhe uma cliente que tem o modem ligado e vê o Wi-Fi no celular, mas não consegue navegar em nenhum aparelho:
+
+| Passo | Nível | Nó atual | Resposta | Vai para |
+|:-:|:-:|---|:-:|:-:|
+| 1 | 0 | O modem está ligado? | sim | direita |
+| 2 | 1 | O Wi-Fi aparece no celular? | sim | direita |
+| 3 | 2 | Outro aparelho navega? | não | esquerda |
+| 4 | 3 | Chame o técnico | | é folha: fim |
+
+: {tbl-colwidths="[11,11,42,16,20]"}
+
+O atendimento desce um nível por resposta e nunca volta. Dos sete nós da árvore, passou por quatro.
+
+Uma árvore em que as perguntas levam a uma conclusão se chama **árvore de decisão**. Em Ciência de Dados, ela é também um modelo de aprendizado de máquina. A diferença é que, em vez de alguém escrever as perguntas, um algoritmo as escolhe a partir dos dados.
+
+## 3. Previsão do próximo passo {#sec-anote-1-1}
+
+Anote as respostas no papel, sem rodar nada. Você vai conferir na etapa 5.
+
+1. Na árvore de sete nós da etapa 1, penduramos um nó H como filho de D. Qual passa a ser a altura da árvore? E se, em vez disso, o H for filho de G?
+2. Quantas perguntas o atendimento da operadora faz, no mínimo e no máximo?
+
+Para os programas a seguir, desenhe os nós e as setas antes de responder o que será impresso.
+
+#### Programa A
+
+```python
+a = No("A", No("B"), No("C", No("D")))
+print(a.direita.esquerda.dado)
+```
+
+#### Programa B
+
+```python
+p = No("A", No("B"))
+q = No("A", None, No("B"))
+print(p.direita is None, q.direita is None)
+```
+
+#### Programa C
+
+```python
+a = No("A", No("B"), No("C"))
+b = a.esquerda
+a.esquerda = None
+print(b.dado, a.esquerda)
+```
+
+#### Programa D
+
+```python
+x = No("X")
+a = No("A", x, x)
+a.esquerda.dado = "Y"
+print(a.direita.dado)
+```
+
+No programa D, diga também se os nós formam uma árvore.
+
+## 4. Implementação em Python
+
+### Montar a árvore
+
+Podemos criar cada nó com um nome e ligá-los de baixo para cima, começando pelas folhas:
+
+```python
+tecnico = No("Chame o técnico")
+celular = No("Reinicie o celular")
+outro = No("Outro aparelho navega?", tecnico, celular)
+
+modem = No("Reinicie o modem")
+wifi = No("O Wi-Fi aparece no celular?", modem, outro)
+
+tomada = No("Ligue o modem na tomada")
+suporte = No("O modem está ligado?", tomada, wifi)
+```
+
+A ordem é essa porque um filho precisa existir antes de ser passado ao pai. Os nomes intermediários são dispensáveis. Esta versão cria os mesmos sete nós, e o recuo do código imita o desenho:
+
+```python
+suporte = No("O modem está ligado?",
+             No("Ligue o modem na tomada"),
+             No("O Wi-Fi aparece no celular?",
+                No("Reinicie o modem"),
+                No("Outro aparelho navega?",
+                   No("Chame o técnico"),
+                   No("Reinicie o celular"))))
+```
+
+### Reconhecer uma folha
+
+Uma folha não tem filho nenhum. É preciso conferir os dois lados:
+
+```python
+def eh_folha(no):
+    return no.esquerda is None and no.direita is None
+
+print(eh_folha(suporte), eh_folha(suporte.esquerda))
+```
+
+```
+False True
+```
+
+Quem testa só `no.esquerda is None` erra nos nós que têm apenas o filho direito, como o C da primeira figura.
+
+### Descer pela árvore
+
+As respostas de um cliente ficam em um dicionário, com `True` para "sim" e `False` para "não". A função começa na raiz e desce até uma folha:
+
+```python
+def diagnosticar(raiz, respostas):
+    atual = raiz
+    while not eh_folha(atual):
+        if respostas[atual.dado]:
+            atual = atual.direita
+        else:
+            atual = atual.esquerda
+    return atual.dado
+```
+
+Compare com a visita da lista encadeada. O nome `atual` continua andando de nó em nó, mas agora há uma **escolha** a cada passo. As respostas da cliente da etapa 2 ficam assim:
+
+```python
+cliente = {
+    "O modem está ligado?": True,
+    "O Wi-Fi aparece no celular?": True,
+    "Outro aparelho navega?": False,
+}
+print(diagnosticar(suporte, cliente))
+print(diagnosticar(suporte, {"O modem está ligado?": False}))
+```
+
+```
+Chame o técnico
+Ligue o modem na tomada
+```
+
+O segundo cliente respondeu a uma pergunta só, e foi suficiente. As outras ficam em um ramo que ele não visita.
+
+A função conta com uma propriedade desta árvore: cada pergunta tem os **dois** filhos. Se faltasse um deles, `atual` poderia virar `None`, e `eh_folha(None)` causaria um `AttributeError`.
+
+::: {.callout-note}
+## Não bastava usar `if` e `else`?
+Para três perguntas, bastava. Mas, nesse caso, as perguntas estariam escritas dentro do código, e mudar o atendimento exigiria mudar a função. Na árvore, as perguntas são **dados**. Podemos trocar, acrescentar e retirar nós, e `diagnosticar` continua a mesma, com 3 perguntas ou com 3 mil.
+:::
+
+## 5. Testes e análise de complexidade
+
+### Testes
+
+Três perguntas de sim ou não têm só 2³ = 8 combinações de respostas, então dá para testar todas. A versão com `if` serve de gabarito:
+
+```python
+from itertools import product
+
+def com_if(ligado, wifi, outro):
+    if not ligado:
+        return "Ligue o modem na tomada"
+    if not wifi:
+        return "Reinicie o modem"
+    if not outro:
+        return "Chame o técnico"
+    return "Reinicie o celular"
+
+perguntas = ["O modem está ligado?", "O Wi-Fi aparece no celular?",
+             "Outro aparelho navega?"]
+
+for valores in product([False, True], repeat=3):
+    respostas = dict(zip(perguntas, valores))
+    assert diagnosticar(suporte, respostas) == com_if(*valores)
+
+assert diagnosticar(No("Tudo certo"), {}) == "Tudo certo"
+print("8 combinações corretas")
+```
+
+```
+8 combinações corretas
+```
+
+O último `assert` testa o menor caso possível, uma árvore com um só nó. Ela é raiz e folha ao mesmo tempo, e o `while` não executa nenhuma vez.
+
+### Quanto custa
+
+| Operação | Tempo | Por quê |
+|---|:-:|---|
+| Criar um nó | O(1) | guarda três referências |
+| Ir de um nó a um filho | O(1) | segue uma referência |
+| Pendurar um nó em um lugar vazio | O(1) | muda uma referência |
+| Chegar a um nó do nível k, sabendo o caminho | O(k) | segue k referências |
+| Descer da raiz até uma folha | O(h) | desce no máximo h níveis, em que h é a altura |
+
+: {tbl-colwidths="[40,12,48]"}
+
+A última linha mostra por que a altura vai aparecer no livro inteiro: é ela que limita o custo de descer. A memória é O(n), com duas referências por nó, uma a mais do que na lista.
+
+### Muitos nós, poucos níveis
+
+Cada nó tem até dois filhos, então o número de nós pode dobrar a cada nível: 1, 2, 4, 8 e assim por diante. No nível k, cabem até 2^*k*^ nós. Somando todos os níveis, uma árvore binária de altura h tem **no máximo 2^*h*+1^ − 1 nós**:
+
+```python
+for h in [1, 2, 3, 9, 19]:
+    print(h, 2 ** (h + 1) - 1)
+```
+
+| Altura | Máximo de nós |
+|:-:|:-:|
+| 1 | 3 |
+| 2 | 7 |
+| 3 | 15 |
+| 9 | 1023 |
+| 19 | 1048575 |
+
+: {tbl-colwidths="[50,50]"}
+
+Compare com uma lista encadeada. Em uma lista com 1048575 nós, chegar ao último exige passar por mais de um milhão de referências. Em uma árvore com a mesma quantidade de nós e todos os níveis cheios, nenhum nó está a mais de **19** passos da raiz.
+
+Esse resultado depende de duas condições, e cada uma ocupa um capítulo:
+
+- **Saber para que lado descer.** No atendimento, a resposta do cliente decide. Para procurar um valor qualquer, é preciso uma regra de organização. É o assunto do [capítulo 2](2-1-arvore-de-busca.qmd).
+- **Manter a árvore baixa.** Nada impede que cada nó tenha um filho só. Nesse caso, a árvore com n nós tem altura n − 1 e se comporta como uma lista. Evitar isso é o assunto do [capítulo 3](3-1-avl-rotacoes.qmd).
+
+### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-1-1). Para cada erro, escreva em uma frase o que você tinha imaginado e o que acontece de fato.
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. Como filho de D, o H fica no nível 3, e a altura continua 3. Como filho de G, ele fica no nível 4, e a altura passa a 4. Um nó novo só aumenta a altura quando fica abaixo do nível mais fundo.
+2. No mínimo 1 e no máximo 3. O número de perguntas é o nível da folha a que se chega, e o máximo é a altura da árvore.
+
+- **Programa A:** `D`. O D é o filho esquerdo de C, que é o filho direito de A.
+- **Programa B:** `True False`. As duas árvores têm os mesmos dados, mas em `p` o B está à esquerda e em `q`, à direita.
+- **Programa C:** `B None`. O nó B saiu da árvore, mas não foi destruído, porque o nome `b` ainda se refere a ele.
+- **Programa D:** `Y`. As duas referências de A apontam para o **mesmo** nó. Não é uma árvore: há dois caminhos da raiz até ele. O Python não impede esse erro. Quem monta a árvore é que deve criar um nó para cada lugar.
+:::
+
+## Pratique
+
+1. Desenhe a árvore abaixo. Depois diga qual é a raiz, quais são as folhas, qual é o nível do nó "tênis" e qual é a altura.
+
+```python
+loja = No("loja",
+          No("roupas", No("camisetas"), No("casacos")),
+          No("calçados", None, No("tênis", No("corrida"))))
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+A raiz é "loja". As folhas são "camisetas", "casacos" e "corrida". O nó "tênis" está no nível 2. A altura é 3, pelo caminho loja, calçados, tênis, corrida.
+:::
+
+2. Escreva `seguir(raiz, caminho)`, que recebe um texto com as letras `E` e `D` e devolve o nó a que se chega descendo para a esquerda e para a direita, nessa ordem. Se o caminho sair da árvore, a função devolve `None`.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+def seguir(raiz, caminho):
+    atual = raiz
+    for passo in caminho:
+        if atual is None:
+            return None
+        if passo == "E":
+            atual = atual.esquerda
+        else:
+            atual = atual.direita
+    return atual
+
+print(seguir(suporte, "DDE").dado)
+print(seguir(suporte, "").dado)
+print(seguir(suporte, "EEE"))
+```
+
+```
+Chame o técnico
+O modem está ligado?
+None
+```
+
+O tamanho do texto é o nível do nó, e o custo é O(k) para um caminho com k letras. O teste de `None` fica dentro da repetição porque o caminho pode sair da árvore antes de terminar.
+:::
+
+3. A operadora percebeu que muita gente reinicia o modem várias vezes no mesmo dia. No lugar da solução "Reinicie o modem", ela quer perguntar "Você já reiniciou o modem hoje?". No "não", a solução é "Reinicie o modem". No "sim", é "Chame o técnico". Mude a árvore `suporte` sem criá-la de novo. A altura aumenta?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Só muda a referência esquerda do nó do Wi-Fi:
+
+```python
+wifi = suporte.direita
+wifi.esquerda = No("Você já reiniciou o modem hoje?",
+                   wifi.esquerda,
+                   No("Chame o técnico"))
+
+respostas = {
+    "O modem está ligado?": True,
+    "O Wi-Fi aparece no celular?": False,
+    "Você já reiniciou o modem hoje?": True,
+}
+print(diagnosticar(suporte, respostas))
+```
+
+```
+Chame o técnico
+```
+
+A folha antiga foi reaproveitada como filha esquerda da pergunta nova. A altura continua 3, porque as folhas novas estão no nível 3, onde já havia outras. Repare que "Chame o técnico" aparece em dois nós diferentes. Dados iguais não são um problema. O que não pode é o mesmo nó ter dois pais.
+:::
+
+4. Uma árvore binária tem n nós. Quantas das suas referências `esquerda` e `direita` são `None`? Confira na figura de sete nós.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+São n + 1. Os n nós têm, juntos, 2n referências. Cada aresta usa uma delas, e as arestas são n − 1. Sobram 2n − (n − 1) = n + 1. Na figura, são 8: duas em D, duas em F, duas em G, uma em C e uma em E. Mais da metade das referências de uma árvore binária não aponta para nada.
+:::
+
+5. Qual é a menor altura possível para uma árvore binária com 100 nós? E a maior?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+A menor é **6**. Com altura 5, cabem no máximo 2⁶ − 1 = 63 nós, que não bastam. Com altura 6, cabem até 127. A maior é **99**, quando cada nó tem um único filho, menos o último, que não tem nenhum.
+:::
+
+6. **Desafio.** Uma pasta pode ter qualquer número de subpastas, e dois filhos não bastam. Escreva a classe `NoGeral`, que aceita quantos filhos forem necessários, com um método `adicionar(filho)`. Use-a para representar uma pasta `projetos` com as subpastas `dados`, `notebooks` e `figuras`.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+As duas referências dão lugar a uma lista de filhos:
+
+```python
+class NoGeral:
+    def __init__(self, dado):
+        self.dado = dado
+        self.filhos = []
+
+    def adicionar(self, filho):
+        self.filhos.append(filho)
+
+projetos = NoGeral("projetos")
+for nome in ["dados", "notebooks", "figuras"]:
+    projetos.adicionar(NoGeral(nome))
+
+print([filho.dado for filho in projetos.filhos])
+```
+
+```
+['dados', 'notebooks', 'figuras']
+```
+
+A lista é criada dentro do `__init__`, para que cada nó tenha a sua. Uma folha é um nó com a lista vazia. O vocabulário desta seção continua valendo: raiz, folha, nível e altura não dependem do número de filhos.
+:::
+
+## Resumo
+
+- Listas representam sequências. Árvores representam hierarquias.
+- Todo nó tem exatamente um pai, menos a raiz. Uma árvore com n nós tem n − 1 arestas.
+- O nível de um nó é a sua distância da raiz, em arestas. A altura da árvore é o maior nível.
+- O nó da árvore binária guarda um dado e duas referências, `esquerda` e `direita`. A árvore vazia é `None`.
+- Descer da raiz até uma folha custa O(h), em que h é a altura.
+- Uma árvore binária de altura h tem no máximo 2^*h*+1^ − 1 nós. Com todos os níveis cheios, um milhão de nós cabe em 20 níveis.

@@ -30,4 +30,6 @@ O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.m
 - **Título do livro:** o site usa *Árvores e Grafos em Python*, provisório.
 - **Cor da disciplina:** o site usa vinho, provisório. AED I é verde, Introdução à Ciência de Dados é azul e Visualização de Dados é roxo.
 - **Estudo em casa:** o site traz a regra de AED I, de no mínimo 3h20 por semana. Falta confirmar a regra e montar o plano semanal, que depende das datas oficiais.
+- **Roteiro das seções:** o rascunho da seção 1.1 segue as cinco etapas do livro de AED I (conceito, visualização, previsão, implementação, testes e análise de complexidade). Falta confirmar se vale para as demais.
+- **Convenções para árvores:** o rascunho da seção 1.1 põe a raiz no nível 0, mede a altura em arestas (um só nó tem altura 0, e a árvore vazia, −1) e chama a classe de `No`, com `dado`, `esquerda` e `direita`. As próximas seções dependem dessa escolha.
 - **Programa de ensino em PDF:** ainda não existe para esta disciplina.

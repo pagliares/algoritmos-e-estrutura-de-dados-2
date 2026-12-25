@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Árvore de atendimento com três perguntas e quatro soluções</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="440" rx="10" fill="#fcf6f8"/>
+<line x1="260" y1="80" x2="140" y2="132" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="180.0" y="107.0" font-size="14" fill="#62575a" text-anchor="end">não</text>
+<line x1="340" y1="80" x2="460" y2="132" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="420.0" y="107.0" font-size="14" fill="#62575a" text-anchor="start">sim</text>
+<line x1="420" y1="190" x2="300" y2="242" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="340.0" y="217.0" font-size="14" fill="#62575a" text-anchor="end">não</text>
+<line x1="500" y1="190" x2="620" y2="242" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="580.0" y="217.0" font-size="14" fill="#62575a" text-anchor="start">sim</text>
+<line x1="580" y1="300" x2="460" y2="352" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="500.0" y="327.0" font-size="14" fill="#62575a" text-anchor="end">não</text>
+<line x1="660" y1="300" x2="725" y2="352" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="712.5" y="327.0" font-size="14" fill="#62575a" text-anchor="start">sim</text>
+<rect x="185.0" y="24" width="230" height="56" rx="8" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="300" y="48" font-size="15" fill="#20090f" text-anchor="middle">O modem</text>
+<text x="300" y="67" font-size="15" fill="#20090f" text-anchor="middle">está ligado?</text>
+<rect x="25.0" y="134" width="230" height="56" rx="8" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="140" y="158" font-size="15" fill="#20090f" text-anchor="middle">Ligue o modem</text>
+<text x="140" y="177" font-size="15" fill="#20090f" text-anchor="middle">na tomada</text>
+<rect x="345.0" y="134" width="230" height="56" rx="8" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="460" y="158" font-size="15" fill="#20090f" text-anchor="middle">O Wi-Fi aparece</text>
+<text x="460" y="177" font-size="15" fill="#20090f" text-anchor="middle">no celular?</text>
+<rect x="185.0" y="244" width="230" height="56" rx="8" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="300" y="268" font-size="15" fill="#20090f" text-anchor="middle">Reinicie</text>
+<text x="300" y="287" font-size="15" fill="#20090f" text-anchor="middle">o modem</text>
+<rect x="505.0" y="244" width="230" height="56" rx="8" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="620" y="268" font-size="15" fill="#20090f" text-anchor="middle">Outro aparelho</text>
+<text x="620" y="287" font-size="15" fill="#20090f" text-anchor="middle">navega?</text>
+<rect x="345.0" y="354" width="230" height="56" rx="8" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="460" y="378" font-size="15" fill="#20090f" text-anchor="middle">Chame</text>
+<text x="460" y="397" font-size="15" fill="#20090f" text-anchor="middle">o técnico</text>
+<rect x="610.0" y="354" width="230" height="56" rx="8" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="725" y="378" font-size="15" fill="#20090f" text-anchor="middle">Reinicie</text>
+<text x="725" y="397" font-size="15" fill="#20090f" text-anchor="middle">o celular</text>
+</svg>
