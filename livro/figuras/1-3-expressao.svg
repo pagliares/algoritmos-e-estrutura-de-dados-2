@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>A árvore da expressão 2 * (30 - 5) + 12, com o valor de cada operação</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="420" rx="10" fill="#fcf6f8"/>
+<line x1="479.3" y1="68.2" x2="352.4" y2="142.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="520.7" y1="68.2" x2="647.6" y2="142.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="312.2" y1="172.1" x2="239.2" y2="238.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="347.8" y1="172.1" x2="420.8" y2="238.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="423.0" y1="273.0" x2="358.4" y2="337.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="457.0" y1="273.0" x2="521.6" y2="337.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="500" cy="56" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="500" y="62.5" font-size="18" fill="#20090f" text-anchor="middle">+</text>
+<circle cx="330" cy="156" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="330" y="162.5" font-size="18" fill="#20090f" text-anchor="middle">*</text>
+<circle cx="670" cy="156" r="24" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="670" y="162.5" font-size="18" fill="#20090f" text-anchor="middle">12</text>
+<circle cx="220" cy="256" r="24" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="220" y="262.5" font-size="18" fill="#20090f" text-anchor="middle">2</text>
+<circle cx="440" cy="256" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="440" y="262.5" font-size="18" fill="#20090f" text-anchor="middle">-</text>
+<circle cx="340" cy="356" r="24" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="340" y="362.5" font-size="18" fill="#20090f" text-anchor="middle">30</text>
+<circle cx="540" cy="356" r="24" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="540" y="362.5" font-size="18" fill="#20090f" text-anchor="middle">5</text>
+<text x="538" y="57" font-size="16" fill="#62575a" text-anchor="start">50 + 12 = 62</text>
+<text x="292" y="157" font-size="16" fill="#62575a" text-anchor="end">2 * 25 = 50</text>
+<text x="478" y="257" font-size="16" fill="#62575a" text-anchor="start">30 - 5 = 25</text>
+</svg>
