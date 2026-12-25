@@ -1,0 +1,15 @@
+---
+title: "6.1 Algoritmo de Dijkstra"
+subtitle: "Capítulo 6 · Caminhos mínimos e árvores geradoras"
+---
+
+[Em breve]{.selo .selo-breve} Esta seção acompanha as aulas [26](../aulas/aula-26/index.qmd) e [27](../aulas/aula-27/index.qmd). O texto ainda não foi publicado.
+
+## Temas previstos
+
+- Caminho de menor custo
+- Relaxamento
+- Execução no papel
+- Implementação com `heapq`
+- Custo
+- Por que pesos negativos quebram a ideia

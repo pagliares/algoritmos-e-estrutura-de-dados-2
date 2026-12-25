@@ -1,0 +1,20 @@
+---
+title: "Aula 03 · Percursos em profundidade"
+subtitle: "Unidade 1 · Árvores binárias"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Pré-ordem, em ordem e pós-ordem, com recursão.
+
+## Materiais
+
+- Livro: [seção 1.2, Percursos em árvores](../../livro/1-2-percursos.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

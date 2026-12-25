@@ -1,0 +1,20 @@
+---
+title: "Aula 23 · Busca em profundidade"
+subtitle: "Unidade 5 · Grafos: representação e percursos"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Recursão e pilha; componentes conexos; ordem de término.
+
+## Materiais
+
+- Livro: [seção 5.3, Busca em profundidade](../../livro/5-3-busca-em-profundidade.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

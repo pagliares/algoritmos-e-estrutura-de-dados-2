@@ -1,0 +1,113 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "*.ipynb"
+    - "!README.md"
+    - "!DECISOES.md"
+
+lang: pt-BR
+
+# Texto justificado nos slides (ver recursos/slides-alinhamento.html)
+filters:
+  - recursos/slides-alinhamento.lua
+
+website:
+  title: "Algoritmos e Estruturas de Dados II"
+  description: "Disciplina Algoritmos e Estruturas de Dados II · Bacharelado em Ciência de Dados · Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG, campus Varginha · 2028/01"
+  site-url: "https://pagliares.github.io/algoritmos-e-estrutura-de-dados-2/"
+  repo-url: "https://github.com/pagliares/algoritmos-e-estrutura-de-dados-2"
+  repo-actions: [source, issue]
+  page-navigation: true
+  navbar:
+    # Título curto: o nome completo não cabe ao lado do menu em telas de notebook.
+    title: "AED II"
+    background: "#20090f"
+    foreground: "#e8eef7"
+    left:
+      - text: "Início"
+        href: index.qmd
+      - text: "Livro"
+        href: livro/index.qmd
+      - text: "Cronograma"
+        href: cronograma.qmd
+      - text: "Estudo em casa"
+        href: estudo.qmd
+      - text: "Exercícios"
+        href: exercicios/index.qmd
+      - text: "Avaliação"
+        href: avaliacao.qmd
+      - text: "Projeto final"
+        href: projeto/index.qmd
+      - text: "Referências"
+        href: referencias.qmd
+      - text: "Professor"
+        href: https://pagliares.github.io/
+    right:
+      - text: "Ambiente"
+        href: ambiente.qmd
+      - icon: github
+        href: "https://github.com/pagliares/algoritmos-e-estrutura-de-dados-2"
+  sidebar:
+    # Menu lateral do livro: aparece só nas páginas da pasta livro/.
+    - id: livro
+      title: "Livro"
+      style: docked
+      collapse-level: 2
+      contents:
+        - text: "Sobre o livro"
+          href: livro/index.qmd
+        - section: "Capítulo 1 · Árvores binárias"
+          contents:
+            - livro/1-1-da-lista-a-arvore.qmd
+            - livro/1-2-percursos.qmd
+            - livro/1-3-algoritmos-recursivos.qmd
+        - section: "Capítulo 2 · Árvores binárias de busca"
+          contents:
+            - livro/2-1-arvore-de-busca.qmd
+            - livro/2-2-remocao.qmd
+            - livro/2-3-custo-e-altura.qmd
+        - section: "Capítulo 3 · Árvores balanceadas"
+          contents:
+            - livro/3-1-avl-rotacoes.qmd
+            - livro/3-2-avl-insercao-e-remocao.qmd
+            - livro/3-3-rubro-negras.qmd
+            - livro/3-4-arvores-b.qmd
+        - section: "Capítulo 4 · Heaps e filas de prioridade"
+          contents:
+            - livro/4-1-heap.qmd
+            - livro/4-2-heapsort.qmd
+            - livro/4-3-filas-de-prioridade.qmd
+        - section: "Capítulo 5 · Grafos: representação e percursos"
+          contents:
+            - livro/5-1-grafos.qmd
+            - livro/5-2-busca-em-largura.qmd
+            - livro/5-3-busca-em-profundidade.qmd
+            - livro/5-4-ordenacao-topologica.qmd
+            - livro/5-5-componentes-fortemente-conexos.qmd
+        - section: "Capítulo 6 · Caminhos mínimos e árvores geradoras"
+          contents:
+            - livro/6-1-dijkstra.qmd
+            - livro/6-2-bellman-ford.qmd
+            - livro/6-3-arvore-geradora-minima.qmd
+            - livro/6-4-grafos-na-pratica.qmd
+  page-footer:
+    # Foto do professor em círculo, à esquerda da identificação em duas linhas
+    # (disciplina; professor, instituto e semestre). Tamanho, forma e arranjo
+    # vão no próprio atributo style, para não depender de um site.css antigo
+    # guardado no cache do navegador.
+    center: '[![](/recursos/capa/professor-mini.jpg){.rodape-foto width="40" height="40" style="width:40px;height:40px;flex:0 0 40px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(255,200,87,0.55)" fig-alt="Foto do professor Rodrigo Martins Pagliares"} [[Algoritmos e Estruturas de Dados II]{style="display:block"} [Prof. Rodrigo Martins Pagliares](https://pagliares.github.io/) · ICSA/UNIFAL-MG · 2028/01]{style="display:block;line-height:1.45"}]{.rodape-professor style="display:inline-flex;align-items:center;gap:0.7rem;text-align:left"}'
+
+format:
+  html:
+    # Modo claro e modo escuro: o Quarto põe um ícone de alternância no menu
+    # e guarda a escolha do aluno no navegador. Na primeira visita, vale a
+    # preferência do sistema operacional. Os slides não são afetados.
+    theme:
+      light: cosmo
+      dark: [cosmo, recursos/tema-escuro.scss]
+    respect-user-color-scheme: true
+    toc: true
+    toc-title: "Nesta página"
+    css: recursos/site.css

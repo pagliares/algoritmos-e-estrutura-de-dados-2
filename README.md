@@ -1,1 +1,121 @@
-# algoritmos-e-estrutura-de-dados-2
+# Algoritmos e Estruturas de Dados II
+
+Repositório da disciplina Algoritmos e Estruturas de Dados II do Bacharelado em Ciência de Dados do Instituto de Ciências Sociais Aplicadas (ICSA) da UNIFAL-MG, campus Varginha (2028/01).
+
+**Professor:** Rodrigo Martins Pagliares (ICSA/UNIFAL-MG)
+
+**Site da disciplina:** <https://pagliares.github.io/algoritmos-e-estrutura-de-dados-2/>
+
+Todo o material fica neste repositório e é publicado como site pelo GitHub Pages a cada push na branch `main`. A estrutura é a mesma do site de [Algoritmos e Estruturas de Dados I](https://github.com/pagliares/algoritmos-e-estrutura-de-dados-1).
+
+## Estrutura
+
+```
+_quarto.yml               configuração do site (Quarto), com o menu lateral do livro
+index.qmd                 página inicial
+livro/
+  index.qmd               apresentação, sumário com a situação das seções, registro de mudanças
+  C-S-nome.qmd            um arquivo por seção (C é o capítulo, S é a seção)
+  _modelo-secao.qmd       modelo para escrever uma seção (não é publicado)
+cronograma.qmd            cronograma do semestre
+_cronograma_tabela.md     tabela do cronograma (incluída em cronograma.qmd)
+estudo.qmd                regra do estudo em casa
+avaliacao.qmd             critérios de avaliação
+ambiente.qmd              como usar o Colab ou o ambiente local
+referencias.qmd           bibliografia da ementa
+aulas/aula-NN/
+  index.qmd               página da aula: conteúdo, materiais e entregas
+  slides.qmd              slides em Quarto (reveal.js), quando houver
+  notebook.ipynb          notebook da aula, quando houver
+exercicios/               página dos exercícios
+projeto/                  enunciado do projeto final
+recursos/                 estilos do site e dos slides, capa e fundos
+scripts/                  geração da capa, dos fundos, dos slides em PDF e do livro em PDF
+DECISOES.md               registro das decisões da disciplina
+.github/workflows/        publicação automática do site
+```
+
+## Para o professor
+
+### Publicar uma seção do livro
+
+O site inteiro é público, e o texto fica visível assim que entra na `main`. Para liberar o livro aos poucos, incorpore o PR de cada seção só na hora de publicá-la. O PR também é público.
+
+1. Abra o arquivo da seção em `livro/` e use `_modelo-secao.qmd` como ponto de partida. Mantenha o número no título (`"1.2 Percursos em árvores"`).
+2. Troque o selo no alto da seção e no sumário (`livro/index.qmd`):
+
+   ```markdown
+   [Em breve]{.selo .selo-breve}
+   [Em construção]{.selo .selo-construcao}
+   [Publicada]{.selo .selo-publicado}
+   ```
+
+3. Anote a publicação no **Registro de mudanças** de `livro/index.qmd`.
+
+Para criar uma seção nova, inclua o arquivo também no `sidebar` do `_quarto.yml`. O PDF do livro segue a ordem desse menu.
+
+O site mostra o código das seções sem executá-lo. Escreva a saída num bloco à parte quando ela for importante.
+
+### Mudar as datas
+
+As datas das aulas ficam só em `_cronograma_tabela.md`. As outras páginas apontam para o cronograma. O aviso de datas estimadas está em `cronograma.qmd`.
+
+### Livro em PDF
+
+Na publicação, o GitHub Actions reúne as seções num PDF com capa e sumário, em `livro/livro.pdf`. Para gerar no seu computador:
+
+```
+quarto render
+python3 scripts/livro_pdf.py
+```
+
+### Slides de uma aula
+
+Crie `aulas/aula-NN/slides.qmd` com este cabeçalho e inclua o link na página da aula:
+
+```yaml
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula NN · Tema"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+```
+
+```markdown
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-NN-slides.pdf"}
+```
+
+Na publicação, o GitHub Actions gera o `slides.pdf` ao lado de cada `slides.html`.
+
+### Notebook de uma aula
+
+Salve como `aulas/aula-NN/notebook.ipynb`, com o botão do Colab na primeira célula:
+
+```markdown
+[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/pagliares/algoritmos-e-estrutura-de-dados-2/blob/main/aulas/aula-NN/notebook.ipynb)
+```
+
+### Pré-visualizar o site
+
+Instale o [Quarto](https://quarto.org/docs/get-started/) e rode `quarto preview`.
+
+### Publicação (configuração única)
+
+Em **Settings → Pages**, escolha **Source: GitHub Actions**. Depois disso, cada push na `main` publica o site.
+
+## Licença
+
+O código está sob a licença MIT (ver [LICENSE](LICENSE)).

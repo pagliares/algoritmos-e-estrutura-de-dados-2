@@ -1,0 +1,20 @@
+---
+title: "Aula 22 · Busca em largura"
+subtitle: "Unidade 5 · Grafos: representação e percursos"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Fila e visitados; menor número de arestas; recuperar o caminho.
+
+## Materiais
+
+- Livro: [seção 5.2, Busca em largura](../../livro/5-2-busca-em-largura.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

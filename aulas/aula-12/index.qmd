@@ -1,0 +1,20 @@
+---
+title: "Aula 12 · AVL IV: remoção"
+subtitle: "Unidade 3 · Árvores balanceadas"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Rebalancear na volta da recursão; medir AVL e árvore de busca comum.
+
+## Materiais
+
+- Livro: [seção 3.2, AVL: inserção e remoção](../../livro/3-2-avl-insercao-e-remocao.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

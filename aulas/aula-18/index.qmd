@@ -1,0 +1,18 @@
+---
+title: "Aula 18 · Oficina de árvores"
+subtitle: "Oficina"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Escolher a estrutura para cada problema; exercícios; folga para atrasos.
+
+## Materiais
+
+Em breve.
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

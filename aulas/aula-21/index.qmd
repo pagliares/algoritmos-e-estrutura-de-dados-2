@@ -1,0 +1,20 @@
+---
+title: "Aula 21 · O que é um grafo"
+subtitle: "Unidade 5 · Grafos: representação e percursos"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Vértices, arestas, direção e peso; matriz e lista de adjacência.
+
+## Materiais
+
+- Livro: [seção 5.1, O que é um grafo](../../livro/5-1-grafos.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

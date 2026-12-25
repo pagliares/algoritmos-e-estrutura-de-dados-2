@@ -1,0 +1,20 @@
+---
+title: "Aula 26 · Dijkstra I: a ideia"
+subtitle: "Unidade 6 · Caminhos mínimos e árvores geradoras"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Caminho de menor custo; relaxamento; execução no papel.
+
+## Materiais
+
+- Livro: [seção 6.1, Algoritmo de Dijkstra](../../livro/6-1-dijkstra.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

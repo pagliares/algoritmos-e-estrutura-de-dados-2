@@ -1,0 +1,12 @@
+---
+title: "3.3 Árvores rubro-negras"
+subtitle: "Capítulo 3 · Árvores balanceadas"
+---
+
+[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [13](../aulas/aula-13/index.qmd). O texto ainda não foi publicado.
+
+## Temas previstos
+
+- Regras de cor
+- Recoloração e rotação no papel
+- Comparação com AVL

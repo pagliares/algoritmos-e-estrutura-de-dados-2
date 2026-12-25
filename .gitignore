@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Quarto
+/.quarto/
+/_site/
+**/*.quarto_ipynb
+
+# Dependência para gerar os PDFs dos slides (instalada no CI)
+node_modules/

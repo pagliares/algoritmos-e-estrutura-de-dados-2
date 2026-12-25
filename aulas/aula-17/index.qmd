@@ -1,0 +1,20 @@
+---
+title: "Aula 17 · Filas de prioridade"
+subtitle: "Unidade 4 · Heaps e filas de prioridade"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+O módulo `heapq`; os k maiores valores de um conjunto de dados.
+
+## Materiais
+
+- Livro: [seção 4.3, Filas de prioridade](../../livro/4-3-filas-de-prioridade.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

@@ -1,0 +1,13 @@
+---
+title: "3.1 AVL: equilíbrio e rotações"
+subtitle: "Capítulo 3 · Árvores balanceadas"
+---
+
+[Em breve]{.selo .selo-breve} Esta seção acompanha as aulas [9](../aulas/aula-09/index.qmd) e [10](../aulas/aula-10/index.qmd). O texto ainda não foi publicado.
+
+## Temas previstos
+
+- Fator de balanceamento
+- Rotações simples
+- Rotações duplas
+- Reconhecer o caso no papel

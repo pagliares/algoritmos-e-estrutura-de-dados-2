@@ -1,0 +1,12 @@
+---
+title: "1.2 Percursos em árvores"
+subtitle: "Capítulo 1 · Árvores binárias"
+---
+
+[Em breve]{.selo .selo-breve} Esta seção acompanha as aulas [3](../aulas/aula-03/index.qmd) e [4](../aulas/aula-04/index.qmd). O texto ainda não foi publicado.
+
+## Temas previstos
+
+- Pré-ordem, em ordem e pós-ordem, com recursão
+- Pré-ordem e em ordem sem recursão
+- Percurso por nível

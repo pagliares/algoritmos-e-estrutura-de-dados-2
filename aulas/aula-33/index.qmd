@@ -1,0 +1,18 @@
+---
+title: "Aula 33 · Prova 2"
+subtitle: "Avaliação"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Conteúdo das aulas 21 a 31.
+
+## Materiais
+
+Nesta aula não há materiais.
+
+## Entregas
+
+Prova 2.

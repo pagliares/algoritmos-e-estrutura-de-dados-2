@@ -1,0 +1,20 @@
+---
+title: "Aula 15 · Heap"
+subtitle: "Unidade 4 · Heaps e filas de prioridade"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Árvore completa em um array; inserção e remoção do topo.
+
+## Materiais
+
+- Livro: [seção 4.1, Heap](../../livro/4-1-heap.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

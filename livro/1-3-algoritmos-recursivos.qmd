@@ -1,0 +1,11 @@
+---
+title: "1.3 Algoritmos recursivos em árvores"
+subtitle: "Capítulo 1 · Árvores binárias"
+---
+
+[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [5](../aulas/aula-05/index.qmd). O texto ainda não foi publicado.
+
+## Temas previstos
+
+- Altura, contagem e comparação de árvores
+- Árvore de expressão

@@ -1,0 +1,17 @@
+---
+title: "Estudo em casa"
+---
+
+## A regra
+
+Cada semana tem duas aulas de 1h40, ou 3h20 em sala. Fora da sala, reserve **no mínimo o mesmo tempo: 3h20 por semana**. Esse estudo pode ser a leitura do [livro](livro/index.qmd) ou a prática de Python.
+
+Nas semanas de prova, as 3h20 vão para a revisão. Nas semanas de projeto, vão para esse trabalho.
+
+## Semana a semana
+
+::: {.callout-note}
+Em definição. O plano depende das datas oficiais do semestre. Quando estiver pronto, publico aqui a tabela com as semanas, e a página de cada aula ganha o **Estudo da semana**, com as atividades e o tempo estimado de cada uma.
+:::
+
+O melhor jeito de aprender estruturas de dados é escrever cada uma delas sem olhar o material e testar os casos extremos: árvore vazia, árvore com um só nó, grafo sem arestas.

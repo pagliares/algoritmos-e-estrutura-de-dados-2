@@ -1,0 +1,20 @@
+---
+title: "Aula 07 · Remoção na árvore de busca"
+subtitle: "Unidade 2 · Árvores binárias de busca"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Nó sem filhos, com um filho e com dois filhos; sucessor.
+
+## Materiais
+
+- Livro: [seção 2.2, Remoção na árvore de busca](../../livro/2-2-remocao.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.
