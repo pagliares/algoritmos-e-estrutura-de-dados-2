@@ -23,6 +23,7 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 15 | 25/12/2026 | Uma seção tem simulador próprio quando ele ajuda o aluno a entender o assunto. O simulador só avança depois que o aluno prevê o próximo passo, e a previsão pode ser desligada. No PDF, dá lugar a uma tabela e a um link para o site. | Critério do professor; o método vem de AED I |
 | 16 | 25/12/2026 | A seção 1.1 fica sem simulador. A seção 1.2 tem o primeiro, de percursos. | A 1.1 trata de conceitos e vocabulário; na 1.2 há um algoritmo para acompanhar |
 | 17 | 25/12/2026 | Os simuladores compartilham uma base, `simuladores/comum.js` e `comum.css`, com a navegação, as perguntas e o desenho de árvores. | Em AED I, os dois simuladores repetem código, e aqui a coleção deve crescer |
+| 18 | 25/12/2026 | A seção 1.3 tem simulador, de algoritmos recursivos: altura, contagem de nós e de folhas e avaliação de expressões. A comparação de árvores fica só no texto. | O de percursos mostra a pilha, mas não os valores que as chamadas devolvem, que são a dificuldade nova. Comparar pediria duas árvores na tela, e uma tabela de quatro casos basta |
 
 O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 

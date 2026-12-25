@@ -81,27 +81,7 @@
     if (p.passos) p.codigo = recursivo(p.funcao, p.passos);
   }
 
-  const ARVORES = {
-    figura: { nome: "Da figura", modelo: ["A", ["B", ["D"], ["E", ["G"]]], ["C", null, ["F"]]] },
-    cheia: { nome: "Cheia", modelo: ["K", ["R", ["B"], ["T"]], ["D", ["M"], ["F"]]] },
-    inclinada: { nome: "Inclinada", modelo: ["P", ["H", ["S", ["C", ["M"]]]]] },
-    sorteada: { nome: "Sorteada" },
-  };
-
-  // Sorteia uma árvore de 7 nós e altura até 4, com letras fora de ordem.
-  function sortearArvore(semente) {
-    const sortear = S.criarSorteio(semente);
-    const letras = S.embaralhar([..."ABCDEFGHJKLMNPRSTUVXZ"], semente).slice(0, 7);
-    const raiz = [letras[0], null, null];
-    let vagas = [[raiz, 1, 1], [raiz, 2, 1]]; // [pai, lado, nível do lugar vazio]
-    for (const letra of letras.slice(1)) {
-      const [[pai, lado, nivel]] = vagas.splice(sortear(vagas.length), 1);
-      const no = [letra, null, null];
-      pai[lado] = no;
-      if (nivel < 4) vagas.push([no, 1, nivel + 1], [no, 2, nivel + 1]);
-    }
-    return raiz;
-  }
+  const { ARVORES, sortearArvore } = S;
 
   function gerarQuadros(percurso, nos) {
     const def = PERCURSOS[percurso];

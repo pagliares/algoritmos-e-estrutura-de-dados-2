@@ -87,8 +87,31 @@
     return nos;
   }
 
+  // Árvores de letras, para os algoritmos que não dependem dos dados.
+  const ARVORES = {
+    figura: { nome: "Da figura", modelo: ["A", ["B", ["D"], ["E", ["G"]]], ["C", null, ["F"]]] },
+    cheia: { nome: "Cheia", modelo: ["K", ["R", ["B"], ["T"]], ["D", ["M"], ["F"]]] },
+    inclinada: { nome: "Inclinada", modelo: ["P", ["H", ["S", ["C", ["M"]]]]] },
+    sorteada: { nome: "Sorteada" },
+  };
+
+  // Sorteia uma árvore de 7 nós e altura até 4, com letras fora de ordem.
+  function sortearArvore(semente) {
+    const sortear = criarSorteio(semente);
+    const letras = embaralhar([..."ABCDEFGHJKLMNPRSTUVXZ"], semente).slice(0, 7);
+    const raiz = [letras[0], null, null];
+    let vagas = [[raiz, 1, 1], [raiz, 2, 1]]; // [pai, lado, nível do lugar vazio]
+    for (const letra of letras.slice(1)) {
+      const [[pai, lado, nivel]] = vagas.splice(sortear(vagas.length), 1);
+      const no = [letra, null, null];
+      pai[lado] = no;
+      if (nivel < 4) vagas.push([no, 1, nivel + 1], [no, 2, nivel + 1]);
+    }
+    return raiz;
+  }
+
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { criarSorteio, embaralhar, criarPerguntas, criarArvore };
+    module.exports = { criarSorteio, embaralhar, criarPerguntas, criarArvore, ARVORES, sortearArvore };
     return;
   }
 
@@ -332,7 +355,7 @@
 
   global.Simulador = {
     definir: (nome, criar) => definidos.set(nome, criar),
-    criarSorteio, embaralhar, criarPerguntas, criarArvore,
+    criarSorteio, embaralhar, criarPerguntas, criarArvore, ARVORES, sortearArvore,
     el, svg, titulo, botao, escolha, desenharCodigo, desenharArvore,
   };
 })(typeof window !== "undefined" ? window : globalThis);

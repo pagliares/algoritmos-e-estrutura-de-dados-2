@@ -113,6 +113,16 @@ Para incorporar numa página do Moodle:
         title="Simulador de percursos em árvores" width="100%" height="1000"></iframe>
 ```
 
+### Simulador de algoritmos recursivos
+
+O simulador é usado na seção 1.3. Mostra o valor que cada chamada devolve e o que ela guarda enquanto espera. A página própria funciona como a de percursos, com `arvore`, `semente` e `previsao` iguais e a função no lugar do percurso:
+
+```
+simuladores/recursivos.html?funcao=altura&arvore=sorteada&semente=15&previsao=passo
+```
+
+- `funcao`: `altura`, `nos`, `folhas` ou `avaliar` (nesta última, as árvores são de expressão)
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.

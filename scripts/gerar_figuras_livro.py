@@ -232,7 +232,51 @@ def ordens():
     f.salvar("1-2-ordens.svg")
 
 
+def valor(f, x, y, numero):
+    """Valor devolvido pela chamada de um nó."""
+    f.partes.append(f'<rect x="{x - 15}" y="{y - 13}" width="30" height="26" rx="8" fill="{DESTAQUE}"/>')
+    f.texto(x, y + 5.8, numero, 16, negrito=True)
+
+
+def alturas():
+    f = Figura(860, 480, "A altura de cada nó, calculada das folhas para a raiz")
+    alturas = {"A": 3, "B": 2, "C": 1, "D": 0, "E": 1, "F": 0, "G": 0}
+    centro = {n: (90 + 98 * c, 56 + 106 * k) for n, (c, k) in ARVORE.items()}
+    filhos = {n: [] for n in ARVORE}
+    for pai, filho in LIGACOES:
+        filhos[pai].append(1 if ARVORE[filho][0] > ARVORE[pai][0] else -1)
+        ligar_circulos(f, *centro[pai], *centro[filho])
+    for n, (x, y) in centro.items():
+        for lado in (-1, 1):
+            if lado not in filhos[n]:
+                f.linha(x + 10 * lado, y + 22, x + 22 * lado, y + 46, SUAVE, 1.5, seta=False, tracejado=True)
+                f.texto(x + 26 * lado, y + 63, "−1", 14, SUAVE)
+        f.circulo(x, y, n)
+        # O valor fica do lado oposto ao da seta que chega do pai.
+        lado = -1 if n in "BDG" else 1
+        valor(f, x + 42 * lado, y - 8, alturas[n])
+    valor(f, 480, 418, "k")
+    f.texto(506, 423, "altura do nó", 15, ancora="start")
+    f.texto(480, 453, "−1", 14, SUAVE)
+    f.texto(506, 453, "altura da árvore vazia", 15, ancora="start")
+    f.salvar("1-3-alturas.svg")
+
+
+def expressao():
+    f = Figura(860, 420, "A árvore da expressão 2 * (30 - 5) + 12, com o valor de cada operação")
+    centro = {"+": (500, 56), "*": (330, 156), "12": (670, 156), "2": (220, 256),
+              "-": (440, 256), "30": (340, 356), "5": (540, 356)}
+    for pai, filho in (("+", "*"), ("+", "12"), ("*", "2"), ("*", "-"), ("-", "30"), ("-", "5")):
+        ligar_circulos(f, *centro[pai], *centro[filho])
+    for n, (x, y) in centro.items():
+        f.circulo(x, y, n, CELULA if n in "+*-" else DESTAQUE)
+    for n, conta, lado in (("+", "50 + 12 = 62", 1), ("*", "2 * 25 = 50", -1), ("-", "30 - 5 = 25", 1)):
+        x, y = centro[n]
+        f.texto(x + 38 * lado, y + 1, conta, 16, SUAVE, "start" if lado > 0 else "end")
+    f.salvar("1-3-expressao.svg")
+
+
 if __name__ == "__main__":
-    for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens):
+    for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao):
         desenhar()
     print("Figuras em", SAIDA)
