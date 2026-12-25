@@ -198,7 +198,7 @@ body.quarto-dark .chamada-livro { background: #2c1219; }
    quebra a linha, para a página não ficar mais larga que a tela. */
 @media (max-width: 767px) {
   #quarto-document-content table.table { display: block; overflow-x: auto; }
-  #quarto-document-content table.table :is(td, th) { overflow-wrap: normal; word-break: normal; }
+  #quarto-document-content table.table :is(td, th, td a) { overflow-wrap: normal; word-break: normal; }
   #quarto-document-content :not(pre) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
   #quarto-document-content td > code { white-space: nowrap; }
 }
