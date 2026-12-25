@@ -1,0 +1,27 @@
+# Decisões da disciplina
+
+Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Quando uma decisão mudar, acrescente uma linha nova e indique qual ela substitui.
+
+## Decisões tomadas
+
+| Nº | Data | Decisão | Motivo |
+|:--:|:--|:--|:--|
+| 1 | 25/12/2026 | São 36 aulas de 1h40, às segundas (21h) e terças (19h), no Lab. Bloco B. A aula 1 apresenta o programa, as provas são nas aulas 20 e 33 e a aula 36 é a retrospectiva. | Carga de 60h em 18 semanas letivas |
+| 2 | 25/12/2026 | A disciplina não adota livro-texto. O material principal é um livro próprio, em Python, publicado aos poucos no site. | Texto e exemplos feitos para a turma, no ritmo das aulas |
+| 3 | 25/12/2026 | O conteúdo fica neste repositório, com site em Quarto no GitHub Pages e a mesma estrutura do site de AED I. Toda mudança é feita por PR. | Material centralizado e com histórico |
+| 4 | 25/12/2026 | São seis unidades, uma por capítulo do livro: 17 aulas de árvores (2 a 18), cobradas na Prova 1, e 11 de grafos (21 a 31), cobradas na Prova 2. | Cada prova cobre uma metade da ementa |
+| 5 | 25/12/2026 | AVL é implementada por completo, com inserção e remoção. | É o tema central de balanceamento |
+| 6 | 25/12/2026 | Rubro-negras têm uma aula conceitual, com inserção no papel e sem implementação. | Implementar pediria pelo menos mais duas aulas |
+| 7 | 25/12/2026 | Árvores B têm uma aula conceitual. Componentes fortemente conexos têm uma aula com código. | Inclui os dois temas sem sobrecarregar o semestre |
+| 8 | 25/12/2026 | A aula 18 é uma oficina de árvores. | Exercícios e folga para atrasos antes da Prova 1 |
+| 9 | 25/12/2026 | As aulas 34 e 35 são de apresentação do projeto final. | Mesmo formato de AED I |
+| 10 | 25/12/2026 | Prim e Floyd-Warshall têm apresentação breve. Trie, caixeiro-viajante e ciclos hamiltonianos são leitura opcional. | Tempo de aula |
+| 11 | 25/12/2026 | Complexidade, recursão, ordenação, listas, pilhas, filas e tabelas hash não ganham aula própria. Heap ganha três aulas. | Os primeiros já estão no cronograma de AED I; heap não está |
+
+O detalhamento aula a aula está em [cronograma.qmd](cronograma.qmd).
+
+## Em aberto
+
+- **Datas:** o cronograma usa datas estimadas até a consulta ao calendário acadêmico de 2028.
+- **Avaliação:** falta confirmar os pesos. AED I usa 45% para cada prova e 10% para o projeto final.
+- **Projeto final:** faltam o enunciado, o tamanho dos grupos e os critérios.
