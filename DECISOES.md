@@ -20,6 +20,9 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 12 | 25/12/2026 | O livro tem 22 seções, de 1.1 a 6.4, com a numeração do cronograma. Cada seção entra no site como "Em breve" e muda de selo quando for escrita. | O aluno vê o plano do livro e o que já está pronto |
 | 13 | 25/12/2026 | As datas das aulas ficam só na tabela do cronograma; as outras páginas apontam para ela. | Trocar as datas estimadas pelas oficiais em um lugar só |
 | 14 | 25/12/2026 | Em árvores, a raiz está no nível 0 e a altura é contada em arestas: um só nó tem altura 0, e a árvore vazia, −1. | Uma só convenção no livro inteiro; as contas da AVL dependem dela |
+| 15 | 25/12/2026 | Uma seção tem simulador próprio quando ele ajuda o aluno a entender o assunto. O simulador só avança depois que o aluno prevê o próximo passo, e a previsão pode ser desligada. No PDF, dá lugar a uma tabela e a um link para o site. | Critério do professor; o método vem de AED I |
+| 16 | 25/12/2026 | A seção 1.1 fica sem simulador. A seção 1.2 tem o primeiro, de percursos. | A 1.1 trata de conceitos e vocabulário; na 1.2 há um algoritmo para acompanhar |
+| 17 | 25/12/2026 | Os simuladores compartilham uma base, `simuladores/comum.js` e `comum.css`, com a navegação, as perguntas e o desenho de árvores. | Em AED I, os dois simuladores repetem código, e aqui a coleção deve crescer |
 
 O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 
@@ -33,4 +36,5 @@ O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.m
 - **Estudo em casa:** o site traz a regra de AED I, de no mínimo 3h20 por semana. Falta confirmar a regra e montar o plano semanal, que depende das datas oficiais.
 - **Roteiro das seções:** o rascunho da seção 1.1 segue as cinco etapas do livro de AED I (conceito, visualização, previsão, implementação, testes e análise de complexidade). Falta confirmar se vale para as demais.
 - **Nomes no código de árvores:** o rascunho da seção 1.1 chama a classe de `No`, com `dado`, `esquerda` e `direita`. As próximas seções devem reaproveitar esses nomes.
+- **Próximos simuladores:** os candidatos são árvore de busca (2.1 e 2.2), AVL (3.1 e 3.2), heap (4.1), buscas em grafos (5.2 e 5.3) e Dijkstra (6.1). A decisão sai com cada seção, pelo critério 15.
 - **Programa de ensino em PDF:** ainda não existe para esta disciplina.

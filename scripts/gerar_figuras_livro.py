@@ -171,7 +171,68 @@ def lista_e_arvore():
     f.salvar("1-1-lista-e-arvore.svg")
 
 
+# A árvore de sete nós da seção 1.1, em posições relativas: coluna e nível.
+ARVORE = {"A": (4, 0), "B": (1.6, 1), "C": (5.6, 1), "D": (0.4, 2),
+          "E": (2.8, 2), "F": (6.8, 2), "G": (1.8, 3)}
+LIGACOES = ("AB", "AC", "BD", "BE", "CF", "EG")
+
+
+def passeio():
+    f = Figura(860, 500, "O passeio em volta da árvore passa três vezes por nó")
+    centro = {n: (100 + 94 * c, 74 + 112 * k) for n, (c, k) in ARVORE.items()}
+    raio = 24
+    # O contorno é a silhueta engrossada da árvore: um traço largo e, por
+    # cima, outro um pouco mais estreito, da cor do fundo.
+    for cor, sobra in ((SUAVE, 1.5), (FUNDO, 0)):
+        for pai, filho in LIGACOES:
+            f.linha(*centro[pai], *centro[filho], cor, 2 * (15 + sobra), seta=False)
+        for x, y in centro.values():
+            f.partes.append(f'<circle cx="{x}" cy="{y}" r="{raio + 13 + sobra}" fill="{cor}"/>')
+    for pai, filho in LIGACOES:
+        ligar_circulos(f, *centro[pai], *centro[filho])
+    for n, (x, y) in centro.items():
+        f.circulo(x, y, n)
+        for numero, dx, dy in ((1, -38.5, 0), (2, 0, 38.5), (3, 38.5, 0)):
+            marca(f, x + dx, y + dy, numero)
+    x, y = centro["A"]
+    f.linha(x - 130, y - 40, x - 54, y - 6)
+    f.texto(x - 136, y - 40, "começo", 14, SUAVE, "end")
+    f.linha(x + 54, y - 6, x + 130, y - 40)
+    f.texto(x + 136, y - 36, "fim", 14, SUAVE, "start")
+    for i, legenda in enumerate(("antes da esquerda", "entre a esquerda e a direita", "depois da direita")):
+        marca(f, 440, 404 + 32 * i, i + 1)
+        f.texto(460, 409 + 32 * i, legenda, 15, ancora="start")
+    f.salvar("1-2-passeio.svg")
+
+
+def marca(f, x, y, numero):
+    """Número da passagem pelo nó, com uma cor para cada um."""
+    fundo, tinta = {1: (VINHO, "#ffffff"), 2: (DESTAQUE, TINTA), 3: ("#1f6f5c", "#ffffff")}[numero]
+    f.partes.append(f'<circle cx="{x}" cy="{y}" r="10.5" fill="{fundo}"/>')
+    f.texto(x, y + 4.8, numero, 14, tinta, negrito=True)
+
+
+def ordens():
+    f = Figura(860, 640, "A mesma árvore com a ordem de visita em quatro percursos")
+    casos = [("Pré-ordem", "ABDEGCF"), ("Em ordem", "DBGEACF"),
+             ("Pós-ordem", "DGEBFCA"), ("Por nível", "ABCDEFG")]
+    for i, (titulo, ordem) in enumerate(casos):
+        x0, y0 = 30 + 430 * (i % 2), 320 * (i // 2)
+        f.texto(x0, y0 + 34, titulo, 16, ancora="start", negrito=True)
+        centro = {n: (x0 + 14 + 51 * c, y0 + 60 + 64 * k) for n, (c, k) in ARVORE.items()}
+        for pai, filho in LIGACOES:
+            ligar_circulos(f, *centro[pai], *centro[filho], 18)
+        for n, (x, y) in centro.items():
+            f.circulo(x, y, n, raio=18)
+            f.partes.append(f'<circle cx="{x}" cy="{y + 28}" r="11" fill="{DESTAQUE}"/>')
+            f.texto(x, y + 33, ordem.index(n) + 1, 14, negrito=True)
+        f.texto(x0 + 190, y0 + 303, "  ".join(ordem), 16, SUAVE)
+    f.linha(415, 20, 415, 620, "#dccbd0", 1, seta=False)
+    f.linha(20, 316, 840, 316, "#dccbd0", 1, seta=False)
+    f.salvar("1-2-ordens.svg")
+
+
 if __name__ == "__main__":
-    for desenhar in (suporte, vocabulario, lista_e_arvore):
+    for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens):
         desenhar()
     print("Figuras em", SAIDA)

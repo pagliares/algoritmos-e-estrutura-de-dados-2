@@ -24,7 +24,7 @@ Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **
 | Seção | Aulas | Situação |
 |---|:-:|:-:|
 | [1.1 Da lista à árvore](1-1-da-lista-a-arvore.qmd) | 2 | [Em construção]{.selo .selo-construcao} |
-| [1.2 Percursos em árvores](1-2-percursos.qmd) | 3⁠–⁠4 | [Em breve]{.selo .selo-breve} |
+| [1.2 Percursos em árvores](1-2-percursos.qmd) | 3⁠–⁠4 | [Em construção]{.selo .selo-construcao} |
 | [1.3 Algoritmos recursivos em árvores](1-3-algoritmos-recursivos.qmd) | 5 | [Em breve]{.selo .selo-breve} |
 
 : {tbl-colwidths="[62,16,22]"}
@@ -89,5 +89,6 @@ Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **
 |:-:|---|
 | 25/12/2026 | Primeira versão do sumário |
 | 25/12/2026 | Rascunho da seção 1.1, Da lista à árvore |
+| 25/12/2026 | Rascunho da seção 1.2, Percursos em árvores, com simulador |
 
 : {tbl-colwidths="[22,78]"}

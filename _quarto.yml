@@ -6,6 +6,8 @@ project:
     - "*.ipynb"
     - "!README.md"
     - "!DECISOES.md"
+  resources:
+    - simuladores/
 
 lang: pt-BR
 

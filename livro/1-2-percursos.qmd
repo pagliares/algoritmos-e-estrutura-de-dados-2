@@ -1,12 +1,862 @@
 ---
 title: "1.2 Percursos em árvores"
 subtitle: "Capítulo 1 · Árvores binárias"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha as aulas [3](../aulas/aula-03/index.qmd) e [4](../aulas/aula-04/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha as aulas [3](../aulas/aula-03/index.qmd) e [4](../aulas/aula-04/index.qmd).
 
-## Temas previstos
+A operadora da [seção 1.1](1-1-da-lista-a-arvore.qmd) contratou uma pessoa para regravar as falas do atendimento. Ela precisa de uma lista com todas as perguntas e todas as soluções, sem repetir e sem esquecer nenhuma.
 
-- Pré-ordem, em ordem e pós-ordem, com recursão
-- Pré-ordem e em ordem sem recursão
-- Percurso por nível
+A função `diagnosticar` não serve. Ela desce por um ramo só e termina em uma folha. Quando `atual` vai para a direita, o que ficou à esquerda se perde, porque nenhum nó sabe quem é o seu pai.
+
+Numa lista encadeada, passar por todos os nós era fácil: bastava seguir `proximo`. Na árvore, depois da raiz há dois caminhos. Se seguimos um deles, precisamos **lembrar** de voltar para o outro. Há duas formas de lembrar, e cada uma é o assunto de uma aula:
+
+- deixar que a recursão lembre por nós, na parte 1;
+- guardar os nós em uma pilha ou em uma fila, na parte 2.
+
+::: {.callout-note}
+## O que você precisa lembrar de AED I
+A parte 1 usa a [pilha de chamadas](https://pagliares.github.io/algoritmos-e-estrutura-de-dados-1/livro/2-1-recursao.html). A parte 2 usa [pilhas](https://pagliares.github.io/algoritmos-e-estrutura-de-dados-1/livro/5-1-pilhas.html), em que sai primeiro o último que entrou, e [filas](https://pagliares.github.io/algoritmos-e-estrutura-de-dados-1/livro/5-2-filas.html), em que sai primeiro quem chegou antes.
+:::
+
+## Parte 1 · Percursos com recursão
+
+### 1. O conceito
+
+#### Visitar
+
+**Visitar** um nó é fazer com ele o trabalho que interessa: imprimir o dado, somá-lo a um total, gravá-lo em um arquivo. Um **percurso** visita todos os nós, cada um exatamente uma vez.
+
+Nesta seção, visitar será acrescentar o dado a uma lista chamada `visitados`. Assim, no fim, conferimos a ordem.
+
+#### Três tarefas, três ordens
+
+Na seção 1.1, vimos que uma árvore binária é vazia ou é um nó com duas árvores menores. O percurso segue a mesma definição. Se a árvore é vazia, não há nada a fazer. Se não é, há três tarefas:
+
+- visitar o nó;
+- percorrer a subárvore esquerda;
+- percorrer a subárvore direita.
+
+As duas últimas são o mesmo problema em árvores menores, e a recursão cuida delas. Falta decidir **quando visitar o nó**. Vamos sempre percorrer a esquerda antes da direita, então sobram três momentos, e cada um dá nome a um percurso:
+
+| Percurso | Ordem das tarefas | O nó é visitado |
+|---|---|---|
+| **Pré-ordem** | nó, esquerda, direita | antes das subárvores |
+| **Em ordem** | esquerda, nó, direita | entre as subárvores |
+| **Pós-ordem** | esquerda, direita, nó | depois das subárvores |
+
+: {tbl-colwidths="[24,41,35]"}
+
+Em Python, a pré-ordem fica assim:
+
+```python
+class No:
+    def __init__(self, dado, esquerda=None, direita=None):
+        self.dado = dado
+        self.esquerda = esquerda
+        self.direita = direita
+
+def pre_ordem(no, visitados):
+    if no is None:
+        return
+    visitados.append(no.dado)
+    pre_ordem(no.esquerda, visitados)
+    pre_ordem(no.direita, visitados)
+```
+
+O caso base é a árvore vazia. Nos outros dois percursos, só a linha do `append` muda de lugar:
+
+```python
+def em_ordem(no, visitados):
+    if no is None:
+        return
+    em_ordem(no.esquerda, visitados)
+    visitados.append(no.dado)
+    em_ordem(no.direita, visitados)
+
+def pos_ordem(no, visitados):
+    if no is None:
+        return
+    pos_ordem(no.esquerda, visitados)
+    pos_ordem(no.direita, visitados)
+    visitados.append(no.dado)
+```
+
+Todas as chamadas recebem a **mesma** lista, porque o que se passa é uma referência a ela. É por isso que as funções não precisam devolver nada.
+
+### 2. Visualização
+
+#### O passeio em volta da árvore
+
+Os três percursos fazem o mesmo caminho. Imagine que você contorna a árvore da seção 1.1 a pé, com a mão esquerda encostada nela, a partir da esquerda da raiz:
+
+![O passeio em volta da árvore. Cada nó é encontrado três vezes.](figuras/1-2-passeio.svg){fig-alt="Uma linha contorna a árvore de sete nós, da esquerda da raiz até a direita dela. Em cada nó há três marcas: 1 à esquerda, antes de percorrer a subárvore esquerda; 2 embaixo, entre as duas subárvores; 3 à direita, depois da subárvore direita." width="90%"}
+
+Você passa três vezes por cada nó. Anote o nome dele só na passagem 1, e terá a pré-ordem. Só na passagem 2, a ordem é em ordem. Só na 3, é a pós-ordem. Siga a linha com o dedo e confira com a tabela:
+
+| Percurso | Nós visitados |
+|---|---|
+| Pré-ordem | A, B, D, E, G, C, F |
+| Em ordem | D, B, G, E, A, C, F |
+| Pós-ordem | D, G, E, B, F, C, A |
+
+: {tbl-colwidths="[30,70]"}
+
+A raiz é a primeira em pré-ordem e a última em pós-ordem. Em ordem, ela separa os nós da esquerda (D, B, G, E) dos nós da direita (C, F). O mesmo vale para a raiz de cada subárvore.
+
+#### A pilha de chamadas
+
+::: {.content-visible when-format="html"}
+Quem lembra de voltar é a pilha de chamadas. Acompanhe o percurso em ordem. Use **Avançar** para ir passo a passo ou **Reproduzir** para ver a sequência. Repare no que cada chamada em espera ainda tem a fazer:
+
+```{=html}
+<div class="sim" data-sim="percursos" data-percurso="em" data-arvore="figura" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Embaixo de cada nó da pilha está o que a chamada dele faz agora: **na esquerda** ou **na direita** quer dizer que ela espera o fim daquela subárvore. Só a do topo executa.
+:::
+
+::: {.content-visible when-format="typst"}
+Quem lembra de voltar é a pilha de chamadas. A tabela mostra a pilha de `em_ordem` no momento de cada visita. O topo é o último nó da linha. A seta indica a subárvore que a chamada percorre: ← é a esquerda, e → é a direita.
+
+| Visita | Pilha, do fundo para o topo | Depois da visita |
+|:-:|---|---|
+| D | `A←`, `B←`, `D` | não há nada à direita: volta a B |
+| B | `A←`, `B` | segue para a direita, em E |
+| G | `A←`, `B→`, `E←`, `G` | não há nada à direita: volta a E |
+| E | `A←`, `B→`, `E` | não há nada à direita: E e B terminam |
+| A | `A` | segue para a direita, em C |
+| C | `A→`, `C` | segue para a direita, em F |
+| F | `A→`, `C→`, `F` | não há nada à direita: todas terminam |
+
+: {tbl-colwidths="[12,42,46]"}
+
+Para ver a pilha em movimento, abra o [simulador no site](../simuladores/percursos.html?percurso=em&arvore=figura&previsao=nao).
+:::
+
+Os nós que estão na pilha são sempre os do caminho da raiz até o nó atual. Guarde essa observação para a etapa 5.
+
+Veja também a lista crescer [no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=class%20No%3A%0A%20%20%20%20def%20__init__%28self%2C%20dado%2C%20esquerda%3DNone%2C%20direita%3DNone%29%3A%0A%20%20%20%20%20%20%20%20self.dado%20%3D%20dado%0A%20%20%20%20%20%20%20%20self.esquerda%20%3D%20esquerda%0A%20%20%20%20%20%20%20%20self.direita%20%3D%20direita%0A%0Adef%20em_ordem%28no%2C%20visitados%29%3A%0A%20%20%20%20if%20no%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%0A%20%20%20%20em_ordem%28no.esquerda%2C%20visitados%29%0A%20%20%20%20visitados.append%28no.dado%29%0A%20%20%20%20em_ordem%28no.direita%2C%20visitados%29%0A%0Araiz%20%3D%20No%28%22A%22%2C%20No%28%22B%22%29%2C%20No%28%22C%22%29%29%0Avisitados%20%3D%20%5B%5D%0Aem_ordem%28raiz%2C%20visitados%29%0Aprint%28visitados%29&mode=display&py=311), com três nós. As chamadas com `None` aparecem lá uma por uma.
+
+### 3. Previsão do próximo passo
+
+#### Primeiro, no papel {#sec-anote-1-2a}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Desenhe a árvore `t` e escreva a pré-ordem, a em ordem e a pós-ordem dela.
+
+```python
+t = No("K",
+       No("R", No("B"), No("T")),
+       No("D", No("M"), No("F")))
+```
+
+2. Em uma árvore com 7 nós, quantas vezes `pre_ordem` é chamada, contando as chamadas com `None`?
+
+Nos programas a seguir, `t` é a mesma árvore. O que é impresso?
+
+#### Programa A
+
+```python
+v = []
+pre_ordem(t.direita, v)
+print(v)
+```
+
+#### Programa B
+
+```python
+def misterio(no, v):
+    if no is None:
+        return
+    misterio(no.direita, v)
+    v.append(no.dado)
+    misterio(no.esquerda, v)
+
+v = []
+misterio(t, v)
+print(v)
+```
+
+#### Programa C
+
+```python
+def sem_base(no, v):
+    v.append(no.dado)
+    sem_base(no.esquerda, v)
+    sem_base(no.direita, v)
+
+v = []
+try:
+    sem_base(t, v)
+except AttributeError:
+    print("erro depois de", v)
+```
+
+#### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+Agora o simulador só avança depois que você responder. Se errar, leia a explicação antes de continuar. No fim, você pode rever os passos que errou.
+
+```{=html}
+<div class="sim" data-sim="percursos" data-percurso="pos" data-arvore="cheia" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Quando terminar, mude o percurso. Depois escolha a árvore **Sorteada**, que muda a cada vez.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/percursos.html?percurso=pos&arvore=cheia&previsao=passo). Ele só avança depois que você responder qual é o próximo nó visitado. Depois, repita com uma [árvore sorteada](../simuladores/percursos.html?percurso=em&arvore=sorteada&previsao=passo).
+
+Sem internet, monte no papel uma tabela como a da etapa 2 para a pós-ordem da árvore `t`. Antes de preencher cada linha, preveja o próximo nó.
+:::
+
+### 4. Implementação em Python
+
+#### O roteiro da operadora
+
+Estas são as falas da seção 1.1:
+
+```python
+suporte = No("O modem está ligado?",
+             No("Ligue o modem na tomada"),
+             No("O Wi-Fi aparece no celular?",
+                No("Reinicie o modem"),
+                No("Outro aparelho navega?",
+                   No("Chame o técnico"),
+                   No("Reinicie o celular"))))
+```
+
+No roteiro, cada pergunta deve vir antes das suas continuações. É a pré-ordem. Para mostrar a hierarquia, a função recebe também o nível do nó e recua o texto:
+
+```python
+def imprimir_roteiro(no, nivel=0):
+    if no is None:
+        return
+    print("    " * nivel + no.dado)
+    imprimir_roteiro(no.esquerda, nivel + 1)
+    imprimir_roteiro(no.direita, nivel + 1)
+
+imprimir_roteiro(suporte)
+```
+
+```
+O modem está ligado?
+    Ligue o modem na tomada
+    O Wi-Fi aparece no celular?
+        Reinicie o modem
+        Outro aparelho navega?
+            Chame o técnico
+            Reinicie o celular
+```
+
+Aqui, visitar é imprimir. O nível não fica guardado no nó: ele chega como argumento, com uma unidade a mais em cada chamada.
+
+#### Qual percurso usar
+
+A pergunta que decide é: **de que o nó depende?**
+
+| Percurso | Quando serve | Exemplo |
+|---|---|---|
+| Pré-ordem | o pai precisa vir antes dos filhos | imprimir um sumário; copiar uma árvore |
+| Em ordem | o nó fica entre a esquerda e a direita | listar em ordem crescente os dados de uma árvore de busca |
+| Pós-ordem | o nó depende do resultado dos filhos | apagar uma pasta, que só pode sair depois do que está dentro dela |
+
+: {tbl-colwidths="[18,38,44]"}
+
+O exemplo em ordem só funciona se os dados estiverem organizados na árvore. É o que faremos na [seção 2.1](2-1-arvore-de-busca.qmd). A pós-ordem volta já na [seção 1.3](1-3-algoritmos-recursivos.qmd), para calcular alturas e avaliar expressões.
+
+### 5. Testes e análise de complexidade
+
+#### Testes
+
+Os resultados da etapa 2 servem de gabarito. Também vale testar os menores casos, a árvore vazia e a de um só nó:
+
+```python
+exemplo = No("A",
+             No("B", No("D"), No("E", No("G"))),
+             No("C", None, No("F")))
+
+def listar(percurso, raiz):
+    visitados = []
+    percurso(raiz, visitados)
+    return visitados
+
+assert listar(pre_ordem, exemplo) == list("ABDEGCF")
+assert listar(em_ordem, exemplo) == list("DBGEACF")
+assert listar(pos_ordem, exemplo) == list("DGEBFCA")
+
+for percurso in [pre_ordem, em_ordem, pos_ordem]:
+    assert listar(percurso, None) == []
+    assert listar(percurso, No("X")) == ["X"]
+print("Percursos corretos")
+```
+
+```
+Percursos corretos
+```
+
+A função `listar` recebe outra função como argumento, sem os parênteses. Assim, o mesmo teste serve para os três percursos.
+
+#### Quanto custa
+
+| Recurso | Custo | Por quê |
+|---|:-:|---|
+| Tempo | O(n) | uma chamada por nó e uma por `None`, cada uma com trabalho constante |
+| Memória da pilha de chamadas | O(h) | só o caminho da raiz até o nó atual está na pilha |
+
+: {tbl-colwidths="[34,12,54]"}
+
+Uma árvore com n nós tem n + 1 referências `None`, como mostra o exercício 4 da seção 1.1. São, portanto, n + (n + 1) = **2n + 1 chamadas**. Nenhum percurso é mais rápido do que os outros: muda só a ordem.
+
+A lista `visitados` ocupa mais O(n). Ela é o resultado, e não um custo do percurso. Quem só imprime não precisa dela.
+
+#### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-1-2a).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. Pré-ordem: K, R, B, T, D, M, F. Em ordem: B, R, T, K, M, D, F. Pós-ordem: B, T, R, M, F, D, K.
+2. 15 vezes: 7 com nós e 8 com `None`.
+
+- **Programa A:** `['D', 'M', 'F']`. O percurso começa no nó que recebe, e não sabe que há algo acima dele.
+- **Programa B:** `['F', 'D', 'M', 'K', 'T', 'R', 'B']`. A direita vem antes da esquerda. É a em ordem, de trás para frente.
+- **Programa C:** `erro depois de ['K', 'R', 'B']`. Sem o caso base, a função desce até B, chama a si mesma com `None` e tenta ler `None.dado`.
+:::
+
+## Parte 2 · Percursos com pilha e com fila
+
+### 1. O conceito
+
+#### Por que dispensar a recursão
+
+A recursão é curta e clara, e quase sempre é a melhor escolha. Mas o Python limita a altura da pilha de chamadas a cerca de mil. Uma árvore muito inclinada passa desse limite:
+
+```python
+torta = None
+for i in range(5000):
+    torta = No(i, torta)
+
+try:
+    pre_ordem(torta, [])
+except RecursionError:
+    print("A pilha de chamadas encheu")
+```
+
+```
+A pilha de chamadas encheu
+```
+
+Além disso, há uma ordem que a recursão não oferece de forma natural: visitar a árvore **nível por nível**.
+
+#### Guardar os nós pendentes
+
+A ideia é a mesma para os dois problemas. Guardamos os nós que já conhecemos e ainda não visitamos. Enquanto houver algum:
+
+1. retiramos um nó;
+2. visitamos esse nó;
+3. guardamos os filhos dele.
+
+A estrutura em que os guardamos decide a ordem:
+
+- com uma **pilha**, sai o último que entrou. O percurso segue pelos filhos do nó atual antes de voltar aos outros: ele vai **em profundidade**;
+- com uma **fila**, sai o primeiro que entrou. O percurso atende todos os nós de um nível antes de passar ao seguinte: ele vai **em largura**.
+
+Pré-ordem, em ordem e pós-ordem são percursos em profundidade. Os dois termos voltam no [capítulo 5](5-2-busca-em-largura.qmd), quando percorrermos grafos.
+
+### 2. Visualização
+
+#### A mesma árvore, quatro ordens
+
+![A ordem de visita nos quatro percursos.](figuras/1-2-ordens.svg){fig-alt="A árvore de sete nós aparece quatro vezes, com um número embaixo de cada nó. Pré-ordem: A, B, D, E, G, C, F. Em ordem: D, B, G, E, A, C, F. Pós-ordem: D, G, E, B, F, C, A. Por nível: A, B, C, D, E, F, G." width="90%"}
+
+#### Pilha e fila lado a lado
+
+As duas tabelas percorrem essa árvore. À esquerda, o topo da pilha é o último da lista. À direita, a frente da fila é o primeiro:
+
+| Sai da pilha | Fica na pilha | Sai da fila | Fica na fila |
+|:-:|---|:-:|---|
+| A | `[C, B]` | A | `[B, C]` |
+| B | `[C, E, D]` | B | `[C, D, E]` |
+| D | `[C, E]` | C | `[D, E, F]` |
+| E | `[C, G]` | D | `[E, F]` |
+| G | `[C]` | E | `[F, G]` |
+| C | `[F]` | F | `[G]` |
+| F | `[]` | G | `[]` |
+
+: {tbl-colwidths="[20,30,20,30]"}
+
+A primeira coluna é a pré-ordem. A terceira é o percurso por nível.
+
+::: {.content-visible when-format="html"}
+Acompanhe as mudanças na pilha:
+
+```{=html}
+<div class="sim" data-sim="percursos" data-percurso="pre-pilha" data-arvore="figura" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Depois troque o percurso para **Por nível, com fila** e compare.
+:::
+
+::: {.content-visible when-format="typst"}
+Para ver as duas estruturas em movimento, abra o simulador [com pilha](../simuladores/percursos.html?percurso=pre-pilha&arvore=figura&previsao=nao) e [com fila](../simuladores/percursos.html?percurso=nivel&arvore=figura&previsao=nao).
+:::
+
+### 3. Previsão do próximo passo
+
+#### Primeiro, no papel {#sec-anote-1-2b}
+
+1. Escreva o percurso por nível da árvore `t`, da parte 1.
+2. Na tabela acima, a pilha guarda C antes de B. O que mudaria se guardasse B antes de C, e assim em todos os nós?
+3. Uma árvore de altura 3 tem todos os níveis cheios. Quantos nós a fila chega a guardar ao mesmo tempo?
+
+#### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+Aqui há dois tipos de pergunta: como fica a estrutura e qual é o próximo nó.
+
+```{=html}
+<div class="sim" data-sim="percursos" data-percurso="nivel" data-arvore="cheia" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/percursos.js"></script>
+```
+
+Depois da etapa 4, volte aqui e escolha **Em ordem, com pilha**, que é o mais difícil dos três.
+:::
+
+::: {.content-visible when-format="typst"}
+Abra o [simulador com previsão](../simuladores/percursos.html?percurso=nivel&arvore=cheia&previsao=passo). Ele pergunta como fica a fila e qual é o próximo nó. Depois da etapa 4, faça o mesmo com a [em ordem com pilha](../simuladores/percursos.html?percurso=em-pilha&arvore=figura&previsao=passo), que é o mais difícil dos três.
+
+Sem internet, refaça no papel a tabela da etapa 2 para a árvore `t`.
+:::
+
+### 4. Implementação em Python
+
+#### Pré-ordem com pilha
+
+A `list` do Python serve de pilha, com `append` e `pop`. Compare as duas versões:
+
+```{=typst}
+// Letra menor, para as linhas caberem em meia página.
+#[#show raw: set text(size: 0.84em)
+```
+
+::: {layout-ncol=2}
+```python
+def pre_ordem(no, visitados):
+    if no is None:
+        return
+    visitados.append(no.dado)
+    pre_ordem(no.esquerda, visitados)
+    pre_ordem(no.direita, visitados)
+```
+
+```python
+def pre_ordem_pilha(raiz):
+    visitados = []
+    pilha = [raiz]
+    while pilha:
+        no = pilha.pop()
+        visitados.append(no.dado)
+        if no.direita is not None:
+            pilha.append(no.direita)
+        if no.esquerda is not None:
+            pilha.append(no.esquerda)
+    return visitados
+```
+:::
+
+```{=typst}
+]
+```
+
+Na versão recursiva, a esquerda vem antes da direita. Na versão com pilha, é o contrário: o filho **direito entra primeiro**, para que o esquerdo fique no topo e saia antes.
+
+A função supõe que a árvore tem pelo menos um nó. Para aceitar a árvore vazia, falta um cuidado:
+
+```python
+def pre_ordem_pilha(raiz):
+    visitados = []
+    pilha = []
+    if raiz is not None:
+        pilha.append(raiz)
+    while pilha:
+        no = pilha.pop()
+        visitados.append(no.dado)
+        if no.direita is not None:
+            pilha.append(no.direita)
+        if no.esquerda is not None:
+            pilha.append(no.esquerda)
+    return visitados
+
+print(pre_ordem_pilha(exemplo))
+print(pre_ordem_pilha(None))
+print(len(pre_ordem_pilha(torta)))
+```
+
+```
+['A', 'B', 'D', 'E', 'G', 'C', 'F']
+[]
+5000
+```
+
+A última linha percorre a árvore que encheu a pilha de chamadas. Agora a pilha é uma lista comum, que cresce enquanto houver memória.
+
+#### Por nível, com fila
+
+Para a fila, usamos `deque`, do módulo `collections`. Uma `list` também funcionaria, mas `pop(0)` desloca todos os elementos restantes e custa O(n). O `popleft` custa O(1).
+
+```python
+from collections import deque
+
+def por_nivel(raiz):
+    visitados = []
+    fila = deque()
+    if raiz is not None:
+        fila.append(raiz)
+    while fila:
+        no = fila.popleft()
+        visitados.append(no.dado)
+        if no.esquerda is not None:
+            fila.append(no.esquerda)
+        if no.direita is not None:
+            fila.append(no.direita)
+    return visitados
+
+print(por_nivel(exemplo))
+```
+
+```
+['A', 'B', 'C', 'D', 'E', 'F', 'G']
+```
+
+São duas as diferenças para a versão com pilha: o nó sai pela frente, e o filho esquerdo entra primeiro.
+
+#### Em ordem, com pilha
+
+Este percurso não se encaixa no modelo anterior, porque o nó retirado não pode ser visitado antes da sua subárvore esquerda. A solução é imitar a recursão. A variável `atual` desce sempre pela esquerda, e a pilha guarda os nós que esperam a vez:
+
+```python
+def em_ordem_pilha(raiz):
+    visitados = []
+    pilha = []
+    atual = raiz
+    while atual is not None or pilha:
+        while atual is not None:
+            pilha.append(atual)
+            atual = atual.esquerda
+        atual = pilha.pop()
+        visitados.append(atual.dado)
+        atual = atual.direita
+    return visitados
+
+print(em_ordem_pilha(exemplo))
+```
+
+```
+['D', 'B', 'G', 'E', 'A', 'C', 'F']
+```
+
+Leia uma volta do `while` de fora em três frases:
+
+1. desça pela esquerda até `None`, guardando cada nó;
+2. retire o topo e visite-o, porque a esquerda dele já acabou;
+3. passe para a direita dele, que será percorrida do mesmo jeito na próxima volta.
+
+Se não houver nada à direita, `atual` fica `None`. O `while` de dentro não executa, e o próximo a sair é o ancestral que estava à espera.
+
+| Volta | Entram na pilha | Sai e é visitado | Fica na pilha | `atual` vai para |
+|:-:|---|:-:|---|:-:|
+| 1 | A, B, D | D | `[A, B]` | `None` |
+| 2 | nenhum | B | `[A]` | E |
+| 3 | E, G | G | `[A, E]` | `None` |
+| 4 | nenhum | E | `[A]` | `None` |
+| 5 | nenhum | A | `[]` | C |
+| 6 | C | C | `[]` | F |
+| 7 | F | F | `[]` | `None` |
+
+: {tbl-colwidths="[12,23,22,20,23]"}
+
+No fim da volta 5, a pilha está vazia, mas ainda falta visitar C e F. Por isso, a condição do `while` precisa das duas partes: `atual is not None or pilha`.
+
+### 5. Testes e análise de complexidade
+
+#### Testes
+
+Agora temos duas versões de cada percurso, e uma confere a outra. Vamos compará-las em mil árvores sorteadas:
+
+```python
+from random import randint
+
+def sortear(n):
+    """Cria uma árvore com n nós e formato aleatório."""
+    if n == 0:
+        return None
+    a_esquerda = randint(0, n - 1)
+    return No(randint(1, 99), sortear(a_esquerda), sortear(n - 1 - a_esquerda))
+
+for _ in range(1000):
+    raiz = sortear(randint(0, 30))
+    assert pre_ordem_pilha(raiz) == listar(pre_ordem, raiz)
+    assert em_ordem_pilha(raiz) == listar(em_ordem, raiz)
+
+assert por_nivel(exemplo) == list("ABCDEFG")
+assert por_nivel(None) == []
+print("Versões iguais em 1000 árvores")
+```
+
+```
+Versões iguais em 1000 árvores
+```
+
+O teste do percurso por nível ainda é fraco, com só dois casos. O exercício 4 ajuda a melhorá-lo.
+
+#### Quanto custa
+
+Cada nó entra uma vez na estrutura e sai uma vez. O tempo é O(n) nas três funções. A memória é o que as separa:
+
+| Percurso | Tempo | Memória extra | O que fica guardado |
+|---|:-:|:-:|---|
+| Recursivos | O(n) | O(h) | o caminho da raiz até o nó atual |
+| Pré-ordem ou em ordem, com pilha | O(n) | O(h) | no máximo h + 1 nós |
+| Por nível, com fila | O(n) | O(w) | no máximo dois níveis vizinhos, em que w é a largura |
+
+: {tbl-colwidths="[30,12,18,40]"}
+
+A **largura** de uma árvore é o número de nós do seu nível mais cheio. Vamos medir os dois casos em árvores com todos os níveis cheios:
+
+```python
+def cheia(h):
+    if h < 0:
+        return None
+    return No(h, cheia(h - 1), cheia(h - 1))
+
+def maximo_guardado(raiz, com_fila):
+    guardados = deque([raiz])
+    maximo = 1
+    while guardados:
+        no = guardados.popleft() if com_fila else guardados.pop()
+        for filho in [no.direita, no.esquerda]:
+            if filho is not None:
+                guardados.append(filho)
+        maximo = max(maximo, len(guardados))
+    return maximo
+
+for h in [3, 9, 15]:
+    raiz = cheia(h)
+    na_pilha = maximo_guardado(raiz, False)
+    na_fila = maximo_guardado(raiz, True)
+    print(2 ** (h + 1) - 1, na_pilha, na_fila)
+```
+
+| Nós | Máximo na pilha | Máximo na fila |
+|:-:|:-:|:-:|
+| 15 | 4 | 8 |
+| 1023 | 10 | 512 |
+| 65535 | 16 | 32768 |
+
+: {tbl-colwidths="[30,35,35]"}
+
+Em uma árvore cheia, metade dos nós está no último nível, e a fila chega a guardar todos eles. Em uma árvore inclinada, a situação se inverte: a fila guarda um nó por vez, e a pilha de chamadas da recursão guarda todos.
+
+#### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-1-2b).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. K, R, D, B, T, M, F.
+2. O filho direito passaria a sair antes do esquerdo. A ordem seria A, C, F, B, E, G, D: ainda o nó antes dos filhos, mas com a direita antes da esquerda.
+3. 8, que são todas as folhas. Quando sai o último nó do nível 2, a fila contém o nível 3 inteiro.
+:::
+
+## Pratique
+
+1. Escolha a árvore **Sorteada** no [simulador](../simuladores/percursos.html?percurso=pre&arvore=sorteada&previsao=passo). Antes de responder qualquer pergunta, escreva no papel as quatro ordens. Depois confira cada uma. Repita até acertar uma árvore inteira sem erros.
+
+2. O roteiro da etapa 4 mostra a raiz em cima. Escreva `deitada(no, nivel=0)`, que imprime a árvore girada, com a raiz à esquerda e o filho direito acima do esquerdo. Teste com a árvore `exemplo`.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Cada nó sai entre as duas subárvores. É uma em ordem com a direita primeiro:
+
+```python
+def deitada(no, nivel=0):
+    if no is None:
+        return
+    deitada(no.direita, nivel + 1)
+    print("    " * nivel + no.dado)
+    deitada(no.esquerda, nivel + 1)
+
+deitada(exemplo)
+```
+
+```
+        F
+    C
+A
+        E
+            G
+    B
+        D
+```
+
+Incline a cabeça para a esquerda, e o desenho é o da seção 1.1. É um jeito rápido de conferir uma árvore durante os testes.
+:::
+
+3. Em um torneio mata-mata, cada partida é um nó, e os seus filhos são as duas partidas que definem os adversários. Quais dos quatro percursos dão uma ordem em que as partidas podem ser jogadas? Como obter uma ordem com todas as quartas de final antes das semifinais?
+
+```python
+copa = No("Final",
+          No("Semi 1", No("Quartas 1"), No("Quartas 2")),
+          No("Semi 2", No("Quartas 3"), No("Quartas 4")))
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Cada partida depende das duas abaixo dela. Só a **pós-ordem** visita os filhos antes do pai: Quartas 1, Quartas 2, Semi 1, Quartas 3, Quartas 4, Semi 2, Final.
+
+Para jogar uma fase de cada vez, basta o percurso por nível de trás para frente:
+
+```python
+print(list(reversed(por_nivel(copa))))
+```
+
+```
+['Quartas 4', 'Quartas 3', 'Quartas 2', 'Quartas 1', 'Semi 2', 'Semi 1', 'Final']
+```
+:::
+
+4. Escreva `niveis(raiz)`, que devolve uma lista para cada nível. Para a árvore `exemplo`, o resultado é `[['A'], ['B', 'C'], ['D', 'E', 'F'], ['G']]`. Como usar essa função para testar `por_nivel`?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+No começo de cada volta do `while`, a fila contém um nível inteiro. Basta retirar exatamente essa quantidade de nós:
+
+```python
+def niveis(raiz):
+    resultado = []
+    fila = deque()
+    if raiz is not None:
+        fila.append(raiz)
+    while fila:
+        nivel = []
+        for _ in range(len(fila)):
+            no = fila.popleft()
+            nivel.append(no.dado)
+            if no.esquerda is not None:
+                fila.append(no.esquerda)
+            if no.direita is not None:
+                fila.append(no.direita)
+        resultado.append(nivel)
+    return resultado
+
+print(niveis(exemplo))
+```
+
+```
+[['A'], ['B', 'C'], ['D', 'E', 'F'], ['G']]
+```
+
+O `range(len(fila))` é calculado uma vez, antes de os filhos entrarem. Juntando as listas, temos o percurso por nível. Mas esse teste compara duas funções que usam a mesma fila, e o mesmo erro pode estar nas duas. Um gabarito mais independente vem da recursão: percorra em pré-ordem, anote o nível de cada nó e separe os nós por nível.
+
+```python
+def separar(no, k, resultado):
+    if no is None:
+        return
+    if k == len(resultado):
+        resultado.append([])
+    resultado[k].append(no.dado)
+    separar(no.esquerda, k + 1, resultado)
+    separar(no.direita, k + 1, resultado)
+
+for _ in range(1000):
+    raiz = sortear(randint(0, 30))
+    gabarito = []
+    separar(raiz, 0, gabarito)
+    assert niveis(raiz) == gabarito
+    assert por_nivel(raiz) == sum(gabarito, [])
+```
+
+A chamada `sum(gabarito, [])` junta todas as listas em uma só.
+:::
+
+5. A pós-ordem com uma pilha parece difícil, mas há um atalho. Compare a pós-ordem de `exemplo` com a ordem da previsão 2 da parte 2: A, C, F, B, E, G, D. O que você percebe? Escreva `pos_ordem_pilha(raiz)`.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Uma é a outra de trás para frente. A pós-ordem é esquerda, direita, nó. Ao contrário, fica nó, direita, esquerda, que é a pré-ordem com os lados trocados:
+
+```python
+def pos_ordem_pilha(raiz):
+    visitados = []
+    pilha = []
+    if raiz is not None:
+        pilha.append(raiz)
+    while pilha:
+        no = pilha.pop()
+        visitados.append(no.dado)
+        if no.esquerda is not None:
+            pilha.append(no.esquerda)
+        if no.direita is not None:
+            pilha.append(no.direita)
+    visitados.reverse()
+    return visitados
+
+print(pos_ordem_pilha(exemplo))
+```
+
+```
+['D', 'G', 'E', 'B', 'F', 'C', 'A']
+```
+
+O atalho entrega a lista na ordem certa, mas não **visita** os nós nessa ordem. Ele não serve, por exemplo, para apagar pastas durante o percurso.
+:::
+
+6. **Desafio.** Duas árvores diferentes podem ter a mesma pré-ordem. Dê um exemplo com dois nós. Depois, supondo que todos os dados são diferentes, escreva `reconstruir(pre, em)`, que recebe as listas da pré-ordem e da em ordem e devolve a árvore.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+`No("A", No("B"))` e `No("A", None, No("B"))` têm a mesma pré-ordem, A, B. Em ordem, elas se separam: B, A na primeira e A, B na segunda.
+
+O primeiro da pré-ordem é a raiz. Na em ordem, o que está antes dela é a subárvore esquerda, e o que está depois, a direita. Cada lado é o mesmo problema, menor:
+
+```python
+def reconstruir(pre, em):
+    if not pre:
+        return None
+    k = em.index(pre[0])
+    return No(pre[0],
+              reconstruir(pre[1:k + 1], em[:k]),
+              reconstruir(pre[k + 1:], em[k + 1:]))
+
+copia = reconstruir(list("ABDEGCF"), list("DBGEACF"))
+print(listar(pos_ordem, copia))
+```
+
+```
+['D', 'G', 'E', 'B', 'F', 'C', 'A']
+```
+
+A subárvore esquerda tem k nós, e por isso ocupa as k posições da pré-ordem logo depois da raiz. Cada chamada procura a raiz e copia pedaços das listas. No pior caso, de uma árvore inclinada para a esquerda, o custo é O(n²).
+:::
+
+## Resumo
+
+- Um percurso visita todos os nós, cada um uma vez, em O(n).
+- Pré-ordem, em ordem e pós-ordem fazem o mesmo caminho. Muda só o momento da visita: antes, entre ou depois das subárvores.
+- Na recursão, a pilha de chamadas lembra o caminho de volta. Ela ocupa O(h).
+- Uma pilha própria dá a pré-ordem e a em ordem sem recursão e sem o limite de altura do Python.
+- Uma fila dá o percurso por nível. Ela ocupa O(w), que pode ser metade da árvore.
+- Para escolher, pergunte de que o nó depende: do pai, use a pré-ordem; dos filhos, a pós-ordem.
