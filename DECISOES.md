@@ -19,6 +19,7 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 11 | 25/12/2026 | Complexidade, recursão, ordenação, listas, pilhas, filas e tabelas hash não ganham aula própria. Heap ganha três aulas. | Os primeiros já estão no cronograma de AED I; heap não está |
 | 12 | 25/12/2026 | O livro tem 22 seções, de 1.1 a 6.4, com a numeração do cronograma. Cada seção entra no site como "Em breve" e muda de selo quando for escrita. | O aluno vê o plano do livro e o que já está pronto |
 | 13 | 25/12/2026 | As datas das aulas ficam só na tabela do cronograma; as outras páginas apontam para ela. | Trocar as datas estimadas pelas oficiais em um lugar só |
+| 14 | 25/12/2026 | Em árvores, a raiz está no nível 0 e a altura é contada em arestas: um só nó tem altura 0, e a árvore vazia, −1. | Uma só convenção no livro inteiro; as contas da AVL dependem dela |
 
 O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 
@@ -31,5 +32,5 @@ O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.m
 - **Cor da disciplina:** o site usa vinho, provisório. AED I é verde, Introdução à Ciência de Dados é azul e Visualização de Dados é roxo.
 - **Estudo em casa:** o site traz a regra de AED I, de no mínimo 3h20 por semana. Falta confirmar a regra e montar o plano semanal, que depende das datas oficiais.
 - **Roteiro das seções:** o rascunho da seção 1.1 segue as cinco etapas do livro de AED I (conceito, visualização, previsão, implementação, testes e análise de complexidade). Falta confirmar se vale para as demais.
-- **Convenções para árvores:** o rascunho da seção 1.1 põe a raiz no nível 0, mede a altura em arestas (um só nó tem altura 0, e a árvore vazia, −1) e chama a classe de `No`, com `dado`, `esquerda` e `direita`. As próximas seções dependem dessa escolha.
+- **Nomes no código de árvores:** o rascunho da seção 1.1 chama a classe de `No`, com `dado`, `esquerda` e `direita`. As próximas seções devem reaproveitar esses nomes.
 - **Programa de ensino em PDF:** ainda não existe para esta disciplina.
