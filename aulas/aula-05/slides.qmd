@@ -1,0 +1,336 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 05 · Algoritmos recursivos em árvores"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Algoritmos recursivos em árvores {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 05
+:::
+
+::: {.secao-livro}
+Livro · seção 1.3
+:::
+
+## Roteiro da aula
+
+- Uma receita em três perguntas
+- Altura, contagem de nós e de folhas
+- Os valores que sobem pela pilha
+- Comparar duas árvores
+- Árvore de expressão
+
+::: {.notes}
+Sugestão de tempo: conceito e visualização, 25 min; previsão no papel e no simulador, 25 min; comparação e expressões, 20 min; laboratório, 20 min; custo e resumo, 10 min.
+:::
+
+## Três perguntas da operadora
+
+1. No pior caso, quantas perguntas um cliente responde?
+2. Quantas soluções existem?
+3. A cópia de segurança do roteiro ainda é igual ao original?
+
+Os percursos guardam os dados em uma lista, e a lista perde a forma da árvore. Olhando para A, B, C, qual é a altura?
+
+::: {.notes}
+Pode ser 1 ou 2, não há como saber. Falta cada chamada devolver um valor.
+:::
+
+## Uma receita em três perguntas
+
+Para calcular algo sobre uma árvore:
+
+1. Quanto vale para a **árvore vazia**?
+2. Que valores vêm da **esquerda** e da **direita**?
+3. Como **combinar** os dois com o nó atual?
+
+A segunda resposta é sempre a mesma: chame a própria função nos dois lados e **confie** no resultado.
+
+## A altura
+
+```python
+def altura(no):
+    if no is None:
+        return -1
+    esquerda = altura(no.esquerda)
+    direita = altura(no.direita)
+    return 1 + max(esquerda, direita)
+```
+
+- `no.esquerda` é um nó, ou `None`. `esquerda`, sozinho, é um **número**.
+- O 1 é a aresta até o filho mais alto.
+
+Por que −1, e não 0, para a árvore vazia?
+
+::: {.notes}
+Na folha, 1 + max(-1, -1) = 0, que é a altura certa. A folha não precisa de um caso especial.
+:::
+
+## Contar nós e contar folhas
+
+:::: {.columns}
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+def contar_nos(no):
+    if no is None:
+        return 0
+    esquerda = contar_nos(no.esquerda)
+    direita = contar_nos(no.direita)
+    return esquerda + direita + 1
+```
+
+Onde está cada resposta da receita?
+:::
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+def contar_folhas(no):
+    if no is None:
+        return 0
+    if eh_folha(no):
+        return 1
+    esquerda = contar_folhas(no.esquerda)
+    direita = contar_folhas(no.direita)
+    return esquerda + direita
+```
+
+São **dois** casos base. O primeiro ainda é necessário?
+:::
+::::
+
+::: {.notes}
+É: um nó com um filho só faz uma chamada com None do outro lado. A função eh_folha é a da aula 2.
+:::
+
+## Visualização: os valores sobem
+
+![](../../livro/figuras/1-3-alturas.svg){.nostretch fig-alt="A árvore de sete nós com a altura de cada um: D, G e F têm altura 0; E e C, 1; B, 2; A, 3. Nos lugares sem filho aparece menos 1." width="69%" fig-align="center"}
+
+Em B, chegam 0 da esquerda e 1 da direita. O que ele entrega para A?
+
+## Visualização: a conta pela metade
+
+Cada linha é uma chamada, na ordem em que termina:
+
+| Termina | Pilha | Esquerda | Direita | Devolve |
+|:-:|---|:-:|:-:|:-:|
+| D | A, B, D | −1 | −1 | 0 |
+| G | A, B, E, G | −1 | −1 | 0 |
+| E | A, B, E | 0 | −1 | 1 |
+| B | A, B | 0 | 1 | 2 |
+| F | A, C, F | −1 | −1 | 0 |
+| C | A, C | −1 | 0 | 1 |
+| A | A | 2 | 1 | 3 |
+
+Que percurso é esse? Acompanhe [no simulador](../../simuladores/recursivos.html?funcao=altura&arvore=figura&previsao=nao) ou [no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=class%20No%3A%0A%20%20%20%20def%20__init__%28self%2C%20dado%2C%20esquerda%3DNone%2C%20direita%3DNone%29%3A%0A%20%20%20%20%20%20%20%20self.dado%20%3D%20dado%0A%20%20%20%20%20%20%20%20self.esquerda%20%3D%20esquerda%0A%20%20%20%20%20%20%20%20self.direita%20%3D%20direita%0A%0Adef%20altura%28no%29%3A%0A%20%20%20%20if%20no%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%20-1%0A%20%20%20%20esquerda%20%3D%20altura%28no.esquerda%29%0A%20%20%20%20direita%20%3D%20altura%28no.direita%29%0A%20%20%20%20return%201%20%2B%20max%28esquerda%2C%20direita%29%0A%0Araiz%20%3D%20No%28%22A%22%2C%20None%2C%20No%28%22B%22%2C%20No%28%22C%22%29%29%29%0Aprint%28altura%28raiz%29%29&mode=display&py=311).
+
+::: {.notes}
+Pós-ordem. Enquanto G executa, a chamada de B espera com esquerda = 0 guardado. Cada chamada tem os seus próprios nomes esquerda e direita.
+:::
+
+## Previsão: anote no papel
+
+:::: {.columns}
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+t = No("P",
+       No("S", None, No("L")),
+       No("V", No("C", No("N")),
+               No("Z")))
+```
+
+1. Quais são a altura, o número de nós e o de folhas de `t`?
+2. Se `altura(None)` devolvesse 0, quanto valeria a altura de uma folha?
+3. O que cada programa imprime?
+:::
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+# Programa A
+def folhas(no):
+    if no is None:
+        return 0
+    return (folhas(no.esquerda)
+            + folhas(no.direita))
+
+print(folhas(t))
+```
+
+```{.python code-line-numbers="false"}
+# Programa B
+def nos(no):
+    if no is None:
+        return 0
+    esquerda = nos(no.esquerda)
+    direita = nos(no.direita)
+    esquerda + direita + 1
+
+print(nos(No("X")))
+```
+:::
+::::
+
+## Conferindo
+
+1. Altura 3, pelo caminho P, V, C, N. São 7 nós e 3 folhas: L, N e Z.
+2. Valeria 1. A função passaria a contar os **nós** do caminho, e não as arestas.
+3. Os programas:
+    - **A:** `0`. Sem o caso da folha, só se somam zeros.
+    - **B:** `None`. Falta o `return`: a soma é calculada e jogada fora.
+
+O erro do programa B é um dos mais comuns nestas funções. O que ele faz com a árvore `t`?
+
+::: {.notes}
+TypeError: o pai tenta somar o None que recebeu do filho.
+:::
+
+## Previsão: no simulador
+
+1. [Abra a altura com perguntas](../../simuladores/recursivos.html?funcao=altura&arvore=sorteada&semente=15&previsao=passo). Que valor a chamada devolve? Qual vem a seguir?
+2. Se errar, leia a explicação antes de continuar.
+3. Repita com o [número de folhas](../../simuladores/recursivos.html?funcao=folhas&arvore=sorteada&semente=15&previsao=passo), na mesma árvore.
+
+::: {.notes}
+Em duplas: um responde e o outro explica por quê. Troquem os papéis na segunda função.
+:::
+
+## Comparar duas árvores
+
+`copia == suporte` dá `False`, mesmo com uma cópia perfeita: o `==` verifica se é o **mesmo objeto**.
+
+Duas árvores são iguais quando têm os mesmos dados nos mesmos lugares:
+
+| Primeira | Segunda | Resposta |
+|---|---|---|
+| vazia | vazia | iguais |
+| vazia | com nó | diferentes |
+| com nó | vazia | diferentes |
+| com nó | com nó | iguais se o dado, a esquerda e a direita forem iguais |
+
+Comparar a altura e o número de nós bastaria?
+
+::: {.notes}
+Não. No("A", No("B")) e No("A", None, No("B")) têm a mesma altura e o mesmo número de nós.
+:::
+
+## Implementação: comparar
+
+```python
+def iguais(a, b):
+    if a is None and b is None:
+        return True
+    if a is None or b is None:
+        return False
+    return (a.dado == b.dado
+            and iguais(a.esquerda, b.esquerda)
+            and iguais(a.direita, b.direita))
+```
+
+- As duas descem ao mesmo tempo.
+- O `and` para no primeiro `False`.
+
+O que acontece se trocarmos a ordem dos dois `if`?
+
+::: {.notes}
+Duas árvores vazias seriam consideradas diferentes, e a resposta seria sempre False: toda comparação termina em pares de None.
+:::
+
+## Visualização: árvore de expressão
+
+![](../../livro/figuras/1-3-expressao.svg){.nostretch fig-alt="Árvore de 2 * (30 - 5) + 12. A raiz é a soma, com a multiplicação à esquerda e 12 à direita. Os valores sobem: 25, 50 e 62." width="73%" fig-align="center"}
+
+Duas camisetas de R$ 30, com R$ 5 de desconto em cada, e R$ 12 de frete: `2 * (30 - 5) + 12`. Para onde foram os parênteses?
+
+::: {.notes}
+Para a forma da árvore: o que se calcula antes fica mais abaixo. Em ordem e sem parênteses, sairia 2 * 30 - 5 + 12, que dá 67.
+:::
+
+## Implementação: avaliar
+
+```python
+def avaliar(no):
+    if eh_folha(no):
+        return no.dado
+    esquerda = avaliar(no.esquerda)
+    direita = avaliar(no.direita)
+    return calcular(no.dado, esquerda, direita)
+
+compra = No("+",
+            No("*", No(2), No("-", No(30), No(5))),
+            No(12))
+```
+
+- `calcular` recebe o operador e os dois valores, **nessa ordem**.
+- Por que não é preciso testar `None`?
+
+[Acompanhe no simulador](../../simuladores/recursivos.html?funcao=avaliar&arvore=sorteada&previsao=passo).
+
+::: {.notes}
+Todo operador tem os dois filhos, e a recursão para nas folhas. A ordem importa na subtração e na divisão.
+:::
+
+## No laboratório
+
+1. Programe `altura`, `contar_nos` e `contar_folhas` e responda às duas primeiras perguntas da operadora.
+2. Programe `copiar` e `iguais`. Mude um dado da cópia e compare de novo.
+3. Escreva `calcular` e avalie `compra`. Depois monte e avalie `(7 + 1) * (9 - 4) / 2`.
+4. Escreva `em_texto(no)`, que devolve a expressão com parênteses. Confira `avaliar` com a função `eval`.
+5. **Desafio:** calcule o **diâmetro** da árvore, o maior caminho entre dois nós quaisquer, em O(n).
+
+::: {.notes}
+Item 1: 3 perguntas e 4 soluções. Item 3: 62 e 20.0. Funções copiar e calcular na etapa 4 da seção 1.3; itens 3, 4 e 5 nos exercícios 1, 3 e 6.
+:::
+
+## Quanto custa
+
+| Função | Tempo | Pilha |
+|---|:-:|:-:|
+| `altura`, `contar_nos`, `contar_folhas`, `avaliar` | O(n) | O(h) |
+| `copiar` | O(n), e cria n nós | O(h) |
+| `iguais` | O(m) no pior caso | O(h) no pior caso |
+
+Em `iguais`, m é o tamanho da menor árvore.
+
+Descer até uma folha custa O(h). Calcular a altura custa O(n): por quê?
+
+::: {.notes}
+O nó mais fundo pode estar em qualquer lugar, e nada na raiz avisa onde. É preciso passar por todos.
+:::
+
+## A altura, muitas vezes
+
+Chamadas feitas em árvores com 255 nós:
+
+| Árvore | Altura só da raiz | Altura de cada nó, uma por uma |
+|---|:-:|:-:|
+| Cheia, de altura 7 | 511 | 3841 |
+| Inclinada, de altura 254 | 511 | 65535 |
+
+Na árvore inclinada, o total cresce com n². Há duas saídas:
+
+- calcular tudo em **uma** passagem, devolvendo mais de um valor;
+- **guardar** a altura em cada nó, como faremos nas árvores AVL.
+
+## Fim da unidade 1
+
+- **Receita:** o valor da vazia, os valores dos dois lados e a combinação.
+- Esses cálculos são pós-ordem: os valores **sobem** pelo `return`.
+- Para comparar, desça pelas duas árvores juntas e trate primeiro as vazias.
+- Na árvore de expressão, a forma substitui os parênteses.
+
+Na próxima aula: uma regra que diz para que lado descer, a **árvore binária de busca**.
+
+**Para estudar:** [seção 1.3 do livro](../../livro/1-3-algoritmos-recursivos.qmd).

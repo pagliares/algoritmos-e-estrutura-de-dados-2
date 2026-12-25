@@ -37,7 +37,7 @@
   color: #ffc857; font-size: 0.55em; font-weight: 600;
   letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.4em;
 }
-.reveal #title-slide .title { color: #ffffff; font-size: 1.9em; line-height: 1.1; }
+.reveal #title-slide .title { color: #ffffff; font-size: 1.75em; line-height: 1.1; }
 .reveal #title-slide .title::after {
   content: ""; display: block; width: 110px; height: 5px;
   background: #ffc857; margin-top: 0.45em;
@@ -126,3 +126,10 @@ html.print-pdf .reveal .slides section.level1 { padding-left: 11% !important; bo
 .reveal .slides section.codigo-compacto pre { margin: 0.3em 0; }
 .reveal .slides section.codigo-compacto pre code { font-size: 0.8em; line-height: 1.3; }
 .reveal .slides section.codigo-compacto p { margin: 0.3em 0; }
+
+/* Dois blocos de código seguidos na mesma coluna e tabela logo abaixo de código:
+   abre um respiro entre eles. Em colunas, use {.python code-line-numbers="false"},
+   para as linhas caberem sem a numeração. */
+.reveal .slides .column pre code { font-size: 0.9em; }
+.reveal .slides .column :is(.sourceCode, .code-copy-outer-scaffold) + :is(.sourceCode, .code-copy-outer-scaffold),
+.reveal .slides :is(.sourceCode, .code-copy-outer-scaffold) + table { margin-top: 0.5em; }

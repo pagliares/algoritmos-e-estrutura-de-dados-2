@@ -37,5 +37,6 @@ O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.m
 - **Estudo em casa:** o site traz a regra de AED I, de no mínimo 3h20 por semana. Falta confirmar a regra e montar o plano semanal, que depende das datas oficiais.
 - **Roteiro das seções:** o rascunho da seção 1.1 segue as cinco etapas do livro de AED I (conceito, visualização, previsão, implementação, testes e análise de complexidade). Falta confirmar se vale para as demais.
 - **Nomes no código de árvores:** o rascunho da seção 1.1 chama a classe de `No`, com `dado`, `esquerda` e `direita`. As próximas seções devem reaproveitar esses nomes.
+- **Modelo dos slides:** os rascunhos das aulas 2 a 5 seguem os de AED I. Cada aula tem cerca de 20 slides, com roteiro, visualização, previsão no papel, um slide "Conferindo" com as respostas, implementação, laboratório, custo e resumo. As notas do apresentador trazem a divisão dos 100 minutos e as respostas das perguntas em aberto. Os simuladores abrem por link, e não dentro do slide. Falta confirmar se vale para as demais aulas.
 - **Próximos simuladores:** os candidatos são árvore de busca (2.1 e 2.2), AVL (3.1 e 3.2), heap (4.1), buscas em grafos (5.2 e 5.3) e Dijkstra (6.1). A decisão sai com cada seção, pelo critério 15.
 - **Programa de ensino em PDF:** ainda não existe para esta disciplina.
