@@ -158,6 +158,8 @@ format:
 - [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-NN-slides.pdf"}
 ```
 
+Nas figuras, use `.nostretch` e uma largura (`width`), para a legenda não encostar no rodapé. Em código dentro de colunas, use `{.python code-line-numbers="false"}`.
+
 Na publicação, o GitHub Actions gera o `slides.pdf` ao lado de cada `slides.html`.
 
 ### Notebook de uma aula

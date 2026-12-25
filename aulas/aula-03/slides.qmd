@@ -1,0 +1,289 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 03 · Percursos em profundidade"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Percursos em profundidade {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 03
+:::
+
+::: {.secao-livro}
+Livro · seção 1.2, parte 1
+:::
+
+## Roteiro da aula
+
+- Visitar todos os nós, sem repetir
+- Três tarefas, três ordens
+- O passeio em volta da árvore
+- A pilha de chamadas
+- Laboratório: programar e testar os percursos
+
+::: {.notes}
+Sugestão de tempo: retomada e conceito, 20 min; visualização, 20 min; previsão no papel e no simulador, 25 min; implementação e laboratório, 25 min; custo e resumo, 10 min.
+:::
+
+## Retomando
+
+- A árvore vazia é `None`. As outras são um nó com duas árvores menores.
+- `diagnosticar` desce da raiz até **uma** folha.
+
+A operadora vai regravar todas as falas do atendimento e precisa da lista completa, sem repetir e sem esquecer nenhuma.
+
+Quando `atual` vai para a direita, como voltar para a esquerda?
+
+::: {.notes}
+Não dá para voltar: nenhum nó sabe quem é o seu pai. É preciso lembrar. Hoje, quem lembra é a recursão. Na aula 4, será uma pilha ou uma fila.
+:::
+
+## Três tarefas
+
+**Visitar** um nó é fazer com ele o trabalho que interessa. Um **percurso** visita todos os nós, cada um exatamente uma vez.
+
+Se a árvore é vazia, não há nada a fazer. Se não é, há três tarefas:
+
+- visitar o nó;
+- percorrer a subárvore esquerda;
+- percorrer a subárvore direita.
+
+As duas últimas são o **mesmo problema**, em árvores menores.
+
+## Três ordens
+
+A esquerda vem sempre antes da direita. Falta decidir **quando visitar o nó**:
+
+| Percurso | Ordem das tarefas | O nó é visitado |
+|---|---|---|
+| **Pré-ordem** | nó, esquerda, direita | antes das subárvores |
+| **Em ordem** | esquerda, nó, direita | entre as subárvores |
+| **Pós-ordem** | esquerda, direita, nó | depois das subárvores |
+
+## Pré-ordem
+
+```python
+def pre_ordem(no, visitados):
+    if no is None:
+        return
+    visitados.append(no.dado)
+    pre_ordem(no.esquerda, visitados)
+    pre_ordem(no.direita, visitados)
+```
+
+- O caso base é a árvore vazia.
+- Todas as chamadas recebem a **mesma** lista, e por isso a função não devolve nada.
+
+O que muda nos outros dois percursos?
+
+## Só uma linha muda de lugar
+
+:::: {.columns}
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+def em_ordem(no, visitados):
+    if no is None:
+        return
+    em_ordem(no.esquerda, visitados)
+    visitados.append(no.dado)
+    em_ordem(no.direita, visitados)
+```
+:::
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+def pos_ordem(no, visitados):
+    if no is None:
+        return
+    pos_ordem(no.esquerda, visitados)
+    pos_ordem(no.direita, visitados)
+    visitados.append(no.dado)
+```
+:::
+::::
+
+Procure a linha do `append` em cada uma.
+
+## Visualização: o passeio
+
+![](../../livro/figuras/1-2-passeio.svg){.nostretch fig-alt="Uma linha contorna a árvore de sete nós. Em cada nó há três marcas: 1 antes da subárvore esquerda, 2 entre as duas subárvores e 3 depois da subárvore direita." width="62%" fig-align="center"}
+
+O caminho é um só, e passa três vezes por cada nó. Que ordem sai se você anotar só na passagem 1?
+
+::: {.notes}
+Siga a linha com o dedo ou com o apontador, e a turma dita as letras. Repita para as passagens 2 e 3 antes de mostrar o próximo slide.
+:::
+
+## As três ordens
+
+| Passagem | Percurso | Nós visitados |
+|:-:|---|---|
+| 1 | Pré-ordem | A, B, D, E, G, C, F |
+| 2 | Em ordem | D, B, G, E, A, C, F |
+| 3 | Pós-ordem | D, G, E, B, F, C, A |
+
+- Em pré-ordem, a raiz é a primeira. Em pós-ordem, é a última.
+- Em ordem, ela separa os nós da esquerda dos nós da direita.
+
+O mesmo vale para a raiz de cada subárvore.
+
+## Visualização: a pilha de chamadas
+
+Quem lembra de voltar é a pilha. Na `em_ordem`, com o topo em destaque:
+
+| Visita | Pilha | Depois da visita |
+|:-:|---|---|
+| D | A ←, B ←, **D** | volta a B |
+| B | A ←, **B** | segue para a direita, em E |
+| G | A ←, B →, E ←, **G** | volta a E |
+| E | A ←, B →, **E** | E e B terminam |
+| A | **A** | segue para a direita, em C |
+
+[Acompanhe até o fim no simulador](../../simuladores/percursos.html?percurso=em&arvore=figura&previsao=nao).
+
+::: {.notes}
+A seta indica a subárvore que a chamada percorre. Os nós da pilha são sempre os do caminho da raiz até o nó atual: é daí que vem o O(h) do fim da aula.
+:::
+
+## Previsão: anote no papel
+
+```python
+t = No("K",
+       No("R", No("B"), No("T")),
+       No("D", No("M"), No("F")))
+```
+
+1. Desenhe `t` e escreva a pré-ordem, a em ordem e a pós-ordem.
+2. Em uma árvore com 7 nós, quantas vezes `pre_ordem` é chamada, contando as chamadas com `None`?
+3. O que acontece se apagarmos o `if` e o `return` de `pre_ordem` e a chamarmos com `t`?
+
+## Conferindo
+
+1. As três ordens de `t`:
+    - pré-ordem: K, R, B, T, D, M, F
+    - em ordem: B, R, T, K, M, D, F
+    - pós-ordem: B, T, R, M, F, D, K
+2. **15** vezes: 7 com nós e 8 com `None`.
+3. Visita K, R e B e para com um `AttributeError`, ao tentar ler `None.dado`.
+
+## Previsão: no simulador
+
+1. [Abra a pós-ordem com perguntas](../../simuladores/percursos.html?percurso=pos&arvore=cheia&previsao=passo). O simulador só avança depois da resposta.
+2. Se errar, leia a explicação antes de continuar.
+3. No fim, reveja os passos que errou.
+4. Repita com uma [árvore sorteada](../../simuladores/percursos.html?percurso=em&arvore=sorteada&previsao=passo), em ordem.
+
+::: {.notes}
+Em duplas: um responde e o outro explica por quê. Troquem os papéis na segunda árvore.
+:::
+
+## Implementação: o roteiro
+
+```python
+def imprimir_roteiro(no, nivel=0):
+    if no is None:
+        return
+    print("    " * nivel + no.dado)
+    imprimir_roteiro(no.esquerda, nivel + 1)
+    imprimir_roteiro(no.direita, nivel + 1)
+```
+
+```
+O modem está ligado?
+    Ligue o modem na tomada
+    O Wi-Fi aparece no celular?
+        Reinicie o modem
+        Outro aparelho navega?
+            Chame o técnico
+            Reinicie o celular
+```
+
+O nível **desce** como argumento. Que percurso é este?
+
+::: {.notes}
+Pré-ordem: cada pergunta vem antes das suas continuações. Visitar, aqui, é imprimir.
+:::
+
+## Qual percurso usar?
+
+Pergunte **de que o nó depende**:
+
+| Percurso | Quando serve | Exemplo |
+|---|---|---|
+| Pré-ordem | o pai precisa vir antes dos filhos | imprimir um sumário |
+| Em ordem | o nó fica entre a esquerda e a direita | listar em ordem os dados de uma árvore de busca |
+| Pós-ordem | o nó depende dos filhos | apagar uma pasta e o que está dentro dela |
+
+::: {.notes}
+A em ordem só dá uma lista ordenada se a árvore estiver organizada para isso. É o assunto da aula 6.
+:::
+
+## No laboratório
+
+1. Programe os três percursos. Teste com a árvore de sete nós, com a árvore vazia e com um só nó.
+2. Imprima o roteiro da operadora.
+3. Escreva `deitada(no, nivel=0)`, que imprime a árvore girada: a raiz à esquerda e o filho direito **acima** do esquerdo.
+4. Em um torneio mata-mata, cada partida é um nó, e os filhos são as partidas que definem os adversários. Qual dos três percursos dá uma ordem possível para os jogos?
+5. **Desafio:** escreva `reconstruir(pre, em)`, que monta a árvore a partir da pré-ordem e da em ordem.
+
+::: {.notes}
+Item 3: em ordem com a direita primeiro. Item 4: pós-ordem. Soluções nos exercícios 2, 3 e 6 da seção 1.2.
+:::
+
+## Um teste para os três
+
+```python
+exemplo = No("A",
+             No("B", No("D"), No("E", No("G"))),
+             No("C", None, No("F")))
+
+def listar(percurso, raiz):
+    visitados = []
+    percurso(raiz, visitados)
+    return visitados
+
+assert listar(pre_ordem, exemplo) == list("ABDEGCF")
+assert listar(em_ordem, exemplo) == list("DBGEACF")
+assert listar(pos_ordem, exemplo) == list("DGEBFCA")
+```
+
+`listar` recebe uma **função**, sem os parênteses. [Veja a lista crescer no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=class%20No%3A%0A%20%20%20%20def%20__init__%28self%2C%20dado%2C%20esquerda%3DNone%2C%20direita%3DNone%29%3A%0A%20%20%20%20%20%20%20%20self.dado%20%3D%20dado%0A%20%20%20%20%20%20%20%20self.esquerda%20%3D%20esquerda%0A%20%20%20%20%20%20%20%20self.direita%20%3D%20direita%0A%0Adef%20em_ordem%28no%2C%20visitados%29%3A%0A%20%20%20%20if%20no%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%0A%20%20%20%20em_ordem%28no.esquerda%2C%20visitados%29%0A%20%20%20%20visitados.append%28no.dado%29%0A%20%20%20%20em_ordem%28no.direita%2C%20visitados%29%0A%0Araiz%20%3D%20No%28%22A%22%2C%20No%28%22B%22%29%2C%20No%28%22C%22%29%29%0Avisitados%20%3D%20%5B%5D%0Aem_ordem%28raiz%2C%20visitados%29%0Aprint%28visitados%29&mode=display&py=311), com três nós.
+
+## Quanto custa
+
+| Recurso | Custo | Por quê |
+|---|:-:|---|
+| Tempo | O(n) | são 2n + 1 chamadas, cada uma com trabalho constante |
+| Pilha de chamadas | O(h) | só guarda o caminho da raiz até o nó atual |
+
+Nenhum dos três é mais rápido. Muda só a **ordem**.
+
+E se a árvore tiver altura 5000?
+
+::: {.notes}
+O Python limita a pilha a cerca de mil chamadas: RecursionError. É o gancho para a aula 4.
+:::
+
+## Resumo
+
+- Um percurso visita todos os nós, cada um uma vez, em O(n).
+- Pré-ordem, em ordem e pós-ordem fazem o mesmo caminho. Muda o momento da visita.
+- A pilha de chamadas lembra o caminho de volta e ocupa O(h).
+- Para escolher, pergunte de que o nó depende.
+
+Na próxima aula: percorrer sem recursão e visitar a árvore nível por nível.
+
+**Para estudar:** [seção 1.2 do livro, parte 1](../../livro/1-2-percursos.qmd).

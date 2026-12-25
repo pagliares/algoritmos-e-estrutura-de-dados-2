@@ -13,7 +13,7 @@ Pré-ordem, em ordem e pós-ordem, com recursão.
 
 - Livro: [seção 1.2, Percursos em árvores](../../livro/1-2-percursos.qmd)
 - [Simulador de percursos](../../simuladores/percursos.html)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-03-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas

@@ -12,7 +12,7 @@ Hierarquias; raiz, folha, altura e nível; o nó com dois filhos.
 ## Materiais
 
 - Livro: [seção 1.1, Da lista à árvore](../../livro/1-1-da-lista-a-arvore.qmd)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-02-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas
