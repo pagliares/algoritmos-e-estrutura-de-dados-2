@@ -1,0 +1,109 @@
+/* Estilo comum dos simuladores. As classes começam com "sim-", para não
+   interferir no resto do site. O modo escuro acompanha o do Quarto. */
+.sim {
+  --sim-fundo: #fcf6f8; --sim-borda: #e3cdd4; --sim-tinta: #2b1219; --sim-suave: #6b5860;
+  --sim-papel: #ffffff; --sim-acao: #62182d; --sim-acao-tinta: #ffffff;
+  --sim-certa-fundo: #d8f0e6; --sim-certa-borda: #2f8a6f;
+  --sim-espera-fundo: #ffe9bf; --sim-espera-borda: #b87a08;
+  --sim-errada-fundo: #fbe0d8; --sim-errada-borda: #c0432f;
+  --sim-destaque: #ffefc9;
+
+  container-type: inline-size;
+  margin: 1.5rem 0; padding: 1.1rem 1.2rem 1.2rem;
+  color: var(--sim-tinta); background: var(--sim-fundo);
+  border: 1px solid var(--sim-borda); border-radius: 10px;
+  font-size: 0.95rem; line-height: 1.45;
+}
+body.quarto-dark .sim {
+  --sim-fundo: #2c1219; --sim-borda: #5a3640; --sim-tinta: #f3e6ea; --sim-suave: #cbaeb7;
+  --sim-papel: #1f0c12; --sim-acao: #f0a3b8; --sim-acao-tinta: #2b0a14;
+  --sim-certa-fundo: #17473a; --sim-certa-borda: #5cc3a5;
+  --sim-espera-fundo: #54400f; --sim-espera-borda: #e0a93a;
+  --sim-errada-fundo: #5c2a1c; --sim-errada-borda: #ef8d7a;
+  --sim-destaque: #4a3c14;
+}
+.sim p, .sim ul, .sim ol { margin: 0; }
+.sim [hidden] { display: none; }
+.sim :focus-visible { outline: 3px solid #ffc857; outline-offset: 2px; }
+.sim .sim-titulo { font-size: 0.82rem; font-weight: 600; color: var(--sim-suave); }
+
+/* Ajustes */
+.sim .sim-ajustes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.7rem 1rem; }
+.sim .sim-ajustes label { display: grid; gap: 0.15rem; font-size: 0.82rem; color: var(--sim-suave); }
+.sim .sim-ajustes select {
+  height: 2.3rem; max-width: 100%; padding: 0 0.55rem; font: inherit; font-size: 0.95rem;
+  color: var(--sim-tinta); background: var(--sim-papel);
+  border: 1px solid var(--sim-borda); border-radius: 6px;
+}
+
+/* Desenho à esquerda; explicação, botões e pergunta à direita */
+.sim .sim-palco { display: grid; gap: 1rem 1.6rem; margin-top: 1.1rem; }
+.sim .sim-palco > div { min-width: 0; }
+@container (min-width: 640px) { .sim .sim-palco { grid-template-columns: 1fr 1fr; } }
+
+/* Texto do passo e navegação. A altura mínima evita que os botões pulem. */
+.sim .sim-texto { min-height: 6em; }
+.sim .sim-navegacao { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.6rem; }
+.sim .sim-passo { font-size: 0.85rem; color: var(--sim-suave); font-variant-numeric: tabular-nums; }
+.sim .sim-botao {
+  min-height: 2.3rem; padding: 0.3rem 0.8rem; font: inherit; color: var(--sim-tinta);
+  background: var(--sim-papel); border: 1px solid var(--sim-suave); border-radius: 6px; cursor: pointer;
+}
+.sim .sim-botao:hover:not(:disabled) { border-color: var(--sim-acao); }
+.sim .sim-principal { color: var(--sim-acao-tinta); background: var(--sim-acao); border-color: var(--sim-acao); font-weight: 600; }
+.sim .sim-botao:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Previsão */
+.sim .sim-painel { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--sim-borda); }
+.sim .sim-enunciado { font-size: 1.02rem; font-weight: 600; }
+.sim .sim-opcoes { display: grid; gap: 0.45rem; margin: 0.6rem 0; }
+.sim .sim-opcao {
+  min-height: 2.5rem; padding: 0.35rem 0.8rem; text-align: left; font: inherit;
+  color: var(--sim-tinta); background: var(--sim-papel);
+  border: 1px solid var(--sim-suave); border-radius: 6px; cursor: pointer;
+}
+.sim .sim-opcao:hover:not(:disabled) { background: var(--sim-destaque); }
+.sim .sim-opcao:disabled { cursor: default; border-color: var(--sim-borda); }
+.sim .sim-opcao.sim-certa { background: var(--sim-certa-fundo); border-color: var(--sim-certa-borda); font-weight: 600; }
+.sim .sim-opcao.sim-errada { background: var(--sim-errada-fundo); border-color: var(--sim-errada-borda); }
+.sim .sim-retorno { min-height: 6em; }
+.sim .sim-rever { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.6rem; }
+
+/* Pilhas, filas e listas de nós, numa fileira */
+.sim .sim-fileira {
+  display: flex; flex-wrap: wrap; gap: 0.3rem; min-height: 2.5rem;
+  margin: 0.2rem 0 0.7rem; padding: 0.25rem 0; list-style: none;
+}
+.sim .sim-fileira.sim-com-nota { min-height: 3.4rem; }
+.sim .sim-fileira li {
+  display: grid; place-content: center; justify-items: center; min-width: 2rem; margin: 0; padding: 0.1rem 0.4rem;
+  font-family: var(--bs-font-monospace, monospace); font-weight: 700; line-height: 1.25;
+  background: var(--sim-papel); border: 2px solid var(--sim-suave); border-radius: 6px;
+}
+.sim .sim-fileira small { font-family: system-ui, sans-serif; font-size: 0.72rem; font-weight: 400; white-space: nowrap; }
+.sim .sim-fileira .sim-atual { color: var(--sim-acao-tinta); background: var(--sim-acao); border-color: var(--sim-acao); }
+.sim .sim-fileira .sim-espera { background: var(--sim-espera-fundo); border-color: var(--sim-espera-borda); }
+.sim .sim-fileira .sim-feito { background: var(--sim-certa-fundo); border-color: var(--sim-certa-borda); }
+.sim .sim-fileira .sim-vazia { font-family: inherit; font-weight: 400; color: var(--sim-suave); background: none; border-style: dashed; border-width: 1px; }
+
+/* Árvores */
+.sim .sim-arvore { display: block; width: 100%; height: auto; margin: 0 auto 0.8rem; }
+.sim .sim-galho { stroke: var(--sim-suave); stroke-width: 1.5; }
+.sim .sim-no circle { stroke-width: 2; fill: var(--sim-papel); stroke: var(--sim-suave); }
+.sim .sim-no text { font-family: var(--bs-font-monospace, monospace); font-size: 17px; font-weight: 700; text-anchor: middle; fill: var(--sim-tinta); }
+.sim .sim-no .sim-nota-no { font-size: 13px; paint-order: stroke; stroke: var(--sim-fundo); stroke-width: 5px; }
+.sim .sim-no.sim-atual circle { fill: var(--sim-acao); stroke: var(--sim-acao); }
+.sim .sim-no.sim-atual text:not(.sim-nota-no) { fill: var(--sim-acao-tinta); }
+.sim .sim-no.sim-espera circle { fill: var(--sim-espera-fundo); stroke: var(--sim-espera-borda); }
+.sim .sim-no.sim-feito circle { fill: var(--sim-certa-fundo); stroke: var(--sim-certa-borda); }
+
+/* Código e contas */
+.sim .sim-bastidores { display: grid; gap: 1rem; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--sim-borda); }
+.sim .sim-bastidores > div { min-width: 0; }
+.sim .sim-codigo {
+  margin: 0.3rem 0 0; padding: 0.5rem 0; overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+  color: var(--sim-tinta); background: var(--sim-papel); border: 1px solid var(--sim-borda); border-radius: 6px;
+}
+.sim .sim-linha { display: block; width: max-content; min-width: 100%; padding: 0 0.7rem; }
+.sim .sim-ativa { background: var(--sim-destaque); font-weight: 700; }
+.sim .sim-contas { margin-top: 0.7rem; font-size: 0.88rem; font-variant-numeric: tabular-nums; }

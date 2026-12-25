@@ -201,4 +201,7 @@ body.quarto-dark .chamada-livro { background: #2c1219; }
   #quarto-document-content table.table :is(td, th, td a) { overflow-wrap: normal; word-break: normal; }
   #quarto-document-content :not(pre) > code { white-space: pre-wrap; overflow-wrap: anywhere; }
   #quarto-document-content td > code { white-space: nowrap; }
+  /* Dois blocos lado a lado (layout-ncol) ficam um embaixo do outro. */
+  #quarto-document-content .quarto-layout-row { display: block; }
+  #quarto-document-content .quarto-layout-cell { width: 100% !important; margin: 0; }
 }

@@ -35,7 +35,8 @@ end
 local function CodeBlock(el)
   local _, quebras = el.text:gsub("\n", "")
   if quebras < 35 then
-    return { pandoc.RawBlock("typst", "#block(breakable: false)["), el, pandoc.RawBlock("typst", "]") }
+    -- Dentro de um Div, conta como um bloco só: assim funciona também lado a lado.
+    return pandoc.Div({ pandoc.RawBlock("typst", "#block(breakable: false)["), el, pandoc.RawBlock("typst", "]") })
   end
 end
 

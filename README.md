@@ -30,6 +30,7 @@ aulas/aula-NN/
   notebook.ipynb          notebook da aula, quando houver
 exercicios/               página dos exercícios
 projeto/                  enunciado do projeto final
+simuladores/              simuladores interativos usados no livro (HTML, CSS e JavaScript, sem dependências)
 recursos/                 estilos do site e dos slides, capa e fundos
 scripts/                  geração da capa, dos fundos, das figuras do livro, dos slides em PDF e do livro em PDF
 DECISOES.md               registro das decisões da disciplina
@@ -77,6 +78,46 @@ Na publicação, o GitHub Actions reúne as seções num PDF com capa e sumário
 quarto render
 python3 scripts/livro_pdf.py
 ```
+
+### Texto só para o site ou só para o PDF
+
+O que é interativo não funciona no PDF. Nesses trechos, escreva uma versão para cada formato:
+
+```markdown
+::: {.content-visible when-format="html"}
+Texto e simulador do site.
+:::
+
+::: {.content-visible when-format="typst"}
+Texto do PDF, com uma tabela ou um link para o simulador.
+:::
+```
+
+### Simulador de percursos
+
+O simulador é usado na seção 1.2 e também tem uma página própria, para abrir em aula ou incorporar no Moodle. O endereço da página escolhe o exercício:
+
+```
+simuladores/percursos.html?percurso=em&arvore=sorteada&semente=12&previsao=passo
+```
+
+- `percurso`: `pre`, `em` ou `pos` (recursivos), `pre-pilha`, `em-pilha` ou `nivel`
+- `arvore`: `figura`, `cheia`, `inclinada` ou `sorteada`
+- `semente`: número da árvore sorteada, para a turma toda ver a mesma
+- `previsao`: `passo` (pergunta a cada passo), `chave` (só em pontos-chave) ou `nao` (só assistir)
+
+Para incorporar numa página do Moodle:
+
+```html
+<iframe src="https://pagliares.github.io/algoritmos-e-estrutura-de-dados-2/simuladores/percursos.html"
+        title="Simulador de percursos em árvores" width="100%" height="1000"></iframe>
+```
+
+### Criar outro simulador
+
+A navegação, as perguntas, o resumo e o desenho de árvores ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.
+
+Na seção do livro, ponha `css: ../simuladores/comum.css` no cabeçalho e carregue `comum.js` e depois o arquivo do simulador, uma vez por página.
 
 ### Slides de uma aula
 

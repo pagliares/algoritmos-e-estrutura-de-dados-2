@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 640" width="860" height="640" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>A mesma árvore com a ordem de visita em quatro percursos</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="640" rx="10" fill="#fcf6f8"/>
+<text x="30" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Pré-ordem</text>
+<line x1="232.0" y1="68.3" x2="143.3" y2="114.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="262.2" y1="71.1" x2="313.9" y2="111.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="113.2" y1="137.0" x2="78.2" y2="173.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="138.0" y1="137.0" x2="173.0" y2="173.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="342.0" y1="137.0" x2="377.0" y2="173.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="175.6" y1="202.1" x2="148.3" y2="236.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="248" cy="60" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="248" y="66.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="248" cy="88" r="11" fill="#ffc857"/>
+<text x="248" y="93" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">1</text>
+<circle cx="125.60000000000001" cy="124" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="125.60000000000001" y="130.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="125.60000000000001" cy="152" r="11" fill="#ffc857"/>
+<text x="125.60000000000001" y="157" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="329.59999999999997" cy="124" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="329.59999999999997" y="130.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="329.59999999999997" cy="152" r="11" fill="#ffc857"/>
+<text x="329.59999999999997" y="157" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">6</text>
+<circle cx="64.4" cy="188" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="64.4" y="194.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="64.4" cy="216" r="11" fill="#ffc857"/>
+<text x="64.4" y="221" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">3</text>
+<circle cx="186.79999999999998" cy="188" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="186.79999999999998" y="194.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="186.79999999999998" cy="216" r="11" fill="#ffc857"/>
+<text x="186.79999999999998" y="221" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">4</text>
+<circle cx="390.8" cy="188" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="390.8" y="194.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="390.8" cy="216" r="11" fill="#ffc857"/>
+<text x="390.8" y="221" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">7</text>
+<circle cx="135.8" cy="252" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="135.8" y="258.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+<circle cx="135.8" cy="280" r="11" fill="#ffc857"/>
+<text x="135.8" y="285" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">5</text>
+<text x="220" y="303" font-size="16" fill="#62575a" text-anchor="middle">A  B  D  E  G  C  F</text>
+<text x="460" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Em ordem</text>
+<line x1="662.0" y1="68.3" x2="573.3" y2="114.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="692.2" y1="71.1" x2="743.9" y2="111.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="543.2" y1="137.0" x2="508.2" y2="173.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="568.0" y1="137.0" x2="603.0" y2="173.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="772.0" y1="137.0" x2="807.0" y2="173.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="605.6" y1="202.1" x2="578.3" y2="236.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="678" cy="60" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="678" y="66.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="678" cy="88" r="11" fill="#ffc857"/>
+<text x="678" y="93" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">5</text>
+<circle cx="555.6" cy="124" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="555.6" y="130.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="555.6" cy="152" r="11" fill="#ffc857"/>
+<text x="555.6" y="157" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="759.5999999999999" cy="124" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="759.5999999999999" y="130.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="759.5999999999999" cy="152" r="11" fill="#ffc857"/>
+<text x="759.5999999999999" y="157" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">6</text>
+<circle cx="494.4" cy="188" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="494.4" y="194.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="494.4" cy="216" r="11" fill="#ffc857"/>
+<text x="494.4" y="221" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">1</text>
+<circle cx="616.8" cy="188" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="616.8" y="194.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="616.8" cy="216" r="11" fill="#ffc857"/>
+<text x="616.8" y="221" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">4</text>
+<circle cx="820.8" cy="188" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="820.8" y="194.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="820.8" cy="216" r="11" fill="#ffc857"/>
+<text x="820.8" y="221" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">7</text>
+<circle cx="565.8" cy="252" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="565.8" y="258.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+<circle cx="565.8" cy="280" r="11" fill="#ffc857"/>
+<text x="565.8" y="285" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">3</text>
+<text x="650" y="303" font-size="16" fill="#62575a" text-anchor="middle">D  B  G  E  A  C  F</text>
+<text x="30" y="354" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Pós-ordem</text>
+<line x1="232.0" y1="388.3" x2="143.3" y2="434.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="262.2" y1="391.1" x2="313.9" y2="431.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="113.2" y1="457.0" x2="78.2" y2="493.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="138.0" y1="457.0" x2="173.0" y2="493.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="342.0" y1="457.0" x2="377.0" y2="493.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="175.6" y1="522.1" x2="148.3" y2="556.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="248" cy="380" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="248" y="386.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="248" cy="408" r="11" fill="#ffc857"/>
+<text x="248" y="413" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">7</text>
+<circle cx="125.60000000000001" cy="444" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="125.60000000000001" y="450.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="125.60000000000001" cy="472" r="11" fill="#ffc857"/>
+<text x="125.60000000000001" y="477" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">4</text>
+<circle cx="329.59999999999997" cy="444" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="329.59999999999997" y="450.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="329.59999999999997" cy="472" r="11" fill="#ffc857"/>
+<text x="329.59999999999997" y="477" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">6</text>
+<circle cx="64.4" cy="508" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="64.4" y="514.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="64.4" cy="536" r="11" fill="#ffc857"/>
+<text x="64.4" y="541" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">1</text>
+<circle cx="186.79999999999998" cy="508" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="186.79999999999998" y="514.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="186.79999999999998" cy="536" r="11" fill="#ffc857"/>
+<text x="186.79999999999998" y="541" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">3</text>
+<circle cx="390.8" cy="508" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="390.8" y="514.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="390.8" cy="536" r="11" fill="#ffc857"/>
+<text x="390.8" y="541" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">5</text>
+<circle cx="135.8" cy="572" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="135.8" y="578.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+<circle cx="135.8" cy="600" r="11" fill="#ffc857"/>
+<text x="135.8" y="605" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">2</text>
+<text x="220" y="623" font-size="16" fill="#62575a" text-anchor="middle">D  G  E  B  F  C  A</text>
+<text x="460" y="354" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Por nível</text>
+<line x1="662.0" y1="388.3" x2="573.3" y2="434.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="692.2" y1="391.1" x2="743.9" y2="431.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="543.2" y1="457.0" x2="508.2" y2="493.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="568.0" y1="457.0" x2="603.0" y2="493.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="772.0" y1="457.0" x2="807.0" y2="493.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="605.6" y1="522.1" x2="578.3" y2="556.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="678" cy="380" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="678" y="386.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="678" cy="408" r="11" fill="#ffc857"/>
+<text x="678" y="413" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">1</text>
+<circle cx="555.6" cy="444" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="555.6" y="450.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="555.6" cy="472" r="11" fill="#ffc857"/>
+<text x="555.6" y="477" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="759.5999999999999" cy="444" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="759.5999999999999" y="450.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="759.5999999999999" cy="472" r="11" fill="#ffc857"/>
+<text x="759.5999999999999" y="477" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">3</text>
+<circle cx="494.4" cy="508" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="494.4" y="514.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="494.4" cy="536" r="11" fill="#ffc857"/>
+<text x="494.4" y="541" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">4</text>
+<circle cx="616.8" cy="508" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="616.8" y="514.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="616.8" cy="536" r="11" fill="#ffc857"/>
+<text x="616.8" y="541" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">5</text>
+<circle cx="820.8" cy="508" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="820.8" y="514.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="820.8" cy="536" r="11" fill="#ffc857"/>
+<text x="820.8" y="541" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">6</text>
+<circle cx="565.8" cy="572" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="565.8" y="578.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+<circle cx="565.8" cy="600" r="11" fill="#ffc857"/>
+<text x="565.8" y="605" font-size="14" fill="#20090f" text-anchor="middle" font-weight="bold">7</text>
+<text x="650" y="623" font-size="16" fill="#62575a" text-anchor="middle">A  B  C  D  E  F  G</text>
+<line x1="415" y1="20" x2="415" y2="620" stroke="#dccbd0" stroke-width="1"/>
+<line x1="20" y1="316" x2="840" y2="316" stroke="#dccbd0" stroke-width="1"/>
+</svg>
