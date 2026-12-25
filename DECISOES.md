@@ -24,6 +24,8 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 16 | 25/12/2026 | A seção 1.1 fica sem simulador. A seção 1.2 tem o primeiro, de percursos. | A 1.1 trata de conceitos e vocabulário; na 1.2 há um algoritmo para acompanhar |
 | 17 | 25/12/2026 | Os simuladores compartilham uma base, `simuladores/comum.js` e `comum.css`, com a navegação, as perguntas e o desenho de árvores. | Em AED I, os dois simuladores repetem código, e aqui a coleção deve crescer |
 | 18 | 25/12/2026 | A seção 1.3 tem simulador, de algoritmos recursivos: altura, contagem de nós e de folhas e avaliação de expressões. A comparação de árvores fica só no texto. | O de percursos mostra a pilha, mas não os valores que as chamadas devolvem, que são a dificuldade nova. Comparar pediria duas árvores na tela, e uma tabela de quatro casos basta |
+| 19 | 25/12/2026 | Os slides seguem o modelo das aulas 2 a 5, com cerca de 20 por aula: conceito, visualização, previsão no papel, respostas em um slide "Conferindo", implementação, laboratório, custo e resumo. As notas do apresentador trazem a divisão dos 100 minutos, com 20 a 40 de laboratório, e as respostas das perguntas em aberto. | Mesmo formato de AED I, com o roteiro do livro |
+| 20 | 25/12/2026 | Os itens de laboratório vêm, em geral, da implementação e dos exercícios do livro. Nos slides, os simuladores abrem por link. | O aluno encontra as respostas no livro; os links seguem o uso de AED I |
 
 O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 
@@ -37,6 +39,5 @@ O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.m
 - **Estudo em casa:** o site traz a regra de AED I, de no mínimo 3h20 por semana. Falta confirmar a regra e montar o plano semanal, que depende das datas oficiais.
 - **Roteiro das seções:** o rascunho da seção 1.1 segue as cinco etapas do livro de AED I (conceito, visualização, previsão, implementação, testes e análise de complexidade). Falta confirmar se vale para as demais.
 - **Nomes no código de árvores:** o rascunho da seção 1.1 chama a classe de `No`, com `dado`, `esquerda` e `direita`. As próximas seções devem reaproveitar esses nomes.
-- **Modelo dos slides:** os rascunhos das aulas 2 a 5 seguem os de AED I. Cada aula tem cerca de 20 slides, com roteiro, visualização, previsão no papel, um slide "Conferindo" com as respostas, implementação, laboratório, custo e resumo. As notas do apresentador trazem a divisão dos 100 minutos e as respostas das perguntas em aberto. Os simuladores abrem por link, e não dentro do slide. Falta confirmar se vale para as demais aulas.
 - **Próximos simuladores:** os candidatos são árvore de busca (2.1 e 2.2), AVL (3.1 e 3.2), heap (4.1), buscas em grafos (5.2 e 5.3) e Dijkstra (6.1). A decisão sai com cada seção, pelo critério 15.
 - **Programa de ensino em PDF:** ainda não existe para esta disciplina.
