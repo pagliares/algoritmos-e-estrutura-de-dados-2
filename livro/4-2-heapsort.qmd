@@ -1,0 +1,11 @@
+---
+title: "4.2 Construção do heap e heapsort"
+subtitle: "Capítulo 4 · Heaps e filas de prioridade"
+---
+
+[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [16](../aulas/aula-16/index.qmd). O texto ainda não foi publicado.
+
+## Temas previstos
+
+- Construir em O(n)
+- Ordenar com o heap

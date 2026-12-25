@@ -1,0 +1,18 @@
+---
+title: "Aula 32 · Revisão para a Prova 2"
+subtitle: "Avaliação"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Resolução de questões e dúvidas sobre as aulas 21 a 31.
+
+## Materiais
+
+Em breve.
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

@@ -1,0 +1,19 @@
+---
+title: "Avaliação"
+---
+
+::: {.callout-note}
+Em definição. Publicarei aqui os pesos e a fórmula da nota final.
+:::
+
+| Componente | Quando | Peso |
+|---|---|:-:|
+| Prova 1 | [Aula 20](aulas/aula-20/index.qmd) (conteúdo das aulas 2 a 18) | A definir |
+| Prova 2 | [Aula 33](aulas/aula-33/index.qmd) (conteúdo das aulas 21 a 31) | A definir |
+| [Projeto final](projeto/index.qmd) | Aulas [34](aulas/aula-34/index.qmd) e [35](aulas/aula-35/index.qmd) | A definir |
+
+As datas estimadas estão no [cronograma](cronograma.qmd).
+
+## Recuperação
+
+O Instrumento de Recuperação de Aprendizagem está previsto para a [aula 36](aulas/aula-36/index.qmd). As regras serão publicadas aqui, com os pesos.

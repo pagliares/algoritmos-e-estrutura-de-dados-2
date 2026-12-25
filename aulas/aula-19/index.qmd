@@ -1,0 +1,18 @@
+---
+title: "Aula 19 · Revisão para a Prova 1"
+subtitle: "Avaliação"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Resolução de questões e dúvidas sobre as aulas 2 a 18.
+
+## Materiais
+
+Em breve.
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

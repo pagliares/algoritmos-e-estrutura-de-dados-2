@@ -1,0 +1,12 @@
+---
+title: "Exercícios"
+---
+
+Os exercícios servem para praticar, descobrir o que ainda não ficou claro e se preparar para as provas.
+
+Você os encontra em dois lugares:
+
+- no fim de cada seção do [livro](../livro/index.qmd), conforme eu publicar as seções;
+- no **Estudo da semana** das páginas das aulas, quando o plano de [Estudo em casa](../estudo.qmd) estiver definido.
+
+Se eu preparar listas extras, elas entram nesta página. Tire suas dúvidas comigo na aula.

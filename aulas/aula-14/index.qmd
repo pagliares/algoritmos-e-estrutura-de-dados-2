@@ -1,0 +1,20 @@
+---
+title: "Aula 14 · Árvores B"
+subtitle: "Unidade 3 · Árvores balanceadas"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Nós com várias chaves; busca e divisão de nó; discos e índices de bancos de dados.
+
+## Materiais
+
+- Livro: [seção 3.4, Árvores B](../../livro/3-4-arvores-b.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

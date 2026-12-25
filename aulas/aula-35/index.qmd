@@ -1,0 +1,18 @@
+---
+title: "Aula 35 · Projeto final: apresentações II"
+subtitle: "Projeto final"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Apresentação dos projetos.
+
+## Materiais
+
+Em breve.
+
+## Entregas
+
+As regras de entrega estão em definição na página do [projeto final](../../projeto/index.qmd).

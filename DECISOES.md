@@ -17,11 +17,17 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 9 | 25/12/2026 | As aulas 34 e 35 são de apresentação do projeto final. | Mesmo formato de AED I |
 | 10 | 25/12/2026 | Prim e Floyd-Warshall têm apresentação breve. Trie, caixeiro-viajante e ciclos hamiltonianos são leitura opcional. | Tempo de aula |
 | 11 | 25/12/2026 | Complexidade, recursão, ordenação, listas, pilhas, filas e tabelas hash não ganham aula própria. Heap ganha três aulas. | Os primeiros já estão no cronograma de AED I; heap não está |
+| 12 | 25/12/2026 | O livro tem 22 seções, de 1.1 a 6.4, com a numeração do cronograma. Cada seção entra no site como "Em breve" e muda de selo quando for escrita. | O aluno vê o plano do livro e o que já está pronto |
+| 13 | 25/12/2026 | As datas das aulas ficam só na tabela do cronograma; as outras páginas apontam para ela. | Trocar as datas estimadas pelas oficiais em um lugar só |
 
-O detalhamento aula a aula está em [cronograma.qmd](cronograma.qmd).
+O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 
 ## Em aberto
 
 - **Datas:** o cronograma usa datas estimadas até a consulta ao calendário acadêmico de 2028.
 - **Avaliação:** falta confirmar os pesos. AED I usa 45% para cada prova e 10% para o projeto final.
 - **Projeto final:** faltam o enunciado, o tamanho dos grupos e os critérios.
+- **Título do livro:** o site usa *Árvores e Grafos em Python*, provisório.
+- **Cor da disciplina:** o site usa vinho, provisório. AED I é verde, Introdução à Ciência de Dados é azul e Visualização de Dados é roxo.
+- **Estudo em casa:** o site traz a regra de AED I, de no mínimo 3h20 por semana. Falta confirmar a regra e montar o plano semanal, que depende das datas oficiais.
+- **Programa de ensino em PDF:** ainda não existe para esta disciplina.

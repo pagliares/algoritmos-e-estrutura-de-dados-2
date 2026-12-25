@@ -1,0 +1,20 @@
+---
+title: "Aula 36 · Retrospectiva"
+subtitle: "Encerramento"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Revisão do semestre; qual estrutura ou algoritmo usar em cada situação.
+
+Nesta aula também aplico o Instrumento de Recuperação de Aprendizagem (ver [Avaliação](../../avaliacao.qmd)).
+
+## Materiais
+
+Em breve.
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

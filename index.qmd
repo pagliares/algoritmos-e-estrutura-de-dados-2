@@ -1,0 +1,58 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "[Bacharelado em Ciência de Dados]{.capa-curso} [Instituto de Ciências Sociais Aplicadas (ICSA) · [UNIFAL-MG, campus Varginha]{.sem-quebra}]{.capa-instituicao} [Prof. Rodrigo Martins Pagliares · Semestre 2028/01]{.capa-autoria}"
+toc: false
+title-block-banner: recursos/capa/capa-arvores.svg
+title-block-banner-color: "#ffffff"
+---
+
+Bem-vindo ao site da disciplina. Aqui ficam o livro, o cronograma, os slides, os notebooks, os exercícios e o enunciado do projeto final.
+
+::: {.chamada-livro}
+**Árvores e Grafos em Python** é o livro da disciplina. Escrevo e publico as seções aqui no site, ao longo do semestre. Também dá para baixar tudo em PDF.
+
+[Abrir o livro](livro/index.qmd){.btn .btn-success}
+:::
+
+## Ementa
+
+Estruturas de dados avançadas: Conceitos, representação, balanceamento e algoritmos em árvores; Conceitos, representação e algoritmos em Grafos.
+
+## Informações gerais
+
+| | |
+|---|---|
+| Disciplina | Algoritmos e Estruturas de Dados II · 3º período |
+| Professor | Rodrigo Martins Pagliares, Instituto de Ciências Sociais Aplicadas (ICSA) |
+| Carga horária | 60h (36 aulas de 1h40, duas vezes por semana, em um total de 18 semanas) |
+| Horário | Segundas das 21h às 22h40 e terças das 19h às 20h40 · Lab. Bloco B |
+| Semestre | 2028/01 (março a julho de 2028) |
+| Linguagem | Python |
+| Material | [Livro da disciplina](livro/index.qmd), escrito por mim e publicado aqui, seção a seção, também em PDF |
+| Avaliação | Duas provas e projeto final ([detalhes](avaliacao.qmd)) |
+| Disciplina anterior | [Algoritmos e Estruturas de Dados I](https://pagliares.github.io/algoritmos-e-estrutura-de-dados-1/) |
+
+## Por onde começar
+
+1. Veja o [cronograma](cronograma.qmd) do semestre.
+2. Prepare o [ambiente](ambiente.qmd). O caminho mais simples é o Google Colab, sem instalar nada.
+3. Antes de cada aula, abra a página dela pelo [cronograma](cronograma.qmd) para ver o conteúdo e os materiais.
+4. Leia a seção correspondente do [livro](livro/index.qmd).
+
+## Organização
+
+A disciplina se divide em seis unidades. Cada uma corresponde a um capítulo do livro:
+
+| Unidade | Aulas | Tópico da ementa |
+|:--|:--:|:--|
+| Abertura | 1 | Apresentação da disciplina |
+| 1. Árvores binárias | 2–5 | Conceitos, representação e algoritmos em árvores |
+| 2. Árvores binárias de busca | 6–8 | Algoritmos em árvores |
+| 3. Árvores balanceadas | 9–14 | Balanceamento |
+| 4. Heaps e filas de prioridade | 15–17 | Representação e algoritmos em árvores |
+| 5. Grafos: representação e percursos | 21–25 | Conceitos, representação e algoritmos em grafos |
+| 6. Caminhos mínimos e árvores geradoras | 26–31 | Algoritmos em grafos |
+
+A aula 18 é uma oficina de árvores. As aulas 19, 20, 32 e 33 são de revisão e prova, as aulas 34 e 35 ficam para o projeto final e a aula 36 é a retrospectiva, com o Instrumento de Recuperação de Aprendizagem.
+
+![Prédio D do campus Varginha da UNIFAL-MG, sede do ICSA, em versão noturna com o céu inspirado na *Noite Estrelada*, de Van Gogh.](imagens/icsa-noite.jpg){fig-alt="Fachada do Prédio D do campus Varginha da UNIFAL-MG à noite, com o letreiro UNIFAL-MG na torre central e várias janelas acesas em amarelo. O céu é feito de espirais de pinceladas azuis, com uma lua crescente, estrelas com halos amarelos e grupos de pontos coloridos ligados por linhas, como uma constelação." width="100%"}

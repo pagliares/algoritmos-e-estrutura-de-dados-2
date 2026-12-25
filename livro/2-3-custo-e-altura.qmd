@@ -1,0 +1,12 @@
+---
+title: "2.3 Quando a árvore vira lista"
+subtitle: "Capítulo 2 · Árvores binárias de busca"
+---
+
+[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [8](../aulas/aula-08/index.qmd). O texto ainda não foi publicado.
+
+## Temas previstos
+
+- Custo e altura
+- Inserção em ordem
+- Comparação com array ordenado e tabela hash

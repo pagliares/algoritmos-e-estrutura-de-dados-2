@@ -1,0 +1,18 @@
+---
+title: "Projeto final"
+---
+
+O projeto final encerra o semestre: você usa as estruturas de dados e os algoritmos da disciplina para resolver um problema e apresenta a solução à turma.
+
+::: {.callout-note}
+Em definição. Publicarei aqui o enunciado, as etapas, o tamanho dos grupos, o peso e os critérios de avaliação.
+:::
+
+## Apresentações
+
+| Etapa | Aula |
+|---|:-:|
+| Apresentações, primeira parte | [34](../aulas/aula-34/index.qmd) |
+| Apresentações, segunda parte | [35](../aulas/aula-35/index.qmd) |
+
+As datas estimadas estão no [cronograma](../cronograma.qmd).

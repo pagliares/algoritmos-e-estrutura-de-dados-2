@@ -1,0 +1,92 @@
+---
+title: "Árvores e Grafos em Python"
+subtitle: "O livro da disciplina · Prof. Rodrigo Martins Pagliares"
+---
+
+Este é o material principal da disciplina. Escrevo o livro ao longo do semestre, com os meus exemplos, e publico cada seção aqui assim que fica pronta. Uma seção já publicada pode ganhar exemplos e correções depois das aulas, então vale voltar a ela.
+
+[Baixar o livro em PDF](livro.pdf){.btn .btn-primary .botao-livro download="arvores-e-grafos-em-python.pdf"}
+
+O PDF é gerado de novo a cada mudança no site. A capa traz a data da versão.
+
+A situação de cada seção aparece no sumário:
+
+- [Em breve]{.selo .selo-breve} ainda não comecei a escrever; a página mostra só os temas previstos.
+- [Em construção]{.selo .selo-construcao} já dá para ler, mas falta alguma parte.
+- [Publicada]{.selo .selo-publicado} completa, pronta para estudar.
+
+Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **Criar uma issue**, ao lado de cada página.
+
+## Sumário
+
+### Capítulo 1 · Árvores binárias
+
+| Seção | Aulas | Situação |
+|---|:-:|:-:|
+| [1.1 Da lista à árvore](1-1-da-lista-a-arvore.qmd) | 2 | [Em breve]{.selo .selo-breve} |
+| [1.2 Percursos em árvores](1-2-percursos.qmd) | 3⁠–⁠4 | [Em breve]{.selo .selo-breve} |
+| [1.3 Algoritmos recursivos em árvores](1-3-algoritmos-recursivos.qmd) | 5 | [Em breve]{.selo .selo-breve} |
+
+: {tbl-colwidths="[62,16,22]"}
+
+### Capítulo 2 · Árvores binárias de busca
+
+| Seção | Aulas | Situação |
+|---|:-:|:-:|
+| [2.1 Árvore binária de busca](2-1-arvore-de-busca.qmd) | 6 | [Em breve]{.selo .selo-breve} |
+| [2.2 Remoção na árvore de busca](2-2-remocao.qmd) | 7 | [Em breve]{.selo .selo-breve} |
+| [2.3 Quando a árvore vira lista](2-3-custo-e-altura.qmd) | 8 | [Em breve]{.selo .selo-breve} |
+
+: {tbl-colwidths="[62,16,22]"}
+
+### Capítulo 3 · Árvores balanceadas
+
+| Seção | Aulas | Situação |
+|---|:-:|:-:|
+| [3.1 AVL: equilíbrio e rotações](3-1-avl-rotacoes.qmd) | 9⁠–⁠10 | [Em breve]{.selo .selo-breve} |
+| [3.2 AVL: inserção e remoção](3-2-avl-insercao-e-remocao.qmd) | 11⁠–⁠12 | [Em breve]{.selo .selo-breve} |
+| [3.3 Árvores rubro-negras](3-3-rubro-negras.qmd) | 13 | [Em breve]{.selo .selo-breve} |
+| [3.4 Árvores B](3-4-arvores-b.qmd) | 14 | [Em breve]{.selo .selo-breve} |
+
+: {tbl-colwidths="[62,16,22]"}
+
+### Capítulo 4 · Heaps e filas de prioridade
+
+| Seção | Aulas | Situação |
+|---|:-:|:-:|
+| [4.1 Heap](4-1-heap.qmd) | 15 | [Em breve]{.selo .selo-breve} |
+| [4.2 Construção do heap e heapsort](4-2-heapsort.qmd) | 16 | [Em breve]{.selo .selo-breve} |
+| [4.3 Filas de prioridade](4-3-filas-de-prioridade.qmd) | 17 | [Em breve]{.selo .selo-breve} |
+
+: {tbl-colwidths="[62,16,22]"}
+
+### Capítulo 5 · Grafos: representação e percursos
+
+| Seção | Aulas | Situação |
+|---|:-:|:-:|
+| [5.1 O que é um grafo](5-1-grafos.qmd) | 21 | [Em breve]{.selo .selo-breve} |
+| [5.2 Busca em largura](5-2-busca-em-largura.qmd) | 22 | [Em breve]{.selo .selo-breve} |
+| [5.3 Busca em profundidade](5-3-busca-em-profundidade.qmd) | 23 | [Em breve]{.selo .selo-breve} |
+| [5.4 Ciclos e ordenação topológica](5-4-ordenacao-topologica.qmd) | 24 | [Em breve]{.selo .selo-breve} |
+| [5.5 Componentes fortemente conexos](5-5-componentes-fortemente-conexos.qmd) | 25 | [Em breve]{.selo .selo-breve} |
+
+: {tbl-colwidths="[62,16,22]"}
+
+### Capítulo 6 · Caminhos mínimos e árvores geradoras
+
+| Seção | Aulas | Situação |
+|---|:-:|:-:|
+| [6.1 Algoritmo de Dijkstra](6-1-dijkstra.qmd) | 26⁠–⁠27 | [Em breve]{.selo .selo-breve} |
+| [6.2 Algoritmo de Bellman-Ford](6-2-bellman-ford.qmd) | 28 | [Em breve]{.selo .selo-breve} |
+| [6.3 Árvore geradora mínima](6-3-arvore-geradora-minima.qmd) | 29⁠–⁠30 | [Em breve]{.selo .selo-breve} |
+| [6.4 Grafos na prática](6-4-grafos-na-pratica.qmd) | 31 | [Em breve]{.selo .selo-breve} |
+
+: {tbl-colwidths="[62,16,22]"}
+
+## Registro de mudanças
+
+| Data | O que mudou |
+|:-:|---|
+| 25/12/2026 | Primeira versão do sumário |
+
+: {tbl-colwidths="[22,78]"}

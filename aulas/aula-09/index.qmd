@@ -1,0 +1,20 @@
+---
+title: "Aula 09 · AVL I: equilíbrio e rotações"
+subtitle: "Unidade 3 · Árvores balanceadas"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Fator de balanceamento; rotações simples.
+
+## Materiais
+
+- Livro: [seção 3.1, AVL: equilíbrio e rotações](../../livro/3-1-avl-rotacoes.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

@@ -1,0 +1,20 @@
+---
+title: "Aula 16 · Construção do heap e heapsort"
+subtitle: "Unidade 4 · Heaps e filas de prioridade"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Construir em O(n); ordenar com o heap.
+
+## Materiais
+
+- Livro: [seção 4.2, Construção do heap e heapsort](../../livro/4-2-heapsort.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

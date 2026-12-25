@@ -1,0 +1,20 @@
+---
+title: "Aula 27 · Dijkstra II: implementação"
+subtitle: "Unidade 6 · Caminhos mínimos e árvores geradoras"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Implementação com `heapq`; custo; por que pesos negativos quebram a ideia.
+
+## Materiais
+
+- Livro: [seção 6.1, Algoritmo de Dijkstra](../../livro/6-1-dijkstra.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

@@ -1,0 +1,20 @@
+---
+title: "Aula 08 · Quando a árvore vira lista"
+subtitle: "Unidade 2 · Árvores binárias de busca"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Custo e altura; inserção em ordem; comparação com array ordenado e tabela hash.
+
+## Materiais
+
+- Livro: [seção 2.3, Quando a árvore vira lista](../../livro/2-3-custo-e-altura.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

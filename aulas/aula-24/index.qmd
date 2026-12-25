@@ -1,0 +1,20 @@
+---
+title: "Aula 24 · Ciclos e ordenação topológica"
+subtitle: "Unidade 5 · Grafos: representação e percursos"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Detectar ciclos em grafos dirigidos; ordenar tarefas com dependências.
+
+## Materiais
+
+- Livro: [seção 5.4, Ciclos e ordenação topológica](../../livro/5-4-ordenacao-topologica.qmd)
+- Slides: em breve
+- Notebook: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

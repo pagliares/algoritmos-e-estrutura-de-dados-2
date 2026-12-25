@@ -1,0 +1,20 @@
+---
+title: "Aula 01 · Apresentação do Programa de Ensino"
+subtitle: "Abertura"
+---
+
+A data desta aula está no [cronograma](../../cronograma.qmd).
+
+## Conteúdo
+
+Ementa, objetivos, cronograma e avaliação; o livro da disciplina; ambiente de trabalho; diagnóstico rápido de recursão e nós.
+
+## Materiais
+
+- [Livro da disciplina](../../livro/index.qmd)
+- [Configuração do ambiente](../../ambiente.qmd)
+- Slides: em breve
+
+## Entregas
+
+Nesta aula não há nada para me entregar.

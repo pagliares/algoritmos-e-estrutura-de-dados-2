@@ -1,0 +1,11 @@
+---
+title: "2.2 Remoção na árvore de busca"
+subtitle: "Capítulo 2 · Árvores binárias de busca"
+---
+
+[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [7](../aulas/aula-07/index.qmd). O texto ainda não foi publicado.
+
+## Temas previstos
+
+- Nó sem filhos, com um filho e com dois filhos
+- Sucessor
