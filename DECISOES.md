@@ -28,6 +28,8 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 20 | 25/12/2026 | Os itens de laboratório vêm, em geral, da implementação e dos exercícios do livro. Nos slides, os simuladores abrem por link. | O aluno encontra as respostas no livro; os links seguem o uso de AED I |
 | 21 | 26/12/2026 | A seção 2.1 tem simulador, só da busca: a cada nó, o aluno diz se ela vai para a esquerda, vai para a direita ou termina. Metade dos valores sorteados não está na árvore. | A inserção segue o mesmo caminho da busca, e uma figura basta. A busca sem sucesso mostra que não é preciso voltar |
 | 22 | 26/12/2026 | A árvore de busca não guarda repetidos. `inserir` é recursiva e devolve a raiz da subárvore (`raiz = inserir(raiz, dado)`); `buscar`, `minimo` e `maximo` devolvem o nó ou `None`. | Remoção e AVL mudam a raiz de subárvores e podem usar a mesma forma |
+| 23 | 26/12/2026 | A seção 2.2 tem simulador, de remoção: o aluno diz para onde ela vai, o que a chamada faz com o nó e quem fica no lugar. | São três casos, e a árvore muda de forma, o que o texto e as figuras só mostram em parte |
+| 24 | 26/12/2026 | `remover` tem a forma de `inserir`. Com dois filhos, copia o dado do sucessor para o nó e remove o nó de baixo. O antecessor fica para um exercício. | O nó não muda de lugar, e a segunda remoção cai em um caso já resolvido. A AVL usa a mesma forma |
 
 O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 
@@ -41,5 +43,5 @@ O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.m
 - **Estudo em casa:** o site traz a regra de AED I, de no mínimo 3h20 por semana. Falta confirmar a regra e montar o plano semanal, que depende das datas oficiais.
 - **Roteiro das seções:** o rascunho da seção 1.1 segue as cinco etapas do livro de AED I (conceito, visualização, previsão, implementação, testes e análise de complexidade). Falta confirmar se vale para as demais.
 - **Nomes no código de árvores:** o rascunho da seção 1.1 chama a classe de `No`, com `dado`, `esquerda` e `direita`. As próximas seções devem reaproveitar esses nomes.
-- **Próximos simuladores:** os candidatos são remoção na árvore de busca (2.2), AVL (3.1 e 3.2), heap (4.1), buscas em grafos (5.2 e 5.3) e Dijkstra (6.1). A decisão sai com cada seção, pelo critério 15.
+- **Próximos simuladores:** os candidatos são AVL (3.1 e 3.2), heap (4.1), buscas em grafos (5.2 e 5.3) e Dijkstra (6.1). A decisão sai com cada seção, pelo critério 15.
 - **Programa de ensino em PDF:** ainda não existe para esta disciplina.

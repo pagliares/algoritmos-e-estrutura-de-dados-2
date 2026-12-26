@@ -13,37 +13,11 @@
 
   /* ===== 1. As árvores e os valores ===== */
 
-  const ARVORES = {
-    figura: { nome: "Da figura", modelo: [52, [31, [17, null, [25]], [40, [36]]], [74, [63], [88]]] },
-    cheia: { nome: "Cheia", modelo: [48, [22, [13], [35]], [71, [59], [90]]] },
-    inclinada: { nome: "Inclinada", modelo: [14, null, [29, null, [47, null, [66, null, [81]]]]] },
-    sorteada: { nome: "Sorteada" },
-  };
-  const [MENOR, MAIOR] = [1, 99];
-
-  // Sorteia o formato e distribui valores crescentes pelas colunas, que seguem
-  // o percurso em ordem. O resultado é sempre uma árvore de busca.
-  function criarNos(arvore, semente) {
-    const nos = S.criarArvore(ARVORES[arvore].modelo || S.sortearArvore(semente));
-    if (arvore === "sorteada") {
-      const sortear = S.criarSorteio(semente + 1);
-      const faixa = Math.floor(88 / nos.length); // um valor por faixa, a partir de 10
-      for (const no of nos) no.rotulo = 10 + no.coluna * faixa + sortear(faixa - 1);
-    }
-    return nos;
-  }
-
-  // Os nós comparados na busca, da raiz até onde ela para.
-  function caminho(nos, valor) {
-    const passos = [];
-    let k = 0;
-    while (k !== null) {
-      passos.push(k);
-      if (nos[k].rotulo === valor) break;
-      k = valor < nos[k].rotulo ? nos[k].esquerda : nos[k].direita;
-    }
-    return passos;
-  }
+  // As árvores e a descida são da base comum, porque a remoção também as usa.
+  const ARVORES = S.ARVORES_DE_BUSCA;
+  const [MENOR, MAIOR] = S.FAIXA_DE_BUSCA;
+  const criarNos = (arvore, semente) => S.criarArvoreDeBusca(ARVORES[arvore].modelo, semente);
+  const caminho = S.caminhoDaBusca;
 
   // Metade das vezes, o valor está na árvore. Buscas curtas demais ficam de fora.
   function sortearValor(nos, sorteio) {

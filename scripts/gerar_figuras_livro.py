@@ -327,8 +327,58 @@ def insercao():
     f.salvar("2-1-insercao.svg")
 
 
+def painel_busca(f, x0, titulo, posicoes, ligacoes, cores=None):
+    """Uma das duas árvores de uma figura de antes e depois. Devolve os centros."""
+    f.texto(x0, 34, titulo, 16, ancora="start", negrito=True)
+    centro = {n: (x0 + 20 + 45 * c, 78 + 78 * k) for n, (c, k) in posicoes.items()}
+    for pai, filho in ligacoes:
+        ligar_circulos(f, *centro[pai], *centro[filho], 18)
+    for n, (x, y) in centro.items():
+        f.circulo(x, y, n, (cores or {}).get(n, CELULA), raio=18)
+    return centro
+
+
+def fantasma(f, x, y, conteudo):
+    """Nó que sai da árvore."""
+    f.partes.append(f'<circle cx="{x}" cy="{y}" r="18" fill="{VAZIA}" stroke="{SUAVE}" '
+                    'stroke-width="1.5" stroke-dasharray="4 4"/>')
+    f.texto(x, y + 6.5, conteudo, 18, SUAVE)
+
+
+def remover_um_filho():
+    f = Figura(860, 390, "Remoção do 17: o filho dele, 25, passa a ser o filho esquerdo do 31")
+    f.linha(430, 20, 430, 370, "#dccbd0", 1, seta=False)
+    resto = {n: p for n, p in BUSCA.items() if n != 17}
+    ligacoes = [par for par in LIGACOES_BUSCA if 17 not in par]
+    c = painel_busca(f, 24, "Antes", resto, ligacoes, {25: DESTAQUE})
+    x, y = 44, 78 + 78 * 2
+    f.linha(x + 7, y + 17, c[25][0] - 9, c[25][1] - 18, SUAVE, 1.5, seta=False, tracejado=True)
+    f.linha(c[31][0] - 14, c[31][1] + 12, x + 13, y - 13, SUAVE, 1.5, seta=False, tracejado=True)
+    fantasma(f, x, y, 17)
+    f.linha(c[31][0] - 7, c[31][1] + 18, c[25][0] + 5, c[25][1] - 20, espessura=3)
+    f.texto(24, 370, "o 31 passa a apontar para o 25", 14, SUAVE, "start")
+    painel_busca(f, 454, "Depois", {**resto, 25: (1, 2)}, [*ligacoes, (31, 25)], {25: DESTAQUE})
+    f.texto(454, 370, "o 25 subiu um nível", 14, SUAVE, "start")
+    f.salvar("2-2-um-filho.svg")
+
+
+def remover_dois_filhos():
+    f = Figura(860, 390, "Remoção do 31: o sucessor, 36, ocupa o lugar dele")
+    f.linha(430, 20, 430, 370, "#dccbd0", 1, seta=False)
+    c = painel_busca(f, 24, "Antes", BUSCA, LIGACOES_BUSCA, {31: VAZIA, 36: DESTAQUE})
+    (x1, y1), (x2, y2) = c[36], c[31]
+    f.linha(x1 - 6, y1 - 18, x2 + 8, y2 + 19, espessura=2.5, tracejado=True)
+    f.texto(24, 370, "36: o menor da subárvore direita", 14, SUAVE, "start")
+    depois = {n: p for n, p in BUSCA.items() if n != 31}
+    depois[36] = BUSCA[31]
+    painel_busca(f, 454, "Depois", depois,
+                 [(52, 36), (52, 74), (36, 17), (36, 40), (74, 63), (74, 88), (17, 25)], {36: DESTAQUE})
+    f.texto(454, 370, "17 e 25 à esquerda, 40 à direita", 14, SUAVE, "start")
+    f.salvar("2-2-dois-filhos.svg")
+
+
 if __name__ == "__main__":
     for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
-                     regra, fora_da_regra, insercao):
+                     regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos):
         desenhar()
     print("Figuras em", SAIDA)
