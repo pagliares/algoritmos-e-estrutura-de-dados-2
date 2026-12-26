@@ -26,6 +26,8 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 18 | 25/12/2026 | A seção 1.3 tem simulador, de algoritmos recursivos: altura, contagem de nós e de folhas e avaliação de expressões. A comparação de árvores fica só no texto. | O de percursos mostra a pilha, mas não os valores que as chamadas devolvem, que são a dificuldade nova. Comparar pediria duas árvores na tela, e uma tabela de quatro casos basta |
 | 19 | 25/12/2026 | Os slides seguem o modelo das aulas 2 a 5, com cerca de 20 por aula: conceito, visualização, previsão no papel, respostas em um slide "Conferindo", implementação, laboratório, custo e resumo. As notas do apresentador trazem a divisão dos 100 minutos, com 20 a 40 de laboratório, e as respostas das perguntas em aberto. | Mesmo formato de AED I, com o roteiro do livro |
 | 20 | 25/12/2026 | Os itens de laboratório vêm, em geral, da implementação e dos exercícios do livro. Nos slides, os simuladores abrem por link. | O aluno encontra as respostas no livro; os links seguem o uso de AED I |
+| 21 | 26/12/2026 | A seção 2.1 tem simulador, só da busca: a cada nó, o aluno diz se ela vai para a esquerda, vai para a direita ou termina. Metade dos valores sorteados não está na árvore. | A inserção segue o mesmo caminho da busca, e uma figura basta. A busca sem sucesso mostra que não é preciso voltar |
+| 22 | 26/12/2026 | A árvore de busca não guarda repetidos. `inserir` é recursiva e devolve a raiz da subárvore (`raiz = inserir(raiz, dado)`); `buscar`, `minimo` e `maximo` devolvem o nó ou `None`. | Remoção e AVL mudam a raiz de subárvores e podem usar a mesma forma |
 
 O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 
@@ -39,5 +41,5 @@ O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.m
 - **Estudo em casa:** o site traz a regra de AED I, de no mínimo 3h20 por semana. Falta confirmar a regra e montar o plano semanal, que depende das datas oficiais.
 - **Roteiro das seções:** o rascunho da seção 1.1 segue as cinco etapas do livro de AED I (conceito, visualização, previsão, implementação, testes e análise de complexidade). Falta confirmar se vale para as demais.
 - **Nomes no código de árvores:** o rascunho da seção 1.1 chama a classe de `No`, com `dado`, `esquerda` e `direita`. As próximas seções devem reaproveitar esses nomes.
-- **Próximos simuladores:** os candidatos são árvore de busca (2.1 e 2.2), AVL (3.1 e 3.2), heap (4.1), buscas em grafos (5.2 e 5.3) e Dijkstra (6.1). A decisão sai com cada seção, pelo critério 15.
+- **Próximos simuladores:** os candidatos são remoção na árvore de busca (2.2), AVL (3.1 e 3.2), heap (4.1), buscas em grafos (5.2 e 5.3) e Dijkstra (6.1). A decisão sai com cada seção, pelo critério 15.
 - **Programa de ensino em PDF:** ainda não existe para esta disciplina.

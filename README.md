@@ -123,6 +123,16 @@ simuladores/recursivos.html?funcao=altura&arvore=sorteada&semente=15&previsao=pa
 
 - `funcao`: `altura`, `nos`, `folhas` ou `avaliar` (nesta última, as árvores são de expressão)
 
+### Simulador de busca
+
+O simulador é usado na seção 2.1. O aluno prevê para que lado a busca vai em cada nó. A página própria aceita `arvore`, `semente` e `previsao`, como as outras, e o valor procurado, de 1 a 99:
+
+```
+simuladores/arvore-de-busca.html?arvore=sorteada&semente=6&valor=68&previsao=passo
+```
+
+Sem `valor`, ele é sorteado a partir da semente. Com a mesma semente, a turma toda vê a mesma árvore e o mesmo valor.
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.

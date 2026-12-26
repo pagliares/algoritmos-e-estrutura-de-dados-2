@@ -12,6 +12,7 @@ Regra de ordem; busca, inserção, mínimo e máximo.
 ## Materiais
 
 - Livro: [seção 2.1, Árvore binária de busca](../../livro/2-1-arvore-de-busca.qmd)
+- [Simulador de busca](../../simuladores/arvore-de-busca.html)
 - Slides: em breve
 - Notebook: em breve
 

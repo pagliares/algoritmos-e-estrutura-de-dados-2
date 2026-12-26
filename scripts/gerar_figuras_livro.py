@@ -276,7 +276,59 @@ def expressao():
     f.salvar("1-3-expressao.svg")
 
 
+# A árvore de busca da seção 2.1. A coluna segue a ordem crescente dos códigos.
+BUSCA = {52: (5, 0), 31: (2, 1), 74: (7, 1), 17: (0, 2), 40: (4, 2),
+         63: (6, 2), 88: (8, 2), 25: (1, 3), 36: (3, 3)}
+LIGACOES_BUSCA = ((52, 31), (52, 74), (31, 17), (31, 40), (74, 63), (74, 88), (17, 25), (40, 36))
+
+
+def regra():
+    f = Figura(860, 440, "Árvore de busca com nove códigos: menores à esquerda e maiores à direita")
+    centro = {n: (80 + 87 * c, 62 + 98 * k) for n, (c, k) in BUSCA.items()}
+    for x, largura, legenda in ((36, 436, "todos menores que 52"), (558, 266, "todos maiores que 52")):
+        f.caixa(x, 118, largura, 278, VAZIA, raio=14, tracejado=True)
+        f.texto(x + largura / 2, 422, legenda, 15, SUAVE)
+    for pai, filho in LIGACOES_BUSCA:
+        ligar_circulos(f, *centro[pai], *centro[filho])
+    for n, (x, y) in centro.items():
+        f.circulo(x, y, n, DESTAQUE if n == 52 else CELULA)
+    f.salvar("2-1-regra.svg")
+
+
+def fora_da_regra():
+    f = Figura(860, 370, "Uma árvore que parece de busca, mas tem o 60 à esquerda do 52")
+    centro = {52: (430, 56), 31: (280, 156), 74: (580, 156), 17: (180, 256), 40: (380, 256), 60: (470, 326)}
+    for pai, filho in ((52, 31), (52, 74), (31, 17), (31, 40), (40, 60)):
+        ligar_circulos(f, *centro[pai], *centro[filho])
+    for n, (x, y) in centro.items():
+        f.circulo(x, y, n, DESTAQUE if n in (52, 60) else CELULA)
+    f.texto(508, 322, "60 > 40: certo para o pai", 15, SUAVE, "start")
+    f.texto(508, 344, "60 > 52: do lado errado da raiz", 15, ancora="start", negrito=True)
+    f.salvar("2-1-fora-da-regra.svg")
+
+
+def insercao():
+    f = Figura(860, 440, "A inserção do 45: a descida passa por 52, 31 e 40 e pendura o nó à direita do 40")
+    centro = {n: (80 + 87 * c, 62 + 98 * k) for n, (c, k) in BUSCA.items()}
+    novo = (centro[40][0] + 60, centro[36][1])
+    for pai, filho in LIGACOES_BUSCA:
+        ligar_circulos(f, *centro[pai], *centro[filho])
+    x, y = centro[40]
+    f.linha(x + 14, y + 21, novo[0] - 11, novo[1] - 24, tracejado=True)
+    for n, (x, y) in centro.items():
+        f.circulo(x, y, n, DESTAQUE if n in (52, 31, 40) else CELULA)
+    f.partes.append(f'<circle cx="{novo[0]}" cy="{novo[1]}" r="24" fill="{VAZIA}" '
+                    f'stroke="{VINHO}" stroke-width="2.5"/>')
+    f.texto(novo[0], novo[1] + 6.5, 45, 18, negrito=True)
+    for n, conta, lado in ((52, "45 < 52", 1), (31, "45 > 31", -1), (40, "45 > 40", 1)):
+        x, y = centro[n]
+        f.texto(x + 34 * lado, y - 12, conta, 15, SUAVE, "start" if lado > 0 else "end")
+    f.texto(novo[0], 408, "nó novo", 15, SUAVE)
+    f.salvar("2-1-insercao.svg")
+
+
 if __name__ == "__main__":
-    for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao):
+    for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
+                     regra, fora_da_regra, insercao):
         desenhar()
     print("Figuras em", SAIDA)

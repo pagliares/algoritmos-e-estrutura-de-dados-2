@@ -48,11 +48,12 @@
 
   // Devolve a função que monta as perguntas de uma execução. Cada opção errada
   // é { texto, porque }. Ficam até duas, sem repetir texto. São pontos-chave
-  // as primeiras perguntas de cada situação.
+  // as primeiras perguntas de cada situação. As opções são embaralhadas, a não
+  // ser que `ordem` traga os textos na ordem em que devem aparecer.
   function criarPerguntas() {
     const situacoes = new Set();
     let feitas = 0;
-    return function perguntar({ situacao, tipo, enunciado, certa, erradas, explicacao }) {
+    return function perguntar({ situacao, tipo, enunciado, certa, erradas, explicacao, ordem }) {
       const opcoes = [{ texto: certa, certa: true }];
       for (const e of erradas) {
         if (opcoes.length < 3 && !opcoes.some((o) => o.texto === e.texto)) opcoes.push(e);
@@ -61,7 +62,10 @@
       const chave = !situacoes.has(situacao);
       situacoes.add(situacao);
       feitas += 1;
-      return { tipo, enunciado, explicacao, chave, opcoes: embaralhar(opcoes, feitas) };
+      const naTela = ordem
+        ? opcoes.sort((a, b) => ordem.indexOf(a.texto) - ordem.indexOf(b.texto))
+        : embaralhar(opcoes, feitas);
+      return { tipo, enunciado, explicacao, chave, opcoes: naTela };
     };
   }
 
@@ -150,7 +154,8 @@
 
   // Desenha a árvore num <svg>. `aparencia(k)` devolve { classe, nota, leitura }:
   // a classe do nó, o texto pequeno abaixo dele e a descrição para leitores de tela.
-  function desenharArvore(quadro, nos, aparencia) {
+  // `vazio`, se houver, é { pai, lado }: um lugar sem nó, marcado com None.
+  function desenharArvore(quadro, nos, aparencia, vazio) {
     const [passoX, passoY, raio, margem] = [54, 72, 19, 6];
     const x = (k) => nos[k].coluna * passoX + raio + margem;
     const y = (k) => nos[k].nivel * passoY + raio + margem;
@@ -165,7 +170,15 @@
         : `filho ${nos[n.pai].esquerda === k ? "esquerdo" : "direito"} de ${nos[n.pai].rotulo}`;
       return `${n.rotulo}, ${lado}${vistas[k].leitura ? ", " + vistas[k].leitura : ""}`;
     }).join("; "));
+    const semNo = [];
+    if (vazio) {
+      const [xp, yp, d] = [x(vazio.pai), y(vazio.pai), vazio.lado === "esquerda" ? -1 : 1];
+      semNo.push(
+        svg("line", { class: "sim-galho sim-galho-vazio", x1: xp, y1: yp, x2: xp + 24 * d, y2: yp + 38 }),
+        svg("text", { class: "sim-sem-no", x: xp + 27 * d, y: yp + 52 }, "None"));
+    }
     quadro.replaceChildren(
+      ...semNo,
       ...nos.flatMap((n, k) => (n.pai === null ? [] : [svg("line", {
         class: "sim-galho", x1: x(n.pai), y1: y(n.pai), x2: x(k), y2: y(k),
       })])),

@@ -1,11 +1,640 @@
 ---
 title: "2.1 Árvore binária de busca"
 subtitle: "Capítulo 2 · Árvores binárias de busca"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [6](../aulas/aula-06/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha a aula [6](../aulas/aula-06/index.qmd).
 
-## Temas previstos
+No caixa do supermercado, cada bipe procura um código de barras. Em AED I, a [pesquisa binária](https://pagliares.github.io/algoritmos-e-estrutura-de-dados-1/livro/2-2-pesquisa.html) encontrava um código entre 50 mil com, no máximo, 16 comparações. A condição era manter a lista em ordem.
 
-- Regra de ordem
-- Busca, inserção, mínimo e máximo
+Só que o cadastro muda. Quando chega um produto novo, o array precisa abrir espaço no lugar certo e desloca todos os códigos que vêm depois, que podem ser 50 mil. A lista encadeada insere sem deslocar ninguém, mas não permite saltar para o meio, e a busca passa por um nó de cada vez.
+
+Queremos as duas coisas: descartar muitos códigos a cada comparação e inserir sem deslocar os outros. A [seção 1.1](1-1-da-lista-a-arvore.qmd) deixou uma pista. Em uma árvore baixa, todo nó está perto da raiz, desde que se saiba **para que lado descer**. Falta uma regra que diga o lado. Com ela, você vai buscar, inserir e encontrar o menor e o maior valor.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 1.1](1-1-da-lista-a-arvore.qmd), a classe `No`, a altura h e a descida com o nome `atual`. Da [seção 1.2](1-2-percursos.qmd), o percurso em ordem. Da [seção 1.3](1-3-algoritmos-recursivos.qmd), funções recursivas que devolvem um valor.
+:::
+
+## 1. O conceito
+
+### A regra de ordem
+
+Uma **árvore binária de busca** é uma árvore binária em que todo nó obedece a esta regra:
+
+- todos os dados da subárvore **esquerda** são **menores** que o dado do nó;
+- todos os dados da subárvore **direita** são **maiores** que o dado do nó.
+
+![Nove códigos em uma árvore de busca. Para a raiz, a regra separa os menores dos maiores.](figuras/2-1-regra.svg){fig-alt="A raiz é 52. À esquerda estão 31, 17, 25, 40 e 36, todos menores que 52. À direita estão 74, 63 e 88, todos maiores que 52. O 31 tem os filhos 17 e 40. O 17 tem só o filho direito, 25. O 40 tem só o filho esquerdo, 36. O 74 tem os filhos 63 e 88." width="90%"}
+
+A figura mostra a regra na raiz, mas ela vale em cada nó. À esquerda do 31 estão 17 e 25. À direita, 40 e 36.
+
+Neste livro, a árvore de busca não guarda valores repetidos, como em um cadastro em que cada código identifica um só produto. Os dados podem ser números ou textos. Basta que o operador `<` saiba comparar uns com os outros.
+
+### A subárvore inteira, e não só o filho
+
+A palavra mais importante da regra é **todos**. Não basta comparar cada nó com os seus filhos:
+
+![Cada nó está do lado certo do pai, e mesmo assim a árvore não é de busca.](figuras/2-1-fora-da-regra.svg){fig-alt="A raiz 52 tem os filhos 31 e 74. O 31 tem os filhos 17 e 40. O 40 tem o filho direito 60. O 60 é maior que o pai, 40, mas está na subárvore esquerda do 52, onde só pode haver valores menores que 52." width="90%"}
+
+O 60 é maior que o 40, seu pai. Mas ele também está na subárvore esquerda do 52, onde só cabem valores menores que 52.
+
+### Buscar
+
+A regra responde à pergunta que faltava. Compare o valor procurado com o dado do nó atual:
+
+- se for **igual**, a busca terminou;
+- se for **menor**, ele só pode estar à esquerda;
+- se for **maior**, ele só pode estar à direita.
+
+Repita no nó seguinte. Se `atual` virar `None`, o valor não está na árvore.
+
+```python
+class No:
+    def __init__(self, dado, esquerda=None, direita=None):
+        self.dado = dado
+        self.esquerda = esquerda
+        self.direita = direita
+
+def buscar(raiz, valor):
+    atual = raiz
+    while atual is not None:
+        if valor == atual.dado:
+            return atual
+        if valor < atual.dado:
+            atual = atual.esquerda
+        else:
+            atual = atual.direita
+    return None
+```
+
+A função devolve o **nó**, e não `True` ou `False`. Quem chama testa se o resultado é `None`.
+
+É a mesma ideia da pesquisa binária. Lá, cada comparação descarta metade do intervalo. Aqui, descarta uma subárvore inteira. O tamanho do descarte depende do formato da árvore, e vamos voltar a isso na etapa 5.
+
+### Inserir
+
+Para inserir um valor, **procure por ele**. Se a busca o encontrar, não há nada a fazer. Se ela chegar a `None`, esse é o único lugar em que o valor poderia estar. Basta pendurar ali um nó novo.
+
+O nó novo é sempre uma folha. Nenhum outro nó sai do lugar: só muda uma referência, a do pai.
+
+### O menor e o maior
+
+Tudo o que é menor que a raiz está à esquerda. Então o menor valor está no fim do caminho que desce **sempre pela esquerda**. O maior está no fim do caminho que desce sempre pela direita.
+
+Na figura, o menor é o 17. Ele não é uma folha. O que importa é não ter filho esquerdo.
+
+### Em ordem quer dizer em ordem crescente
+
+O percurso em ordem visita a esquerda, o nó e a direita. Em uma árvore de busca, isso significa os menores, o nó e os maiores. Como a regra vale em toda subárvore, os dados saem em **ordem crescente**: 17, 25, 31, 36, 40, 52, 63, 74, 88.
+
+## 2. Visualização
+
+### Uma busca que encontra
+
+Procuramos o 36 na árvore da primeira figura:
+
+| Passo | `atual` | Comparação | Decisão | Onde o 36 ainda pode estar |
+|:-:|:-:|:-:|---|---|
+| 1 | 52 | 36 < 52 | vai para a esquerda | abaixo de 52 |
+| 2 | 31 | 36 > 31 | vai para a direita | entre 31 e 52 |
+| 3 | 40 | 36 < 40 | vai para a esquerda | entre 31 e 40 |
+| 4 | 36 | igual | encontrou | |
+
+: {tbl-colwidths="[10,12,18,28,32]"}
+
+A primeira comparação já descartou três nós, 74, 63 e 88, sem olhar para eles. A última coluna faz o papel de `ini` e `fim` na pesquisa binária: **se o valor está na árvore, está na subárvore de `atual`**.
+
+### Uma busca que não encontra
+
+::: {.content-visible when-format="html"}
+Agora procuramos o 45, que não está na árvore. Use **Avançar** e acompanhe:
+
+```{=html}
+<div class="sim" data-sim="arvore-de-busca" data-arvore="figura" data-valor="45" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Os nós apagados são os que a busca descartou. Embaixo do código está o intervalo em que o valor ainda pode estar.
+:::
+
+::: {.content-visible when-format="typst"}
+Agora procuramos o 45, que não está na árvore:
+
+| Passo | `atual` | Comparação | Decisão | Onde o 45 ainda pode estar |
+|:-:|:-:|:-:|---|---|
+| 1 | 52 | 45 < 52 | vai para a esquerda | abaixo de 52 |
+| 2 | 31 | 45 > 31 | vai para a direita | entre 31 e 52 |
+| 3 | 40 | 45 > 40 | vai para a direita | entre 40 e 52 |
+| 4 | `None` | | termina | em lugar nenhum |
+
+: {tbl-colwidths="[10,12,18,28,32]"}
+
+Para ver a busca em movimento, abra o [simulador no site](../simuladores/arvore-de-busca.html?arvore=figura&valor=45&previsao=nao).
+:::
+
+Bastaram três comparações para ter certeza de que o 45 não está entre os nove códigos. A busca não volta para tentar o outro lado: cada descarte é definitivo.
+
+### Uma inserção
+
+Para inserir o 45, a descida é a mesma. O lugar vazio que ela encontrou, à direita do 40, recebe o nó:
+
+![A inserção do 45 segue o caminho da busca e pendura uma folha.](figuras/2-1-insercao.svg){fig-alt="A mesma árvore de nove códigos, com 52, 31 e 40 em destaque. As comparações são 45 menor que 52, 45 maior que 31 e 45 maior que 40. O nó novo, 45, é o filho direito do 40." width="90%"}
+
+## 3. Previsão do próximo passo
+
+### Primeiro, no papel {#sec-anote-2-1}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5. Esta é a árvore da primeira figura:
+
+```python
+codigos = No(52,
+             No(31,
+                No(17, None, No(25)),
+                No(40, No(36))),
+             No(74, No(63), No(88)))
+```
+
+1. Quais nós são comparados na busca do 63? E do 25, do 70 e do 10?
+2. Insira 45, 60 e 22, nessa ordem. Onde fica cada um? A altura da árvore muda?
+3. Uma busca pelo 40, em outra árvore de busca, passou por vários nós. Qual destas sequências é impossível?
+    - 90, 20, 35, 60, 40
+    - 10, 70, 25, 80, 40
+    - 15, 22, 30, 38, 40
+
+O que é impresso em cada programa?
+
+#### Programa A
+
+```python
+print(buscar(codigos, 40).direita, buscar(codigos, 99))
+```
+
+#### Programa B
+
+```python
+t = No(52, No(31, No(17), No(40, None, No(60))), No(74))
+print(buscar(t, 60))
+```
+
+#### Programa C
+
+```python
+def buscar_rec(no, valor):
+    if no is None or no.dado == valor:
+        return no
+    if valor < no.dado:
+        buscar_rec(no.esquerda, valor)
+    else:
+        buscar_rec(no.direita, valor)
+
+print(buscar_rec(codigos, 52).dado)
+print(buscar_rec(codigos, 36))
+```
+
+#### Programa D
+
+```python
+def misterio(no):
+    atual = no
+    while atual.direita is not None:
+        atual = atual.direita
+    return atual.dado
+
+print(misterio(codigos.esquerda))
+```
+
+### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+A cada nó, diga se a busca vai para a esquerda, vai para a direita ou termina. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="arvore-de-busca" data-arvore="sorteada" data-semente="6" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/arvore-de-busca.js"></script>
+```
+
+Quando terminar, clique em **Sortear valor** e repita até acertar três buscas seguidas, com pelo menos uma de um valor que não está na árvore. Você também pode digitar o valor que quiser.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/arvore-de-busca.html?arvore=sorteada&semente=6&previsao=passo). A cada nó, você diz se a busca vai para a esquerda, vai para a direita ou termina, e só então ele avança. Repita com outros valores até acertar três buscas seguidas, com pelo menos uma de um valor que não está na árvore.
+
+Sem internet, monte no papel uma tabela como as da etapa 2 para a busca do 70. Antes de preencher cada linha, preveja a decisão.
+:::
+
+## 4. Implementação em Python
+
+### Inserir, com recursão
+
+A busca desce por um só caminho, e um `while` basta. Na inserção, a recursão ajuda, porque é preciso pendurar o nó novo no pai:
+
+```python
+def inserir(no, dado):
+    if no is None:
+        return No(dado)
+    if dado < no.dado:
+        no.esquerda = inserir(no.esquerda, dado)
+    elif dado > no.dado:
+        no.direita = inserir(no.direita, dado)
+    return no
+```
+
+A função insere na subárvore que recebe e **devolve a raiz dela**. São três situações:
+
+- a subárvore é vazia: a raiz passa a ser o nó novo;
+- o dado é menor ou maior: a inserção continua de um lado, e o nó pendura de novo o que voltou;
+- o dado é igual: nenhum dos dois testes vale, e a árvore fica como estava.
+
+Em quase toda a descida, `no.esquerda = inserir(no.esquerda, dado)` guarda a mesma referência que já estava lá. Só no último passo ela muda, de `None` para o nó novo. Parece trabalho à toa, mas esta forma será útil: na [remoção](2-2-remocao.qmd) e nas [árvores AVL](3-1-avl-rotacoes.qmd), a raiz de uma subárvore pode mudar.
+
+Veja as chamadas voltarem [no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=class%20No%3A%0A%20%20%20%20def%20__init__%28self%2C%20dado%2C%20esquerda%3DNone%2C%20direita%3DNone%29%3A%0A%20%20%20%20%20%20%20%20self.dado%20%3D%20dado%0A%20%20%20%20%20%20%20%20self.esquerda%20%3D%20esquerda%0A%20%20%20%20%20%20%20%20self.direita%20%3D%20direita%0A%0Adef%20inserir%28no%2C%20dado%29%3A%0A%20%20%20%20if%20no%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%20No%28dado%29%0A%20%20%20%20if%20dado%20%3C%20no.dado%3A%0A%20%20%20%20%20%20%20%20no.esquerda%20%3D%20inserir%28no.esquerda%2C%20dado%29%0A%20%20%20%20elif%20dado%20%3E%20no.dado%3A%0A%20%20%20%20%20%20%20%20no.direita%20%3D%20inserir%28no.direita%2C%20dado%29%0A%20%20%20%20return%20no%0A%0Araiz%20%3D%20None%0Afor%20valor%20in%20%5B52%2C%2031%2C%2040%5D%3A%0A%20%20%20%20raiz%20%3D%20inserir%28raiz%2C%20valor%29%0Aprint%28raiz.esquerda.direita.dado%29&mode=display&py=311), com três nós.
+
+### Montar o cadastro
+
+Uma árvore de busca nasce vazia e cresce com uma inserção de cada vez:
+
+```python
+def criar_arvore(valores):
+    raiz = None
+    for valor in valores:
+        raiz = inserir(raiz, valor)
+    return raiz
+
+chegada = [52, 31, 74, 17, 40, 63, 88, 25, 36]
+cadastro = criar_arvore(chegada)
+print(iguais(cadastro, codigos))
+```
+
+```
+True
+```
+
+A função `iguais` é a da seção 1.3. Chega um produto novo, e o percurso em ordem da seção 1.2 lista tudo em ordem crescente:
+
+```python
+cadastro = inserir(cadastro, 45)
+print(listar(em_ordem, cadastro))
+```
+
+```
+[17, 25, 31, 36, 40, 45, 52, 63, 74, 88]
+```
+
+::: {.callout-warning}
+## Guarde o que `inserir` devolve
+Escreva sempre `raiz = inserir(raiz, dado)`. Se a árvore estiver vazia, `inserir(raiz, dado)` sozinho cria o nó, e ele se perde: o nome `raiz` continua sendo `None`. Com a árvore já criada, o erro não aparece, e por isso é fácil deixá-lo passar.
+:::
+
+### A ordem de chegada muda a árvore
+
+Os mesmos códigos podem formar outra árvore, se chegarem em outra ordem:
+
+```python
+em_fila = criar_arvore(sorted(chegada))
+print(listar(em_ordem, em_fila) == sorted(chegada))
+print(altura(codigos), altura(em_fila))
+```
+
+```
+True
+3 8
+```
+
+As duas obedecem à regra e guardam os mesmos dados. A segunda recebeu os códigos do menor para o maior, e cada um foi para a direita do anterior. Desenhe-a e veja o que sobrou da árvore. As consequências são o assunto da [seção 2.3](2-3-custo-e-altura.qmd).
+
+### Mínimo e máximo
+
+```python
+def minimo(raiz):
+    atual = raiz
+    while atual is not None and atual.esquerda is not None:
+        atual = atual.esquerda
+    return atual
+
+def maximo(raiz):
+    atual = raiz
+    while atual is not None and atual.direita is not None:
+        atual = atual.direita
+    return atual
+
+print(minimo(codigos).dado, maximo(codigos).dado)
+```
+
+```
+17 88
+```
+
+As duas devolvem o nó, como `buscar`, e devolvem `None` se a árvore for vazia. Repare que **não há nenhuma comparação entre dados**. A forma da árvore já diz onde estão o menor e o maior.
+
+No exercício 2 da seção 1.3, a função `maior` precisava olhar todos os nós. Aquela árvore não tinha regra.
+
+## 5. Testes e análise de complexidade
+
+### Testes
+
+O primeiro teste é a própria regra. Uma árvore é de busca quando o percurso em ordem é crescente e sem repetições:
+
+```python
+def eh_de_busca(raiz):
+    dados = listar(em_ordem, raiz)
+    for i in range(1, len(dados)):
+        if dados[i - 1] >= dados[i]:
+            return False
+    return True
+
+t = No(52, No(31, No(17), No(40, None, No(60))), No(74))
+assert eh_de_busca(None) and eh_de_busca(No(7))
+assert eh_de_busca(codigos) and eh_de_busca(em_fila)
+assert not eh_de_busca(t)
+print("Regra conferida")
+```
+
+```
+Regra conferida
+```
+
+A árvore `t` é a da segunda figura. Em ordem, ela dá 17, 31, 40, 60, 52, 74, e o 60 antes do 52 denuncia o erro.
+
+Para as operações, o gabarito é um conjunto do Python, que também ignora repetições:
+
+```python
+from random import randint
+
+for _ in range(1000):
+    raiz = None
+    gabarito = set()
+    for _ in range(randint(1, 30)):
+        valor = randint(1, 50)
+        raiz = inserir(raiz, valor)
+        gabarito.add(valor)
+    assert listar(em_ordem, raiz) == sorted(gabarito)
+    assert minimo(raiz).dado == min(gabarito)
+    assert maximo(raiz).dado == max(gabarito)
+    for valor in range(0, 52):
+        assert (buscar(raiz, valor) is not None) == (valor in gabarito)
+
+assert buscar(None, 1) is None
+assert minimo(None) is None and maximo(None) is None
+print("1000 árvores corretas")
+```
+
+```
+1000 árvores corretas
+```
+
+O laço de dentro procura todos os valores de 0 a 51. Assim, o teste cobre as buscas que encontram e as que não encontram, inclusive abaixo do mínimo e acima do máximo.
+
+### Quanto custa
+
+| Operação | Tempo | Memória extra | Por quê |
+|---|:-:|:-:|---|
+| `buscar` | O(h) | O(1) | desce um nível por comparação |
+| `inserir` | O(h) | O(h) | desce como a busca; as chamadas ficam na pilha |
+| `minimo`, `maximo` | O(h) | O(1) | desce sempre para o mesmo lado |
+| Listar em ordem | O(n) | O(h) | visita todos os nós |
+| `criar_arvore` com n valores | O(n · h) | O(h) | n inserções, em que h é a altura final |
+
+: {tbl-colwidths="[30,14,18,38]"}
+
+Uma busca olha no máximo **h + 1 nós**, um por nível, encontre ou não o valor. Falta saber quanto vale h.
+
+Pela conta da seção 1.1, uma árvore de altura 15 tem até 65535 nós. Se os 50 mil códigos couberem em uma árvore assim, bastam 16 comparações, como na pesquisa binária. E a inserção também desce no máximo 16 nós, sem deslocar nenhum código.
+
+No outro extremo, a árvore pode ter altura n − 1, como `em_fila`. Aí a busca pode passar por todos os 50 mil. **Nada na função `inserir` impede que isso aconteça.** Na [seção 2.3](2-3-custo-e-altura.qmd), vamos medir esse efeito e comparar a árvore com o array ordenado e a tabela hash. No [capítulo 3](3-1-avl-rotacoes.qmd), vamos corrigi-lo.
+
+### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-2-1).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. Para o 63, os nós 52, 74 e 63. Para o 25, os nós 52, 31, 17 e 25. Para o 70, os nós 52, 74 e 63, e a busca termina à direita do 63. Para o 10, os nós 52, 31 e 17, e a busca termina à esquerda do 17.
+2. O 45 fica à direita do 40, o 60 à esquerda do 63 e o 22 à esquerda do 25. Os dois primeiros ficam no nível 3, que já existia. O 22 fica no nível 4, e a altura passa de 3 para 4.
+3. A segunda, 10, 70, 25, 80, 40. No 70, a busca vai para a esquerda, porque 40 < 70. Dali em diante só há valores menores que 70, e o 80 não poderia aparecer. A terceira é possível: cada nó desce para a direita.
+
+- **Programa A:** `None None`. O primeiro `None` é o filho direito do nó 40, que foi encontrado. O segundo é o resultado da busca, porque o 99 não está na árvore.
+- **Programa B:** `None`. O 60 está na árvore, mas a busca vai para a direita do 52 e nunca passa por ele. É como a pesquisa binária em uma lista fora de ordem: não há aviso, só a resposta errada.
+- **Programa C:** `52` e depois `None`. O 52 está na raiz e é devolvido direto. Para o 36, falta `return` antes das duas chamadas recursivas: elas encontram o nó, mas o resultado se perde na volta.
+- **Programa D:** `40`. É o máximo da subárvore esquerda, ou seja, o maior código menor que 52. Guarde esta ideia para a seção 2.2.
+:::
+
+## Pratique
+
+1. Insira as letras de MERCADO em uma árvore vazia, da esquerda para a direita, usando a ordem alfabética. Desenhe a árvore. Qual é a altura? Quais letras são comparadas na busca do B?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+letras = criar_arvore("MERCADO")
+print(iguais(letras, No("M",
+                        No("E", No("C", No("A"), No("D"))),
+                        No("R", No("O")))))
+print(altura(letras), listar(em_ordem, letras))
+```
+
+```
+True
+3 ['A', 'C', 'D', 'E', 'M', 'O', 'R']
+```
+
+A altura é 3. A busca do B compara M, E, C e A e termina à direita do A.
+
+Com textos, cuidado com maiúsculas e acentos. Para o Python, `"Z" < "a"` e `"z" < "á"`, porque a comparação usa o código de cada caractere, e não a ordem do dicionário.
+:::
+
+2. A função `inserir` usa a pilha de chamadas e falha se a árvore for muito alta. Escreva `inserir_sem_recursao(raiz, dado)`, que também devolve a raiz. Teste com os números de 0 a 1999, inseridos em ordem.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Sem a recursão, é preciso parar no **pai**, antes de `atual` virar `None`:
+
+```python
+def inserir_sem_recursao(raiz, dado):
+    if raiz is None:
+        return No(dado)
+    atual = raiz
+    while dado != atual.dado:
+        if dado < atual.dado:
+            if atual.esquerda is None:
+                atual.esquerda = No(dado)
+            atual = atual.esquerda
+        else:
+            if atual.direita is None:
+                atual.direita = No(dado)
+            atual = atual.direita
+    return raiz
+
+raiz = None
+for i in range(2000):
+    raiz = inserir_sem_recursao(raiz, i)
+print(minimo(raiz).dado, maximo(raiz).dado)
+
+try:
+    criar_arvore(range(2000))
+except RecursionError:
+    print("A pilha de chamadas encheu")
+```
+
+```
+0 1999
+A pilha de chamadas encheu
+```
+
+Quando o lugar está vazio, a função pendura o nó e desce até ele. Na volta seguinte, `atual.dado` é igual a `dado`, e a repetição termina. O mesmo teste serve para o valor que já estava na árvore.
+:::
+
+3. Escreva `entre(no, a, b, achados)`, que acrescenta à lista `achados`, em ordem crescente, os dados de `a` até `b`, incluindo os dois. A função não deve entrar em uma subárvore em que não pode haver resposta.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+É um percurso em ordem que só desce para os lados que interessam:
+
+```python
+def entre(no, a, b, achados):
+    if no is None:
+        return
+    if a < no.dado:
+        entre(no.esquerda, a, b, achados)
+    if a <= no.dado <= b:
+        achados.append(no.dado)
+    if no.dado < b:
+        entre(no.direita, a, b, achados)
+
+achados = []
+entre(codigos, 30, 60, achados)
+print(achados)
+```
+
+```
+[31, 36, 40, 52]
+```
+
+Se o dado do nó já é menor ou igual a `a`, tudo o que está à esquerda fica fora do intervalo. O mesmo vale para `b` e a direita. O custo é O(h + k), em que k é a quantidade de respostas. Consultas assim, por faixa de valores, são comuns em bancos de dados.
+:::
+
+4. No caixa, o código é só o meio de chegar ao produto. Crie a classe `Produto`, um nó com `codigo` e `nome`, no lugar de `dado`. Escreva `cadastrar(no, codigo, nome)`, que troca o nome se o código já existir, e `consultar(raiz, codigo)`, que devolve o nome ou `None`.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Só o código é comparado. O nome acompanha:
+
+```python
+class Produto:
+    def __init__(self, codigo, nome):
+        self.codigo = codigo
+        self.nome = nome
+        self.esquerda = None
+        self.direita = None
+
+def cadastrar(no, codigo, nome):
+    if no is None:
+        return Produto(codigo, nome)
+    if codigo < no.codigo:
+        no.esquerda = cadastrar(no.esquerda, codigo, nome)
+    elif codigo > no.codigo:
+        no.direita = cadastrar(no.direita, codigo, nome)
+    else:
+        no.nome = nome
+    return no
+
+def consultar(raiz, codigo):
+    atual = raiz
+    while atual is not None:
+        if codigo == atual.codigo:
+            return atual.nome
+        if codigo < atual.codigo:
+            atual = atual.esquerda
+        else:
+            atual = atual.direita
+    return None
+
+produtos = [(52, "arroz"), (31, "café"), (74, "leite"), (31, "café moído")]
+loja = None
+for codigo, nome in produtos:
+    loja = cadastrar(loja, codigo, nome)
+print(consultar(loja, 31), consultar(loja, 74), consultar(loja, 60))
+```
+
+```
+café moído leite None
+```
+
+O código é a **chave**, e o nome é o **valor**, como em um dicionário do Python. A diferença é que a árvore também sabe listar as chaves em ordem.
+:::
+
+5. A função `eh_de_busca` monta uma lista com todos os dados. Escreva `dentro_da_regra(no, acima_de, abaixo_de)`, que confere a regra sem criar a lista e para no primeiro erro. Os dois últimos parâmetros são os limites em que o nó pode estar, ou `None` se não houver limite.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Os limites são os mesmos da última coluna das tabelas da etapa 2. Ao descer para a esquerda, o dado do nó vira o limite de cima. Para a direita, vira o de baixo:
+
+```python
+def dentro_da_regra(no, acima_de=None, abaixo_de=None):
+    if no is None:
+        return True
+    if acima_de is not None and no.dado <= acima_de:
+        return False
+    if abaixo_de is not None and no.dado >= abaixo_de:
+        return False
+    return (dentro_da_regra(no.esquerda, acima_de, no.dado)
+            and dentro_da_regra(no.direita, no.dado, abaixo_de))
+
+print(dentro_da_regra(codigos), dentro_da_regra(t))
+```
+
+```
+True False
+```
+
+Em `t`, o 60 chega com os limites 40 e 52, e a função percebe o erro. Quem compara cada nó só com os filhos responde `True` para essa árvore.
+:::
+
+6. **Desafio.** Uma transportadora cobra o frete por faixa de peso, e cada faixa começa em um valor: 0, 2, 5, 10, 20 e 50 kg. Uma encomenda de 7 kg está na faixa que começa em 5. Escreva `piso(raiz, valor)`, que devolve o maior dado menor ou igual a `valor`, ou `None` se não houver, em O(h).
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Desça como na busca. Todo nó menor que o valor é um candidato, e um candidato melhor só pode estar à direita dele:
+
+```python
+def piso(raiz, valor):
+    melhor = None
+    atual = raiz
+    while atual is not None:
+        if atual.dado == valor:
+            return atual.dado
+        if atual.dado < valor:
+            melhor = atual.dado
+            atual = atual.direita
+        else:
+            atual = atual.esquerda
+    return melhor
+
+faixas = criar_arvore([10, 2, 20, 0, 5, 50])
+print([piso(faixas, peso) for peso in [7, 10, 19.5, 80, -1]])
+
+for valor in range(0, 100):
+    menores = [d for d in chegada if d <= valor]
+    assert piso(codigos, valor) == max(menores, default=None)
+```
+
+```
+[5, 10, 10, 50, None]
+```
+
+Não é preciso comparar o candidato novo com o antigo. Depois de guardar `melhor`, a busca vai para a direita dele, e ali só há valores maiores. Uma tabela hash encontraria o 10 depressa, mas não saberia responder pelo 7.
+:::
+
+## Resumo
+
+- Em uma árvore binária de busca, todos os dados à esquerda de um nó são menores que ele, e todos à direita são maiores. A regra vale para a subárvore inteira, e não só para os filhos.
+- A busca compara, escolhe um lado e descarta o outro. Se chegar a `None`, o valor não está na árvore, e ela não precisa voltar.
+- Inserir é buscar e pendurar uma folha no lugar vazio em que a busca terminou.
+- O menor valor está no fim do caminho pela esquerda, e o maior, no fim do caminho pela direita.
+- O percurso em ordem lista os dados em ordem crescente.
+- Buscar, inserir, mínimo e máximo custam O(h). A altura depende da ordem de chegada dos dados, e pode ir de cerca de log₂ n até n − 1.
