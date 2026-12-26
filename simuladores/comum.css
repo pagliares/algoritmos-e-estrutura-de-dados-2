@@ -30,7 +30,7 @@ body.quarto-dark .sim {
 /* Ajustes */
 .sim .sim-ajustes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.7rem 1rem; }
 .sim .sim-ajustes label { display: grid; gap: 0.15rem; font-size: 0.82rem; color: var(--sim-suave); }
-.sim .sim-ajustes select {
+.sim .sim-ajustes select, .sim .sim-ajustes input {
   height: 2.3rem; max-width: 100%; padding: 0 0.55rem; font: inherit; font-size: 0.95rem;
   color: var(--sim-tinta); background: var(--sim-papel);
   border: 1px solid var(--sim-borda); border-radius: 6px;
@@ -40,6 +40,8 @@ body.quarto-dark .sim {
 .sim .sim-palco { display: grid; gap: 1rem 1.6rem; margin-top: 1.1rem; }
 .sim .sim-palco > div { min-width: 0; }
 @container (min-width: 640px) { .sim .sim-palco { grid-template-columns: 1fr 1fr; } }
+
+.sim .sim-ajustes input { width: 6.5rem; }
 
 /* Texto do passo e navegação. A altura mínima evita que os botões pulem. */
 .sim .sim-texto { min-height: 6em; }
@@ -87,7 +89,7 @@ body.quarto-dark .sim {
 .sim .sim-fileira .sim-vazia { font-family: inherit; font-weight: 400; color: var(--sim-suave); background: none; border-style: dashed; border-width: 1px; }
 
 /* Árvores */
-.sim .sim-arvore { display: block; width: 100%; height: auto; margin: 0 auto 0.8rem; }
+.sim .sim-arvore { display: block; width: 100%; height: auto; margin: 0 auto 0.8rem; overflow: visible; }
 .sim .sim-galho { stroke: var(--sim-suave); stroke-width: 1.5; }
 .sim .sim-no circle { stroke-width: 2; fill: var(--sim-papel); stroke: var(--sim-suave); }
 .sim .sim-no text { font-family: var(--bs-font-monospace, monospace); font-size: 17px; font-weight: 700; text-anchor: middle; fill: var(--sim-tinta); }
@@ -96,6 +98,10 @@ body.quarto-dark .sim {
 .sim .sim-no.sim-atual text:not(.sim-nota-no) { fill: var(--sim-acao-tinta); }
 .sim .sim-no.sim-espera circle { fill: var(--sim-espera-fundo); stroke: var(--sim-espera-borda); }
 .sim .sim-no.sim-feito circle { fill: var(--sim-certa-fundo); stroke: var(--sim-certa-borda); }
+.sim .sim-no.sim-fora circle { stroke-opacity: 0.35; }
+.sim .sim-no.sim-fora text { fill-opacity: 0.4; }
+.sim .sim-galho-vazio { stroke: var(--sim-acao); stroke-dasharray: 4 4; }
+.sim .sim-sem-no { font-family: var(--bs-font-monospace, monospace); font-size: 14px; font-weight: 700; text-anchor: middle; fill: var(--sim-acao); }
 
 /* Código e contas */
 .sim .sim-bastidores { display: grid; gap: 1rem; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--sim-borda); }

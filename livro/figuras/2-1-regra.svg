@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 440" width="860" height="440" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Árvore de busca com nove códigos: menores à esquerda e maiores à direita</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="440" rx="10" fill="#fcf6f8"/>
+<rect x="36" y="118" width="436" height="278" rx="14" fill="#ffffff" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="254.0" y="422" font-size="15" fill="#62575a" text-anchor="middle">todos menores que 52</text>
+<rect x="558" y="118" width="266" height="278" rx="14" fill="#ffffff" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="691.0" y="422" font-size="15" fill="#62575a" text-anchor="middle">todos maiores que 52</text>
+<line x1="492.5" y1="70.4" x2="278.3" y2="150.9" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="535.9" y1="73.8" x2="666.3" y2="147.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="233.1" y1="171.8" x2="102.7" y2="245.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="274.9" y1="171.8" x2="405.3" y2="245.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="673.1" y1="177.9" x2="619.3" y2="238.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="704.9" y1="177.9" x2="758.7" y2="238.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="95.9" y1="275.9" x2="149.7" y2="336.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="412.1" y1="275.9" x2="358.3" y2="336.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="515" cy="62" r="24" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="515" y="68.5" font-size="18" fill="#20090f" text-anchor="middle">52</text>
+<circle cx="254" cy="160" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="254" y="166.5" font-size="18" fill="#20090f" text-anchor="middle">31</text>
+<circle cx="689" cy="160" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="689" y="166.5" font-size="18" fill="#20090f" text-anchor="middle">74</text>
+<circle cx="80" cy="258" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="80" y="264.5" font-size="18" fill="#20090f" text-anchor="middle">17</text>
+<circle cx="428" cy="258" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="428" y="264.5" font-size="18" fill="#20090f" text-anchor="middle">40</text>
+<circle cx="602" cy="258" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="602" y="264.5" font-size="18" fill="#20090f" text-anchor="middle">63</text>
+<circle cx="776" cy="258" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="776" y="264.5" font-size="18" fill="#20090f" text-anchor="middle">88</text>
+<circle cx="167" cy="356" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="167" y="362.5" font-size="18" fill="#20090f" text-anchor="middle">25</text>
+<circle cx="341" cy="356" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="341" y="362.5" font-size="18" fill="#20090f" text-anchor="middle">36</text>
+</svg>
