@@ -377,8 +377,53 @@ def remover_dois_filhos():
     f.salvar("2-2-dois-filhos.svg")
 
 
+def tres_ordens():
+    f = Figura(860, 520, "Os mesmos sete códigos em três ordens de chegada: alturas 2, 6 e 6")
+    codigos = [17, 31, 40, 52, 63, 74, 88]
+    ordens = (("Meio primeiro", [52, 31, 74, 17, 40, 63, 88]), ("Crescente", codigos),
+              ("Pelos extremos", [17, 88, 31, 74, 40, 63, 52]))
+    for painel, (titulo, chegada) in enumerate(ordens):
+        x0 = 24 + 286 * painel
+        if painel:
+            f.linha(x0 - 22, 20, x0 - 22, 500, "#dccbd0", 1, seta=False)
+        f.texto(x0, 34, titulo, 16, ancora="start", negrito=True)
+        f.texto(x0, 58, ", ".join(map(str, chegada)), 13, SUAVE, "start")
+        filhos, nivel = {}, {chegada[0]: 0}
+        for novo in chegada[1:]:
+            atual = chegada[0]
+            while (atual, novo > atual) in filhos:
+                atual = filhos[atual, novo > atual]
+            filhos[atual, novo > atual] = novo
+            nivel[novo] = nivel[atual] + 1
+        centro = {n: (x0 + 17 + 35 * codigos.index(n), 96 + 60 * nivel[n]) for n in codigos}
+        for (pai, _), filho in filhos.items():
+            ligar_circulos(f, *centro[pai], *centro[filho], 16)
+        for n, (x, y) in centro.items():
+            f.circulo(x, y, n, DESTAQUE if n == chegada[0] else CELULA, raio=16)
+        f.texto(x0, 498, f"altura {max(nivel.values())}", 15, ancora="start", negrito=True)
+    f.salvar("2-3-tres-ordens.svg")
+
+
+def do_meio():
+    f = Figura(860, 400, "O array ordenado de sete códigos e a árvore com o meio de cada trecho na raiz")
+    codigos = [17, 31, 40, 52, 63, 74, 88]
+    nivel = {52: 0, 31: 1, 74: 1, 17: 2, 40: 2, 63: 2, 88: 2}
+    centro = {n: (130 + 100 * k, 176 + 84 * nivel[n]) for k, n in enumerate(codigos)}
+    for k, n in enumerate(codigos):
+        x, y = centro[n]
+        f.celula(x - 50, 40, n, 100, 46, DESTAQUE if n == 52 else CELULA)
+        f.texto(x, 28, k, 13, SUAVE)
+        f.linha(x, 86, x, y - 24, "#dccbd0", 1.5, seta=False, tracejado=True)
+    for pai, filho in ((52, 31), (52, 74), (31, 17), (31, 40), (74, 63), (74, 88)):
+        ligar_circulos(f, *centro[pai], *centro[filho])
+    for n, (x, y) in centro.items():
+        f.circulo(x, y, n, DESTAQUE if n == 52 else CELULA)
+    f.salvar("2-3-do-meio.svg")
+
+
 if __name__ == "__main__":
     for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
-                     regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos):
+                     regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos,
+                     tres_ordens, do_meio):
         desenhar()
     print("Figuras em", SAIDA)
