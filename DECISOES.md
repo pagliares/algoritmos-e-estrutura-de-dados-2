@@ -30,6 +30,8 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 22 | 26/12/2026 | A árvore de busca não guarda repetidos. `inserir` é recursiva e devolve a raiz da subárvore (`raiz = inserir(raiz, dado)`); `buscar`, `minimo` e `maximo` devolvem o nó ou `None`. | Remoção e AVL mudam a raiz de subárvores e podem usar a mesma forma |
 | 23 | 26/12/2026 | A seção 2.2 tem simulador, de remoção: o aluno diz para onde ela vai, o que a chamada faz com o nó e quem fica no lugar. | São três casos, e a árvore muda de forma, o que o texto e as figuras só mostram em parte |
 | 24 | 26/12/2026 | `remover` tem a forma de `inserir`. Com dois filhos, copia o dado do sucessor para o nó e remove o nó de baixo. O antecessor fica para um exercício. | O nó não muda de lugar, e a segunda remoção cai em um caso já resolvido. A AVL usa a mesma forma |
+| 25 | 27/12/2026 | A seção 2.3 tem simulador, da ordem de chegada: o aluno diz se a altura aumenta a cada código e, no fim, quantos nós uma busca compara. Ele também pode escrever a própria ordem. | A forma da árvore depende da ordem, e o aluno precisa experimentar várias. A figura mostra só o resultado de três |
+| 26 | 27/12/2026 | A seção 2.3 mede o custo em nós comparados, e não em tempo, e traz `montar`, que cria a árvore mais baixa a partir de um array ordenado. O tempo aparece só em um exercício. | A contagem se repete em qualquer computador. `montar` resolve a carga inicial e mostra por que a AVL é necessária: as inserções seguintes desequilibram a árvore |
 
 O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 

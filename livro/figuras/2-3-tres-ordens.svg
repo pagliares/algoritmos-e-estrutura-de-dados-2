@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 520" width="860" height="520" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Os mesmos sete códigos em três ordens de chegada: alturas 2, 6 e 6</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="520" rx="10" fill="#fcf6f8"/>
+<text x="24" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Meio primeiro</text>
+<text x="24" y="58" font-size="13" fill="#62575a" text-anchor="start">52, 31, 74, 17, 40, 63, 88</text>
+<line x1="133.9" y1="106.4" x2="89.7" y2="144.3" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="158.1" y1="106.4" x2="202.3" y2="144.3" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="67.9" y1="169.8" x2="50.1" y2="200.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="84.1" y1="169.8" x2="101.9" y2="200.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="207.9" y1="169.8" x2="190.1" y2="200.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="224.1" y1="169.8" x2="241.9" y2="200.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="41" cy="216" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="41" y="222.5" font-size="18" fill="#20090f" text-anchor="middle">17</text>
+<circle cx="76" cy="156" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="76" y="162.5" font-size="18" fill="#20090f" text-anchor="middle">31</text>
+<circle cx="111" cy="216" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="111" y="222.5" font-size="18" fill="#20090f" text-anchor="middle">40</text>
+<circle cx="146" cy="96" r="16" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="146" y="102.5" font-size="18" fill="#20090f" text-anchor="middle">52</text>
+<circle cx="181" cy="216" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="181" y="222.5" font-size="18" fill="#20090f" text-anchor="middle">63</text>
+<circle cx="216" cy="156" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="216" y="162.5" font-size="18" fill="#20090f" text-anchor="middle">74</text>
+<circle cx="251" cy="216" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="251" y="222.5" font-size="18" fill="#20090f" text-anchor="middle">88</text>
+<text x="24" y="498" font-size="15" fill="#20090f" text-anchor="start" font-weight="bold">altura 2</text>
+<line x1="288" y1="20" x2="288" y2="500" stroke="#dccbd0" stroke-width="1"/>
+<text x="310" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Crescente</text>
+<text x="310" y="58" font-size="13" fill="#62575a" text-anchor="start">17, 31, 40, 52, 63, 74, 88</text>
+<line x1="335.1" y1="109.8" x2="352.9" y2="140.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="370.1" y1="169.8" x2="387.9" y2="200.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="405.1" y1="229.8" x2="422.9" y2="260.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="440.1" y1="289.8" x2="457.9" y2="320.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="475.1" y1="349.8" x2="492.9" y2="380.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="510.1" y1="409.8" x2="527.9" y2="440.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="327" cy="96" r="16" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="327" y="102.5" font-size="18" fill="#20090f" text-anchor="middle">17</text>
+<circle cx="362" cy="156" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="362" y="162.5" font-size="18" fill="#20090f" text-anchor="middle">31</text>
+<circle cx="397" cy="216" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="397" y="222.5" font-size="18" fill="#20090f" text-anchor="middle">40</text>
+<circle cx="432" cy="276" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="432" y="282.5" font-size="18" fill="#20090f" text-anchor="middle">52</text>
+<circle cx="467" cy="336" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="467" y="342.5" font-size="18" fill="#20090f" text-anchor="middle">63</text>
+<circle cx="502" cy="396" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="502" y="402.5" font-size="18" fill="#20090f" text-anchor="middle">74</text>
+<circle cx="537" cy="456" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="537" y="462.5" font-size="18" fill="#20090f" text-anchor="middle">88</text>
+<text x="310" y="498" font-size="15" fill="#20090f" text-anchor="start" font-weight="bold">altura 6</text>
+<line x1="574" y1="20" x2="574" y2="500" stroke="#dccbd0" stroke-width="1"/>
+<text x="596" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Pelos extremos</text>
+<text x="596" y="58" font-size="13" fill="#62575a" text-anchor="start">17, 88, 31, 74, 40, 63, 52</text>
+<line x1="628.4" y1="100.4" x2="805.7" y2="151.1" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="807.9" y1="161.2" x2="665.0" y2="210.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="662.7" y1="222.3" x2="771.5" y2="268.9" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="774.1" y1="283.9" x2="698.6" y2="327.1" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="695.1" y1="346.4" x2="739.3" y2="384.3" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="744.9" y1="409.8" x2="727.1" y2="440.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="613" cy="96" r="16" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="613" y="102.5" font-size="18" fill="#20090f" text-anchor="middle">17</text>
+<circle cx="648" cy="216" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="648" y="222.5" font-size="18" fill="#20090f" text-anchor="middle">31</text>
+<circle cx="683" cy="336" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="683" y="342.5" font-size="18" fill="#20090f" text-anchor="middle">40</text>
+<circle cx="718" cy="456" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="718" y="462.5" font-size="18" fill="#20090f" text-anchor="middle">52</text>
+<circle cx="753" cy="396" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="753" y="402.5" font-size="18" fill="#20090f" text-anchor="middle">63</text>
+<circle cx="788" cy="276" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="788" y="282.5" font-size="18" fill="#20090f" text-anchor="middle">74</text>
+<circle cx="823" cy="156" r="16" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="823" y="162.5" font-size="18" fill="#20090f" text-anchor="middle">88</text>
+<text x="596" y="498" font-size="15" fill="#20090f" text-anchor="start" font-weight="bold">altura 6</text>
+</svg>

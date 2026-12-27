@@ -143,6 +143,17 @@ simuladores/remocao.html?arvore=sorteada&semente=13&valor=55&previsao=passo
 
 Além das outras árvores, há `arvore=com-filho`, em que o sucessor do 31 tem um filho.
 
+### Simulador da ordem de chegada
+
+O simulador é usado na seção 2.3. O aluno prevê se a altura aumenta a cada código inserido. A página própria aceita `semente` e `previsao`, como as outras, e a ordem no lugar da árvore:
+
+```
+simuladores/ordem-de-chegada.html?ordem=sorteada&semente=4&previsao=passo
+```
+
+- `ordem`: `meio`, `crescente`, `decrescente`, `extremos` ou `sorteada`
+- `valores`: uma ordem própria, de 2 a 9 números de 1 a 99, como `valores=40,17,63`
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.

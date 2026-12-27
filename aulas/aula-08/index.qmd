@@ -12,6 +12,7 @@ Custo e altura; inserção em ordem; comparação com array ordenado e tabela ha
 ## Materiais
 
 - Livro: [seção 2.3, Quando a árvore vira lista](../../livro/2-3-custo-e-altura.qmd)
+- [Simulador da ordem de chegada](../../simuladores/ordem-de-chegada.html)
 - Slides: em breve
 - Notebook: em breve
 

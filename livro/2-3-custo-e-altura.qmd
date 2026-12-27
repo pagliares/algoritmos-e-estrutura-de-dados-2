@@ -1,12 +1,633 @@
 ---
 title: "2.3 Quando a árvore vira lista"
 subtitle: "Capítulo 2 · Árvores binárias de busca"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [8](../aulas/aula-08/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha a aula [8](../aulas/aula-08/index.qmd).
 
-## Temas previstos
+O supermercado abriu uma filial, e o cadastro dela veio pronto da matriz: uma planilha com 50 mil produtos, **em ordem de código**. O programa lê a planilha e insere um produto de cada vez na árvore de busca. Todas as funções estão corretas e testadas. Mesmo assim, se a inserção for a recursiva, o programa para com erro. Se for a versão sem recursão, a carga demora muito, e cada bipe do caixa pode comparar milhares de códigos.
 
-- Custo e altura
-- Inserção em ordem
-- Comparação com array ordenado e tabela hash
+O que deu errado foi a **ordem de chegada**. Nas seções [2.1](2-1-arvore-de-busca.qmd) e [2.2](2-2-remocao.qmd), buscar, inserir e remover custavam O(h), e deixamos em aberto quanto vale h.
+
+Nesta seção, você vai descobrir a menor e a maior altura possíveis, medir o que acontece entre as duas e comparar a árvore com o array ordenado e a tabela hash.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 1.1](1-1-da-lista-a-arvore.qmd), que uma árvore de altura h tem no máximo 2^*h*+1^ − 1 nós. Da [seção 2.1](2-1-arvore-de-busca.qmd), `inserir`, `criar_arvore` e que uma busca compara no máximo h + 1 nós. De AED I, a [pesquisa binária](https://pagliares.github.io/algoritmos-e-estrutura-de-dados-1/livro/2-2-pesquisa.html) e a [tabela hash](https://pagliares.github.io/algoritmos-e-estrutura-de-dados-1/livro/6-1-tabelas-hash.html).
+:::
+
+## 1. O conceito
+
+### Os mesmos códigos, três árvores
+
+Em uma árvore de busca, o nó novo é sempre uma folha, e ninguém sai do lugar. Por isso, quem chega primeiro fica em cima. O primeiro código vira a raiz e continua lá até ser removido.
+
+Os sete códigos abaixo são os mesmos nos três desenhos. Só muda a ordem em que chegaram:
+
+![Três ordens de chegada para os mesmos sete códigos.](figuras/2-3-tres-ordens.svg){fig-alt="Três árvores de busca com os códigos 17, 31, 40, 52, 63, 74 e 88. Na primeira, chegaram na ordem 52, 31, 74, 17, 40, 63, 88: a raiz é 52, os três níveis estão cheios e a altura é 2. Na segunda, chegaram em ordem crescente: cada nó só tem filho direito, e a altura é 6. Na terceira, chegaram na ordem 17, 88, 31, 74, 40, 63, 52: o caminho alterna entre direita e esquerda, cada nó só tem um filho, e a altura também é 6." width="100%"}
+
+As três obedecem à regra de ordem, e o percurso em ordem é igual nas três. Para quem procura o 52, porém, a primeira compara um nó, a segunda compara quatro e a terceira compara sete.
+
+### Quando a árvore vira lista
+
+Na segunda e na terceira árvore, nenhum nó tem dois filhos. Há um só caminho, e descer por ele é o mesmo que percorrer uma lista encadeada. Uma árvore assim é chamada de **degenerada**.
+
+A ordem crescente é o caso mais comum, mas não é o único. A decrescente dá o mesmo resultado, com tudo à esquerda. E a terceira ordem nem parece organizada. O que as três têm em comum?
+
+> A árvore vira lista quando **cada código que chega é o menor ou o maior entre os que ainda faltam**.
+
+Se o código que chega é o menor dos que faltam, todos os seguintes vão para a direita dele. Se é o maior, todos vão para a esquerda. Nos dois casos, um dos lados fica vazio para sempre.
+
+O bom começo é o contrário: um código **do meio**, que deixa mais ou menos a mesma quantidade para cada lado.
+
+### A menor e a maior altura
+
+Com n nós, a altura fica entre dois extremos.
+
+**A maior é n − 1.** Cada nível tem um só nó, como na lista.
+
+**A menor** aparece quando os níveis estão cheios, com exceção talvez do último. Uma árvore de altura h tem no máximo 2^*h*+1^ − 1 nós. Então, basta procurar o primeiro h em que cabem n:
+
+| Nós | Menor altura | Maior altura |
+|--:|:-:|--:|
+| 7 | 2 | 6 |
+| 1000 | 9 | 999 |
+| 50 000 | 15 | 49 999 |
+| 1 000 000 | 19 | 999 999 |
+
+: {tbl-colwidths="[34,33,33]"}
+
+A segunda coluna é o log₂ n, arredondado para baixo. Quando n fica 20 vezes maior, de 50 mil para um milhão, ela só cresce de 15 para 19.
+
+Por isso, dizer que a busca custa O(h) esconde duas respostas. Na árvore mais baixa possível, O(h) é O(log n). Na degenerada, é O(n).
+
+## 2. Visualização
+
+### A altura cresce a cada chegada
+
+::: {.content-visible when-format="html"}
+O simulador insere os códigos da terceira árvore da figura, um de cada vez. Use **Avançar** e acompanhe a altura:
+
+```{=html}
+<div class="sim" data-sim="ordem-de-chegada" data-ordem="extremos" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Cada código é comparado com todos os que já estavam na árvore. Agora troque a ordem para **Meio primeiro** e veja a altura parar em 2.
+:::
+
+::: {.content-visible when-format="typst"}
+Estas são as inserções da terceira árvore da figura:
+
+| Chega | Comparado com | Nós comparados | Altura depois |
+|:-:|---|:-:|:-:|
+| 17 | | 0 | 0 |
+| 88 | 17 | 1 | 1 |
+| 31 | 17, 88 | 2 | 2 |
+| 74 | 17, 88, 31 | 3 | 3 |
+| 40 | 17, 88, 31, 74 | 4 | 4 |
+| 63 | 17, 88, 31, 74, 40 | 5 | 5 |
+| 52 | 17, 88, 31, 74, 40, 63 | 6 | 6 |
+
+: {tbl-colwidths="[14,42,22,22]"}
+
+Cada código é comparado com todos os que já estavam na árvore. Para ver a árvore crescer nesta e em outras ordens, abra o [simulador no site](../simuladores/ordem-de-chegada.html?ordem=extremos&previsao=nao).
+:::
+
+### Quanto custa montar
+
+Some os nós comparados em todas as inserções dos sete códigos:
+
+| Ordem | Comparados em cada inserção | Total |
+|---|---|:-:|
+| Meio primeiro | 0, 1, 1, 2, 2, 2, 2 | 10 |
+| Crescente | 0, 1, 2, 3, 4, 5, 6 | 21 |
+| Pelos extremos | 0, 1, 2, 3, 4, 5, 6 | 21 |
+
+: {tbl-colwidths="[30,48,22]"}
+
+Com sete códigos, é só o dobro. Mas a soma 0 + 1 + … + (n − 1) é n(n − 1)/2, que é O(n²). Para os 50 mil produtos da filial, são cerca de **1,25 bilhão** de nós comparados. Na árvore mais baixa possível, seriam menos de 700 mil.
+
+## 3. Previsão do próximo passo
+
+### Primeiro, no papel {#sec-anote-2-3}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Os sete códigos da figura chegam em cada uma destas ordens. Qual é a altura final?
+    - 88, 74, 63, 52, 40, 31, 17
+    - 52, 74, 31, 88, 63, 40, 17
+    - 40, 17, 31, 74, 63, 52, 88
+2. Uma árvore recebeu os números de 1 a 1000 em ordem crescente. Quantos nós são comparados na busca do 1? E do 500, do 1000, do 1001 e do 0?
+3. Para que a árvore dos sete códigos tenha altura 2, qual deles precisa ser o primeiro? Os outros seis podem chegar em qualquer ordem?
+4. Array ordenado, tabela hash ou árvore de busca? Escolha uma estrutura para cada situação.
+    - O caixa só consulta o preço pelo código, e o cadastro muda o dia todo.
+    - A tabela de frete por faixa de peso muda uma vez por ano e é consultada o dia todo.
+    - A agenda de uma clínica recebe e cancela horários o dia todo e precisa mostrar o próximo horário marcado depois de um instante qualquer.
+
+O que é impresso em cada programa?
+
+#### Programa A
+
+```python
+r = criar_arvore([1, 2, 3, 4, 5, 6, 7])
+r = remover(r, 4)
+print(altura(r))
+r = inserir(r, 0)
+print(altura(r))
+```
+
+#### Programa B
+
+```python
+a = criar_arvore([52, 31, 74])
+b = criar_arvore([52, 74, 31])
+c = criar_arvore([31, 52, 74])
+print(iguais(a, b), iguais(a, c))
+```
+
+#### Programa C
+
+```python
+r = criar_arvore([52, 52, 52, 31, 31, 52])
+print(altura(r))
+```
+
+#### Programa D
+
+```python
+def misterio(v):
+    if v:
+        meio = len(v) // 2
+        print(v[meio], end=" ")
+        misterio(v[:meio])
+        misterio(v[meio + 1:])
+
+misterio([17, 31, 40, 52, 63, 74, 88])
+```
+
+Que altura teria a árvore, se os códigos chegassem na ordem impressa?
+
+### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+A cada código que chega, diga se a altura aumenta. No fim, diga quantos nós uma busca pode comparar. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="ordem-de-chegada" data-ordem="sorteada" data-semente="4" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/ordem-de-chegada.js"></script>
+```
+
+Quando terminar, clique em **Sortear outra** e repita até acertar uma ordem inteira. Depois, use o campo **Ordem de chegada** para escrever as suas:
+
+- uma ordem com altura 2 que não comece por 52, 31, 74;
+- uma ordem com altura 6 que não seja nenhuma das duas da figura.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/ordem-de-chegada.html?ordem=sorteada&semente=4&previsao=passo). A cada código que chega, você diz se a altura aumenta, e só então ele avança. Repita com outras ordens até acertar uma inteira. Depois, escreva no campo **Ordem de chegada** uma ordem com altura 2 que não comece por 52, 31, 74 e uma com altura 6 que não seja nenhuma das duas da figura.
+
+Sem internet, monte no papel uma tabela como a da etapa 2 para a ordem 63, 31, 74, 17, 40, 52, 88. Antes de preencher cada linha, preveja se a altura aumenta.
+:::
+
+## 4. Implementação em Python
+
+### A menor altura possível
+
+A função procura a primeira altura em que cabem n nós:
+
+```python
+def altura_minima(n):
+    h = -1
+    while 2 ** (h + 1) - 1 < n:
+        h += 1
+    return h
+
+print([altura_minima(n) for n in [0, 1, 7, 8, 1000, 50000]])
+```
+
+```
+[-1, 0, 2, 3, 9, 15]
+```
+
+Ela começa em −1, a altura da árvore vazia. Com 7 nós, a altura 2 basta. O oitavo já não cabe e abre um nível novo.
+
+### Contar em vez de cronometrar
+
+Para comparar árvores, vamos contar os nós que a busca olha. A função é `buscar`, com um contador:
+
+```python
+def comparados(raiz, valor):
+    total = 0
+    atual = raiz
+    while atual is not None:
+        total += 1
+        if valor == atual.dado:
+            return total
+        if valor < atual.dado:
+            atual = atual.esquerda
+        else:
+            atual = atual.direita
+    return total
+
+cheia = criar_arvore([52, 31, 74, 17, 40, 63, 88])
+crescente = criar_arvore([17, 31, 40, 52, 63, 74, 88])
+print(comparados(cheia, 88), comparados(crescente, 88))
+```
+
+```
+3 7
+```
+
+Um nó do nível k é encontrado depois de k + 1 comparações. Então o **maior** valor de `comparados`, entre todos os dados da árvore, é a altura mais 1.
+
+### Se os dados já estão em ordem, comece pelo meio
+
+A planilha da filial está em ordem, e isso pode ajudar. Se temos todos os códigos em um array ordenado, sabemos qual é o do meio. Ele vira a raiz. Os da esquerda formam a subárvore esquerda, os da direita formam a direita, e cada parte se resolve do mesmo jeito:
+
+![O array ordenado e a árvore montada a partir dos meios.](figuras/2-3-do-meio.svg){fig-alt="Em cima, um array ordenado com 17, 31, 40, 52, 63, 74 e 88. Embaixo, cada código está na mesma coluna, em uma árvore. O 52, meio do array, é a raiz. O 31, meio da parte esquerda, e o 74, meio da parte direita, são os filhos. O 17, o 40, o 63 e o 88 são as folhas." width="90%"}
+
+```python
+def montar(ordenados, ini, fim):
+    if ini > fim:
+        return None
+    meio = (ini + fim) // 2
+    return No(ordenados[meio],
+              montar(ordenados, ini, meio - 1),
+              montar(ordenados, meio + 1, fim))
+
+planilha = list(range(1, 50001))
+filial = montar(planilha, 0, len(planilha) - 1)
+print(altura(filial), comparados(filial, 50000))
+```
+
+```
+15 16
+```
+
+Os índices `ini` e `fim` são os da pesquisa binária, com os dois extremos dentro do trecho. Não é coincidência: a raiz é o primeiro elemento que a pesquisa binária olharia, e os filhos são os dois que ela poderia olhar em seguida. A árvore é a pesquisa binária **desenhada com referências**.
+
+A função não compara nenhum código. Ela cria um nó para cada elemento e custa O(n), enquanto inserir um por um, na mesma ordem crescente, custaria O(n²).
+
+::: {.callout-warning}
+## Os dados precisam estar mesmo em ordem
+`montar` confia no array que recebe. Se ele estiver fora de ordem ou tiver códigos repetidos, a função não avisa e devolve uma árvore que não é de busca. Na dúvida, use `sorted(set(codigos))`.
+:::
+
+Veja a árvore nascer [no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=class%20No%3A%0A%20%20%20%20def%20__init__%28self%2C%20dado%2C%20esquerda%3DNone%2C%20direita%3DNone%29%3A%0A%20%20%20%20%20%20%20%20self.dado%20%3D%20dado%0A%20%20%20%20%20%20%20%20self.esquerda%20%3D%20esquerda%0A%20%20%20%20%20%20%20%20self.direita%20%3D%20direita%0A%0Adef%20montar%28ordenados%2C%20ini%2C%20fim%29%3A%0A%20%20%20%20if%20ini%20%3E%20fim%3A%0A%20%20%20%20%20%20%20%20return%20None%0A%20%20%20%20meio%20%3D%20%28ini%20%2B%20fim%29%20%2F%2F%202%0A%20%20%20%20return%20No%28ordenados%5Bmeio%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20montar%28ordenados%2C%20ini%2C%20meio%20-%201%29%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20montar%28ordenados%2C%20meio%20%2B%201%2C%20fim%29%29%0A%0Acodigos%20%3D%20%5B17%2C%2031%2C%2040%2C%2052%2C%2063%2C%2074%2C%2088%5D%0Araiz%20%3D%20montar%28codigos%2C%200%2C%206%29%0Aprint%28raiz.dado%2C%20raiz.esquerda.dado%2C%20raiz.direita.dado%29&mode=display&py=311), com os sete códigos.
+
+### A árvore baixa não continua baixa
+
+A função resolve a carga da planilha. E depois? Os produtos novos costumam receber códigos em sequência, sempre maiores que os anteriores:
+
+```python
+raiz = montar(list(range(1, 1001)), 0, 999)
+print(altura(raiz))
+for codigo in range(1001, 1101):
+    raiz = inserir(raiz, codigo)
+print(altura(raiz), altura_minima(1100))
+```
+
+```
+9
+109 10
+```
+
+Com 1100 códigos, bastaria altura 10. Cem inserções em ordem criaram uma lista pendurada no canto direito da árvore. Nada em `inserir` percebe que um lado cresceu demais.
+
+## 5. Testes e análise de complexidade
+
+### Testes
+
+Primeiro, `montar` precisa devolver uma árvore de busca com todos os dados e com a menor altura possível:
+
+```python
+for n in range(300):
+    dados = list(range(n))
+    raiz = montar(dados, 0, n - 1)
+    assert listar(em_ordem, raiz) == dados
+    assert altura(raiz) == altura_minima(n)
+print("300 tamanhos conferidos")
+```
+
+```
+300 tamanhos conferidos
+```
+
+Depois, a altura de qualquer árvore precisa ficar entre os dois extremos, e o maior valor de `comparados` precisa ser a altura mais 1:
+
+```python
+import random
+
+for _ in range(1000):
+    dados = random.sample(range(100), random.randint(1, 40))
+    raiz = criar_arvore(dados)
+    n = len(dados)
+    assert altura_minima(n) <= altura(raiz) <= n - 1
+    assert max(comparados(raiz, d) for d in dados) == altura(raiz) + 1
+print("1000 árvores conferidas")
+```
+
+```
+1000 árvores conferidas
+```
+
+### E se a ordem for qualquer?
+
+Vimos a melhor ordem e a pior. Se os códigos chegarem embaralhados, a árvore fica mais perto de qual das duas? Vamos medir. A inserção recursiva não aguenta uma árvore degenerada com mil níveis ou mais, e por isso usamos `inserir_sem_recursao`, do exercício 2 da seção 2.1. A função `altura`, que também é recursiva, fica de fora:
+
+```python
+def medir_buscas(valores):
+    raiz = None
+    for valor in valores:
+        raiz = inserir_sem_recursao(raiz, valor)
+    contagens = [comparados(raiz, valor) for valor in valores]
+    return sum(contagens) / len(contagens), max(contagens)
+
+random.seed(42)
+for n in [1000, 10000, 50000]:
+    valores = list(range(n))
+    random.shuffle(valores)
+    media, maximo_comparado = medir_buscas(valores)
+    print(n, round(media, 1), maximo_comparado)
+
+print(medir_buscas(range(1000)))
+```
+
+```
+1000 12.2 21
+10000 15.7 29
+50000 18.6 34
+(500.5, 1000)
+```
+
+Cada linha traz a média e o máximo de nós comparados, procurando uma vez cada código. Lado a lado com os extremos:
+
+| Códigos | Árvore mais baixa: máximo | Embaralhados: média | Embaralhados: máximo | Em ordem: média | Em ordem: máximo |
+|--:|:-:|:-:|:-:|--:|--:|
+| 1000 | 10 | 12,2 | 21 | 500,5 | 1000 |
+| 10 000 | 14 | 15,7 | 29 | 5000,5 | 10 000 |
+| 50 000 | 16 | 18,6 | 34 | 25 000,5 | 50 000 |
+
+: {tbl-colwidths="[15,19,18,18,15,15]"}
+
+As duas últimas linhas das colunas "em ordem" vêm da conta, e não da medição: a média é (n + 1)/2. Montar a árvore de 50 mil códigos em ordem exigiria aquele 1,25 bilhão de comparações.
+
+A ordem embaralhada não dá a árvore mais baixa, mas fica muito perto dela. O máximo é cerca do dobro do mínimo possível, e continua a crescer devagar. Dá para provar que, em uma ordem sorteada, a altura média é O(log n), mas a demonstração fica fora deste livro.
+
+::: {.callout-important}
+## Os dados reais raramente chegam embaralhados
+Planilhas são exportadas em ordem. Matrículas, notas fiscais e pedidos recebem números em sequência. Medições de um sensor chegam por data. O pior caso da árvore de busca é uma situação **comum**, e não um azar raro. O exercício 3 mostra que chegar quase em ordem também é ruim.
+:::
+
+Se todos os dados estão disponíveis, há duas saídas: embaralhar antes de inserir ou ordenar e chamar `montar`. Se eles chegam aos poucos, nenhuma das duas serve. É preciso que a própria árvore se corrija a cada inserção, e isso é o assunto do [capítulo 3](3-1-avl-rotacoes.qmd).
+
+### Quanto custa
+
+| Operação | Árvore mais baixa possível | Árvore degenerada |
+|---|:-:|:-:|
+| Buscar, inserir, remover | O(log n) | O(n) |
+| Mínimo e máximo | O(log n) | O(n) no pior caso |
+| Listar em ordem | O(n) | O(n) |
+| Criar com n inserções | O(n log n) | O(n²) |
+| Criar com `montar`, de um array ordenado | O(n) | |
+
+: {tbl-colwidths="[44,30,26]"}
+
+Na linha de `inserir` e `remover`, o mesmo vale para a pilha de chamadas. Com O(log n), ela nunca passa de poucas dezenas. Com O(n), ela enche.
+
+### Árvore, array ordenado ou tabela hash?
+
+Agora podemos responder à pergunta das seções anteriores. Na coluna da árvore, a altura é O(log n):
+
+| Operação | Array ordenado | Tabela hash, em média | Árvore de busca baixa |
+|---|:-:|:-:|:-:|
+| Buscar um código | O(log n) | O(1) | O(log n) |
+| Inserir | O(n) | O(1) amortizado | O(log n) |
+| Remover | O(n) | O(1) | O(log n) |
+| Menor e maior | O(1) | O(n) | O(log n) |
+| Próximo código depois de um valor | O(log n) | O(n) | O(log n) |
+| Códigos de uma faixa, com k respostas | O(log n + k) | O(n) | O(log n + k) |
+| Listar em ordem | O(n) | O(n log n) | O(n) |
+
+: {tbl-colwidths="[34,20,24,22]"}
+
+Leia a tabela por colunas:
+
+- A **tabela hash** ganha quando só importa encontrar pela chave. Ela espalha os códigos e perde a ordem. Para saber qual é o menor, precisa olhar todos. E, para listá-los em ordem, precisa ordenar.
+- O **array ordenado** responde a tudo depressa, enquanto ninguém mexe nele. Cada inserção ou remoção desloca os vizinhos.
+- A **árvore baixa** não é a melhor em quase nenhuma linha. Mas, tirando listar tudo, é a única que evita o O(n) tanto nas operações que **mudam** os dados quanto nas que dependem da **ordem**.
+
+Se o programa precisa das duas coisas, a árvore é a escolha. Bancos de dados estão nessa situação: recebem dados o tempo todo e respondem a consultas por faixa. Os índices deles costumam usar as [árvores B](3-4-arvores-b.qmd), que são parentes desta.
+
+E a árvore degenerada? No pior caso, ela custa O(n) em todas as linhas da tabela e ainda gasta duas referências por nó. Não há motivo para escolhê-la. A última coluna só vale se alguém **garantir** a altura, e a árvore de busca comum não garante.
+
+::: {.callout-note}
+## No Python
+O `dict` e o `set` são tabelas hash. O módulo `bisect` faz a pesquisa binária e a inserção em uma lista ordenada. A biblioteca padrão não traz uma árvore de busca. O deslocamento dentro de uma lista é feito em bloco e muito depressa, e por isso, com alguns milhares de elementos, o array ordenado costuma ser uma boa escolha mesmo com inserções. O exercício 5 mede até onde isso vale.
+:::
+
+### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-2-3).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. A primeira ordem é decrescente, e a altura é 6. A segunda dá a árvore cheia, de altura 2: o 31 e o 74 trocaram de vez, mas os dois chegaram antes dos seus filhos. A terceira dá altura 3, pelo caminho 40, 74, 63, 52.
+2. A busca do 1 compara um só nó, a raiz. A do 500 compara 500, e a do 1000 compara todos. A do 1001 também compara os 1000 e termina à direita do último. A do 0 compara só a raiz, que não tem filho esquerdo.
+3. O 52, porque precisa haver três códigos de cada lado. Os outros não podem chegar em qualquer ordem: o 31 precisa vir antes do 17 e do 40, e o 74, antes do 63 e do 88.
+4. Para o caixa, a tabela hash: só há buscas pela chave, e a ordem não importa. Para o frete, o array ordenado: a consulta é por faixa, e o array quase não muda. Para a agenda, a árvore, desde que ela se mantenha baixa: os dados mudam, e a pergunta depende da ordem.
+
+- **Programa A:** `5` e `5`. A árvore é uma lista de sete nós. O 4 só tem um filho, que sobe com todos os que estão abaixo, e a altura cai de 6 para 5. O 0 é o filho esquerdo da raiz, no nível 1, e não muda a altura.
+- **Programa B:** `True False`. Ordens diferentes podem formar a mesma árvore. O 31 e o 74 vão para lados diferentes da raiz, e um não atrapalha o outro. Na terceira, a raiz é outra.
+- **Programa C:** `1`. Os repetidos são ignorados, e só entram o 52 e o 31. Repetições não aumentam a altura.
+- **Programa D:** `52 31 17 40 74 63 88`. Com essa ordem de chegada, a altura seria 2. A função imprime o meio, depois a parte esquerda e depois a direita: é a pré-ordem da árvore que `montar` cria.
+:::
+
+## Pratique
+
+1. A árvore das letras de MERCADO, do exercício 1 da seção 2.1, tem altura 3. Encontre uma ordem de chegada das mesmas sete letras que dê altura 2 e uma que dê altura 6 sem ser a alfabética nem a inversa.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Em ordem alfabética, as letras são A, C, D, E, M, O, R. A do meio é o E. Depois vêm os meios de cada lado, C e O:
+
+```python
+print(altura(criar_arvore("ECOADMR")))
+print(altura(criar_arvore("ARCODME")))
+```
+
+```
+2
+6
+```
+
+A segunda ordem tira sempre um dos extremos: A é a menor letra, R é a maior, C é a menor das que faltam, e assim por diante. Há outras respostas.
+:::
+
+2. Escreva `virou_lista(raiz)`, que devolve `True` se nenhum nó tiver dois filhos. A função deve funcionar em uma árvore degenerada com 5000 nós.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Enquanto cada nó tem no máximo um filho, só há um caminho, e um `while` basta. Uma versão recursiva encheria a pilha:
+
+```python
+def virou_lista(raiz):
+    atual = raiz
+    while atual is not None:
+        if atual.esquerda is not None and atual.direita is not None:
+            return False
+        if atual.esquerda is not None:
+            atual = atual.esquerda
+        else:
+            atual = atual.direita
+    return True
+
+longa = None
+for i in range(5000):
+    longa = inserir_sem_recursao(longa, i)
+extremos = criar_arvore([17, 88, 31, 74, 40, 63, 52])
+print(virou_lista(longa), virou_lista(extremos), virou_lista(cheia))
+```
+
+```
+True True False
+```
+
+Uma árvore pode ser muito ruim sem ser uma lista perfeita. Basta um nó com dois filhos para a função responder `False`. A altura, comparada com `altura_minima`, diz mais.
+:::
+
+3. Os dados quase nunca chegam perfeitamente em ordem. Comece com os números de 0 a 999 em ordem crescente e troque pares de posições sorteadas: 10, 100 e 1000 trocas. Qual é a altura da árvore em cada caso? Dê um palpite antes de rodar.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+def quase_em_ordem(n, trocas):
+    v = list(range(n))
+    for _ in range(trocas):
+        i, j = random.randrange(n), random.randrange(n)
+        v[i], v[j] = v[j], v[i]
+    return v
+
+random.seed(42)
+for trocas in [10, 100, 1000]:
+    print(trocas, altura(criar_arvore(quase_em_ordem(1000, trocas))))
+```
+
+```
+10 248
+100 153
+1000 25
+```
+
+Com 100 trocas, até 200 dos mil números saíram do lugar, e a árvore ainda é cerca de 17 vezes mais alta do que o mínimo, que é 9. Cada trecho que continua em ordem crescente vira uma lista dentro da árvore. Só com mil trocas a altura se aproxima da de uma ordem embaralhada. Os números mudam com a semente, mas o padrão se repete.
+:::
+
+4. Há 5040 ordens de chegada possíveis para sete códigos. Use `itertools.permutations` para montar todas as árvores e contar quantas têm cada altura. O melhor e o pior caso são comuns?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+from collections import Counter
+from itertools import permutations
+
+contagem = Counter()
+for ordem in permutations([17, 31, 40, 52, 63, 74, 88]):
+    contagem[altura(criar_arvore(ordem))] += 1
+print(sorted(contagem.items()))
+```
+
+```
+[(2, 80), (3, 2240), (4, 2048), (5, 608), (6, 64)]
+```
+
+Os dois extremos são raros: 80 ordens dão a árvore cheia, e 64 dão uma lista. Mais de 85% ficam com altura 3 ou 4. É por isso que embaralhar funciona.
+
+O 64 pode ser calculado sem o computador. Para formar uma lista, cada código que chega precisa ser o menor ou o maior dos que faltam. São duas escolhas em cada uma das seis primeiras chegadas, e a última não tem escolha: 2⁶ = 64.
+:::
+
+5. Meça o tempo para inserir n números embaralhados em uma lista ordenada, com `bisect.insort`, e em uma árvore, com `inserir_sem_recursao`. Use n = 5 mil, 20 mil, 50 mil, 100 mil e 200 mil. A partir de que tamanho a árvore compensa?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+import time
+from bisect import insort
+
+def tempo_da_lista(valores):
+    inicio = time.perf_counter()
+    ordenada = []
+    for valor in valores:
+        insort(ordenada, valor)
+    return time.perf_counter() - inicio
+
+def tempo_da_arvore(valores):
+    inicio = time.perf_counter()
+    raiz = None
+    for valor in valores:
+        raiz = inserir_sem_recursao(raiz, valor)
+    return time.perf_counter() - inicio
+
+for n in [5000, 20000, 50000, 100000, 200000]:
+    valores = list(range(n))
+    random.shuffle(valores)
+    print(n, tempo_da_lista(valores), tempo_da_arvore(valores))
+```
+
+| n | Lista ordenada | Árvore |
+|--:|--:|--:|
+| 5000 | 1,4 ms | 4,3 ms |
+| 20 000 | 18 ms | 21 ms |
+| 50 000 | 109 ms | 70 ms |
+| 100 000 | 414 ms | 188 ms |
+| 200 000 | 1689 ms | 496 ms |
+
+Os tempos são de uma execução de exemplo, e os seus serão outros. Aqui, a lista ganha com 5 mil números, empata perto de 20 mil e perde dali em diante. Quando n dobra, o tempo da lista fica cerca de quatro vezes maior, como se espera de n inserções O(n). O da árvore cresce bem menos.
+
+A notação O diz quem ganha quando n é grande, mas não diz a partir de quando. O deslocamento da lista é O(n), com uma constante muito pequena, porque o Python o faz em bloco. A descida na árvore é O(log n), mas cada passo executa várias linhas de Python.
+:::
+
+6. **Desafio.** Escreva `reconstruir(raiz)`, que recebe uma árvore de busca qualquer e devolve outra, com os mesmos dados e a menor altura possível. Depois, insira os números de 0 a 1999 em ordem crescente e reconstrua a árvore a cada 100 inserções. Qual é a maior altura que ela atinge? Por que não reconstruir depois de cada inserção?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+O percurso em ordem devolve os dados já ordenados, prontos para `montar`. A versão com pilha, da [seção 1.2](1-2-percursos.qmd), funciona mesmo se a árvore for muito alta:
+
+```python
+def reconstruir(raiz):
+    dados = em_ordem_pilha(raiz)
+    return montar(dados, 0, len(dados) - 1)
+
+raiz = None
+maior_altura = -1
+for i in range(2000):
+    raiz = inserir(raiz, i)
+    if (i + 1) % 100 == 0:
+        maior_altura = max(maior_altura, altura(raiz))
+        raiz = reconstruir(raiz)
+print(maior_altura, altura(raiz))
+```
+
+```
+110 10
+```
+
+Sem as reconstruções, a altura chegaria a 1999. Com elas, a árvore cresce até a altura 110, na última rodada, e volta ao mínimo.
+
+Reconstruir custa O(n), porque passa por todos os nós. Fazer isso a cada inserção levaria o custo de inserir de volta a O(n), o mesmo do array ordenado. O que falta é corrigir só o **caminho da inserção**, com um custo que caiba em O(log n). É o que a árvore AVL faz, na [seção 3.1](3-1-avl-rotacoes.qmd).
+:::
+
+## Resumo
+
+- O nó novo é sempre uma folha, e por isso a ordem de chegada decide a forma da árvore. Quem chega primeiro fica em cima.
+- Com n nós, a altura vai de cerca de log₂ n, com os níveis cheios, até n − 1, com um só caminho.
+- A árvore vira lista quando cada código que chega é o menor ou o maior dos que faltam. As ordens crescente e decrescente são os casos mais comuns.
+- Em ordem embaralhada, a altura fica perto do mínimo, mas os dados reais costumam chegar em ordem.
+- De um array ordenado, `montar` cria a árvore mais baixa em O(n), sempre com o elemento do meio na raiz. As inserções seguintes podem desequilibrá-la.
+- A tabela hash é a melhor para buscar pela chave. O array ordenado serve a dados que quase não mudam. A árvore baixa serve quando os dados mudam e a ordem importa.
+- A árvore de busca comum não garante a altura baixa. No capítulo 3, a árvore vai se corrigir sozinha.
