@@ -114,8 +114,46 @@
     return raiz;
   }
 
+  // Árvores de busca, com valores de 1 a 99.
+  const FAIXA_DE_BUSCA = [1, 99];
+  const ARVORES_DE_BUSCA = {
+    figura: { nome: "Da figura", modelo: [52, [31, [17, null, [25]], [40, [36]]], [74, [63], [88]]] },
+    cheia: { nome: "Cheia", modelo: [48, [22, [13], [35]], [71, [59], [90]]] },
+    inclinada: { nome: "Inclinada", modelo: [14, null, [29, null, [47, null, [66, null, [81]]]]] },
+    sorteada: { nome: "Sorteada" },
+  };
+
+  // Sem modelo, sorteia o formato e distribui valores crescentes pelas colunas,
+  // que seguem o percurso em ordem. O resultado é sempre uma árvore de busca.
+  function criarArvoreDeBusca(modelo, semente) {
+    const nos = criarArvore(modelo || sortearArvore(semente));
+    if (!modelo) {
+      const sortear = criarSorteio(semente + 1);
+      const faixa = Math.floor(88 / nos.length); // um valor por faixa, a partir de 10
+      for (const no of nos) no.rotulo = 10 + no.coluna * faixa + sortear(faixa - 1);
+    }
+    return nos;
+  }
+
+  // Os nós comparados na busca, da raiz até onde ela para.
+  function caminhoDaBusca(nos, valor) {
+    const passos = [];
+    let k = 0;
+    while (k !== null) {
+      passos.push(k);
+      if (nos[k].rotulo === valor) break;
+      k = valor < nos[k].rotulo ? nos[k].esquerda : nos[k].direita;
+    }
+    return passos;
+  }
+
+  const logica = {
+    criarSorteio, embaralhar, criarPerguntas, criarArvore, ARVORES, sortearArvore,
+    FAIXA_DE_BUSCA, ARVORES_DE_BUSCA, criarArvoreDeBusca, caminhoDaBusca,
+  };
+
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { criarSorteio, embaralhar, criarPerguntas, criarArvore, ARVORES, sortearArvore };
+    module.exports = logica;
     return;
   }
 
@@ -154,6 +192,7 @@
 
   // Desenha a árvore num <svg>. `aparencia(k)` devolve { classe, nota, leitura }:
   // a classe do nó, o texto pequeno abaixo dele e a descrição para leitores de tela.
+  // Se devolver null, o nó não aparece, e o lugar dele fica livre: os outros não se movem.
   // `vazio`, se houver, é { pai, lado }: um lugar sem nó, marcado com None.
   function desenharArvore(quadro, nos, aparencia, vazio) {
     const [passoX, passoY, raio, margem] = [54, 72, 19, 6];
@@ -166,10 +205,11 @@
     quadro.style.maxWidth = `${largura * 1.1}px`;
     quadro.setAttribute("role", "img");
     quadro.setAttribute("aria-label", "Árvore: " + nos.map((n, k) => {
+      if (!vistas[k]) return null;
       const lado = n.pai === null ? "raiz"
         : `filho ${nos[n.pai].esquerda === k ? "esquerdo" : "direito"} de ${nos[n.pai].rotulo}`;
       return `${n.rotulo}, ${lado}${vistas[k].leitura ? ", " + vistas[k].leitura : ""}`;
-    }).join("; "));
+    }).filter(Boolean).join("; "));
     const semNo = [];
     if (vazio) {
       const [xp, yp, d] = [x(vazio.pai), y(vazio.pai), vazio.lado === "esquerda" ? -1 : 1];
@@ -179,13 +219,13 @@
     }
     quadro.replaceChildren(
       ...semNo,
-      ...nos.flatMap((n, k) => (n.pai === null ? [] : [svg("line", {
+      ...nos.flatMap((n, k) => (n.pai === null || !vistas[k] ? [] : [svg("line", {
         class: "sim-galho", x1: x(n.pai), y1: y(n.pai), x2: x(k), y2: y(k),
       })])),
-      ...nos.map((n, k) => svg("g", { class: `sim-no ${vistas[k].classe || ""}` },
+      ...nos.map((n, k) => vistas[k] && svg("g", { class: `sim-no ${vistas[k].classe || ""}` },
         svg("circle", { cx: x(k), cy: y(k), r: raio }),
         svg("text", { x: x(k), y: y(k) + 6 }, n.rotulo),
-        vistas[k].nota ? svg("text", { class: "sim-nota-no", x: x(k), y: y(k) + raio + 15 }, vistas[k].nota) : null)));
+        vistas[k].nota ? svg("text", { class: "sim-nota-no", x: x(k), y: y(k) + raio + 15 }, vistas[k].nota) : null)).filter(Boolean));
   }
 
   /* ===== 4. Navegação e previsão ===== */
@@ -368,7 +408,7 @@
 
   global.Simulador = {
     definir: (nome, criar) => definidos.set(nome, criar),
-    criarSorteio, embaralhar, criarPerguntas, criarArvore, ARVORES, sortearArvore,
+    ...logica,
     el, svg, titulo, botao, escolha, desenharCodigo, desenharArvore,
   };
 })(typeof window !== "undefined" ? window : globalThis);

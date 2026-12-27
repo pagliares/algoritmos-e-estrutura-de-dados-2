@@ -133,6 +133,16 @@ simuladores/arvore-de-busca.html?arvore=sorteada&semente=6&valor=68&previsao=pas
 
 Sem `valor`, ele é sorteado a partir da semente. Com a mesma semente, a turma toda vê a mesma árvore e o mesmo valor.
 
+### Simulador de remoção
+
+O simulador é usado na seção 2.2. O aluno prevê para onde a remoção vai, o que a chamada faz com o nó e quem fica no lugar dele. A página própria funciona como a de busca, e `valor` é o que será removido:
+
+```
+simuladores/remocao.html?arvore=sorteada&semente=13&valor=55&previsao=passo
+```
+
+Além das outras árvores, há `arvore=com-filho`, em que o sucessor do 31 tem um filho.
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.

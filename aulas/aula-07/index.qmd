@@ -12,6 +12,7 @@ Nó sem filhos, com um filho e com dois filhos; sucessor.
 ## Materiais
 
 - Livro: [seção 2.2, Remoção na árvore de busca](../../livro/2-2-remocao.qmd)
+- [Simulador de remoção](../../simuladores/remocao.html)
 - Slides: em breve
 - Notebook: em breve
 
