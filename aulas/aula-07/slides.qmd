@@ -1,0 +1,332 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 07 · Remoção na árvore de busca"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Remoção na árvore de busca {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 07
+:::
+
+::: {.secao-livro}
+Livro · seção 2.2
+:::
+
+## Roteiro da aula
+
+- Um lugar vago e duas subárvores soltas
+- Três casos: nenhum filho, um filho, dois filhos
+- O sucessor
+- `remover`, com a mesma forma de `inserir`
+- Laboratório: tirar produtos do cadastro
+
+::: {.notes}
+Sugestão de tempo: problema e os três casos, 25 min; código e visualização, 20 min; previsão no papel e no simulador, 25 min; laboratório, 20 min; custo e resumo, 10 min.
+:::
+
+## Um produto saiu de linha
+
+O código dele precisa sair do cadastro:
+
+- no **array ordenado**, os códigos seguintes andam uma posição para trás;
+- na **lista encadeada**, o nó anterior aponta para o seguinte;
+- na **árvore de busca**, o nó pode deixar **duas** subárvores soltas, e o pai só tem **um** lugar livre.
+
+E o que ficar no lugar precisa respeitar a regra de ordem.
+
+Na árvore dos nove códigos, quais nós são fáceis de tirar? E qual parece o mais difícil?
+
+::: {.notes}
+Peça que abram o desenho da aula 6 no caderno. As folhas saem sem problema. A turma costuma apontar a raiz como a mais difícil, mas o que importa é o número de filhos, e não a posição.
+:::
+
+## Três casos
+
+Primeiro, desça até o nó, como na busca. O resto depende de quantos filhos ele tem:
+
+| O nó tem | O que fazer | Na nossa árvore |
+|---|---|---|
+| nenhum filho | o lugar fica vazio | 25, 36, 63, 88 |
+| um filho | o filho sobe para o lugar | 17, 40 |
+| dois filhos | outro dado ocupa o lugar | 31, 52, 74 |
+
+## Com um filho: ele sobe
+
+![](../../livro/figuras/2-2-um-filho.svg){.nostretch fig-alt="Antes: o 17, filho esquerdo do 31, está tracejado, e uma seta nova vai do 31 direto para o 25. Depois: o 25 é o filho esquerdo do 31." width="80%" fig-align="center"}
+
+O filho sobe com tudo o que está abaixo dele. Por que a regra continua valendo?
+
+::: {.notes}
+O 25 estava na subárvore esquerda do 31, e por isso já era menor que 31. O mesmo vale para qualquer nó abaixo dele.
+:::
+
+## Com dois filhos: quem ocupa o lugar?
+
+Vamos remover o 31. O nó fica onde está, e **trocamos o dado** dele.
+
+À esquerda estão 17 e 25. À direita, 40 e 36. O dado novo precisa ser:
+
+- maior que tudo o que está à esquerda;
+- menor que tudo o que sobrar à direita.
+
+O 40 serve? Quem serve?
+
+::: {.notes}
+O 40 não serve, porque o 36 ficaria à direita dele. Servem o 36, o menor da direita, e o 25, o maior da esquerda. Deixe a turma chegar aos dois antes de avançar.
+:::
+
+## O sucessor
+
+![](../../livro/figuras/2-2-dois-filhos.svg){.nostretch fig-alt="Antes: o 31 está em branco, e uma seta tracejada vai do 36, o menor da subárvore direita, até ele. Depois: o 36 está no lugar do 31, com 17 à esquerda e 40 à direita." width="66%" fig-align="center"}
+
+O **sucessor** é o menor valor da subárvore direita: um passo para a direita e depois sempre pela esquerda.
+
+Ele vem logo depois do 31 na ordem crescente: 17, 25, 31, **36**, 40.
+
+::: {.notes}
+O antecessor, 25, também serviria. No livro usamos o sucessor, e a versão com o antecessor é o exercício 2 da seção 2.2.
+:::
+
+## O segundo passo é sempre fácil
+
+| Momento | Em ordem |
+|---|---|
+| Antes | 17, 25, **31**, 36, 40, 52, 63, 74, 88 |
+| Depois de copiar o sucessor | 17, 25, **36**, **36**, 40, 52, 63, 74, 88 |
+| Depois de remover o nó de baixo | 17, 25, 36, 40, 52, 63, 74, 88 |
+
+Falta remover o 36 de baixo. E se ele também tiver dois filhos?
+
+::: {.notes}
+Não pode ter. O sucessor é o fim de um caminho que desce pela esquerda, então nunca tem filho esquerdo. Se tivesse, o filho seria menor, e o sucessor seria ele. A segunda remoção cai sempre em um dos dois casos fáceis.
+:::
+
+## Implementação: remover {.codigo-compacto}
+
+```python
+def remover(no, dado):
+    if no is None:
+        return None
+    if dado < no.dado:
+        no.esquerda = remover(no.esquerda, dado)
+    elif dado > no.dado:
+        no.direita = remover(no.direita, dado)
+    elif no.esquerda is None:
+        return no.direita
+    elif no.direita is None:
+        return no.esquerda
+    else:
+        sucessor = minimo(no.direita)
+        no.dado = sucessor.dado
+        no.direita = remover(no.direita, sucessor.dado)
+    return no
+```
+
+Como `inserir`, a função devolve **a raiz de como a subárvore ficou**. Onde está o caso da folha?
+
+::: {.notes}
+No ramo no.esquerda is None: a folha não tem filho esquerdo, e no.direita também é None. A função devolve None, que é o que o pai deve guardar.
+:::
+
+## Visualização: remover o 31
+
+| Chamada | O que acontece ao descer | O que devolve |
+|----------|------------------|:------:|
+| `remover(52, 31)` | 31 < 52: chama à esquerda | nó 52 |
+| `remover(31, 31)` | dois filhos: o dado vira 36, e chama à direita com 36 | nó 36 |
+| `remover(40, 36)` | 36 < 40: chama à esquerda | nó 40 |
+| `remover(36, 36)` | sem filhos | `None` |
+
+O primeiro número é o dado do nó que a chamada recebe. As chamadas terminam **de baixo para cima**.
+
+Por que o segundo argumento muda no meio do caminho?
+
+Acompanhe [no simulador](../../simuladores/remocao.html?arvore=figura&valor=31&previsao=nao) ou [no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=class%20No%3A%0A%20%20%20%20def%20__init__%28self%2C%20dado%2C%20esquerda%3DNone%2C%20direita%3DNone%29%3A%0A%20%20%20%20%20%20%20%20self.dado%20%3D%20dado%0A%20%20%20%20%20%20%20%20self.esquerda%20%3D%20esquerda%0A%20%20%20%20%20%20%20%20self.direita%20%3D%20direita%0A%0Adef%20minimo%28raiz%29%3A%0A%20%20%20%20atual%20%3D%20raiz%0A%20%20%20%20while%20atual%20is%20not%20None%20and%20atual.esquerda%20is%20not%20None%3A%0A%20%20%20%20%20%20%20%20atual%20%3D%20atual.esquerda%0A%20%20%20%20return%20atual%0A%0Adef%20remover%28no%2C%20dado%29%3A%0A%20%20%20%20if%20no%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%20None%0A%20%20%20%20if%20dado%20%3C%20no.dado%3A%0A%20%20%20%20%20%20%20%20no.esquerda%20%3D%20remover%28no.esquerda%2C%20dado%29%0A%20%20%20%20elif%20dado%20%3E%20no.dado%3A%0A%20%20%20%20%20%20%20%20no.direita%20%3D%20remover%28no.direita%2C%20dado%29%0A%20%20%20%20elif%20no.esquerda%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%20no.direita%0A%20%20%20%20elif%20no.direita%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%20no.esquerda%0A%20%20%20%20else%3A%0A%20%20%20%20%20%20%20%20sucessor%20%3D%20minimo%28no.direita%29%0A%20%20%20%20%20%20%20%20no.dado%20%3D%20sucessor.dado%0A%20%20%20%20%20%20%20%20no.direita%20%3D%20remover%28no.direita%2C%20sucessor.dado%29%0A%20%20%20%20return%20no%0A%0Araiz%20%3D%20No%2831%2C%20No%2817%29%2C%20No%2840%2C%20No%2836%29%29%29%0Araiz%20%3D%20remover%28raiz%2C%2031%29%0Aprint%28raiz.dado%2C%20raiz.direita.esquerda%29&mode=display&py=311).
+
+::: {.notes}
+A segunda descida procura o sucessor, 36, e não mais o 31. No simulador, troque depois o valor para 17 e para 25: a chamada que encontra o nó só devolve uma referência. O exemplo do Python Tutor usa uma árvore menor, com raiz 31.
+:::
+
+## Previsão: a árvore, no papel
+
+Em cada item, comece da árvore completa, com os nove códigos.
+
+1. Que dado fica no lugar do nó removido, ou o lugar fica vazio?
+    - remover o 88
+    - remover o 40
+    - remover o 74
+    - remover o 52
+2. Insira o 38 e depois remova o 31. Onde ficam o 36 e o 38?
+3. Remova o 31 e depois insira o 31 de novo. A árvore volta a ser a mesma? A altura muda?
+
+## Conferindo: a árvore
+
+1. No lugar do 88, nada. No do 40, o **36**. No do 74, o **88**. No do 52, o **63**.
+2. O 36 vai para o lugar do 31. O 38, que era filho direito do 36, sobe para a esquerda do 40.
+3. Não volta. O 36 fica no lugar que era do 31, e o 31 vira filho direito do 25. A altura passa de 3 para **4**.
+
+No item 3, a altura aumentou na remoção ou na inserção?
+
+::: {.notes}
+Na inserção: a remoção nunca aumenta a altura, porque nenhum nó desce de nível. No 74, o sucessor é o próprio filho direito, que não tem filho esquerdo. O item 2 é o caso em que o sucessor tem um filho.
+:::
+
+## Previsão: os programas
+
+O que cada programa imprime?
+
+:::: {.columns}
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+# Programa A
+r = No(17, None, No(25))
+remover(r, 17)
+print(listar(em_ordem, r))
+```
+
+```{.python code-line-numbers="false"}
+# Programa B
+t = No(52, No(31), No(74))
+achado = buscar(t, 52)
+t = remover(t, 52)
+print(achado.dado, achado is t)
+```
+:::
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+# Programa C
+def quase(no):
+    sucessor = minimo(no.direita)
+    no.dado = sucessor.dado
+
+t = No(52,
+       No(31),
+       No(74, No(63), No(88)))
+quase(t)
+print(listar(em_ordem, t))
+```
+:::
+::::
+
+## Conferindo: os programas
+
+- **A:** `[17, 25]`. A função devolveu o 25, mas ninguém guardou. O nome `r` continua no nó 17.
+- **B:** `74 True`. O nó encontrado continua na árvore, como raiz, mas agora guarda o sucessor.
+- **C:** `[31, 63, 63, 74, 88]`. Falta remover o nó de baixo, e o 63 ficou repetido.
+
+Dois cuidados: escreva sempre `raiz = remover(raiz, dado)` e, depois de remover, **busque de novo**. Um nó guardado antes pode ter mudado de dado.
+
+::: {.notes}
+O erro do programa A só aparece quando o nó removido é a raiz e tem no máximo um filho. Nos outros casos o programa funciona mesmo sem guardar, e por isso o erro demora a aparecer.
+:::
+
+## Previsão: no simulador
+
+1. [Abra a remoção com perguntas](../../simuladores/remocao.html?arvore=sorteada&semente=13&previsao=passo). Para onde ela vai? O que a chamada faz com o nó? Quem fica no lugar?
+2. Clique em **Sortear valor** e repita até acertar uma remoção inteira de cada caso.
+3. Termine com a árvore em que o [sucessor tem um filho](../../simuladores/remocao.html?arvore=com-filho&valor=31&previsao=passo).
+
+::: {.notes}
+Em duplas: um responde e o outro diz qual é o caso, antes de o simulador mostrar. Troquem os papéis a cada remoção.
+:::
+
+## No laboratório
+
+1. Programe `remover`. Do cadastro de nove códigos, tire 63, 17, 31 e 99, nessa ordem, e liste o que sobrou a cada vez.
+2. Monte a árvore das letras de MERCADO. Remova o M e depois o E. Qual é o caso de cada um?
+3. Escreva `remover_pelo_antecessor` e remova o 31 com as duas funções. As árvores ficam iguais?
+4. Escreva `proximo(raiz, valor)`, que devolve o menor dado maior que `valor`, em O(h).
+5. **Desafio:** escreva `podar(no, a, b)`, que mantém só os códigos de `a` até `b`, sem chamar `remover`.
+
+::: {.notes}
+Item 1: etapa 4 da seção 2.2; remover o 99 não causa erro e não muda nada. Item 2: o M tem dois filhos, e o E só tem o esquerdo. Item 3: as árvores são diferentes, com 36 e 25 no lugar do 31, e as duas estão certas. Soluções dos itens 2, 3, 4 e 5 nos exercícios 1, 2, 4 e 6.
+:::
+
+## Esvaziar mil árvores
+
+```python
+from random import randint, sample, shuffle
+
+for _ in range(1000):
+    valores = sample(range(1, 51), randint(1, 30))
+    raiz = criar_arvore(valores)
+    gabarito = set(valores)
+    ordem = list(range(0, 52))
+    shuffle(ordem)
+    for valor in ordem:
+        antes = altura(raiz)
+        raiz = remover(raiz, valor)
+        gabarito.discard(valor)
+        assert listar(em_ordem, raiz) == sorted(gabarito)
+        assert altura(raiz) <= antes
+    assert raiz is None
+```
+
+A regra é conferida **depois de cada remoção**. O que confere o último `assert` do laço?
+
+::: {.notes}
+Que a remoção nunca aumenta a altura. A ordem inclui valores que não estão na árvore: discard não faz nada com eles, e remover também não deve fazer. Não crie a árvore a partir do conjunto: ele costuma entregar inteiros pequenos em ordem crescente, a árvore vira lista, e o caso de dois filhos fica sem teste.
+:::
+
+## E se o nó tiver código e nome?
+
+Com `codigo` e `nome` em cada nó, o último ramo precisa copiar **os dois**:
+
+```python
+    else:
+        sucessor = minimo(no.direita)
+        no.codigo = sucessor.codigo
+        no.nome = sucessor.nome
+        no.direita = descadastrar(no.direita, sucessor.codigo)
+```
+
+O que acontece no caixa se faltar a linha do nome? O teste do slide anterior perceberia?
+
+::: {.notes}
+O código 63 apareceria com o nome "arroz", e o caixa cobraria o produto errado. O teste só olha os códigos, e a regra de ordem estaria intacta: ele não percebe. Código completo na etapa 4 da seção 2.2.
+:::
+
+## Quanto custa
+
+| Etapa | Tempo | Por quê |
+|---|:-:|---|
+| Encontrar o nó | O(h) | desce um nível por comparação |
+| Sem filhos ou com um | O(1) | devolve uma referência |
+| Com dois: achar o sucessor | O(h) | continua a descer |
+| Com dois: remover o nó de baixo | O(h) | repete essa descida |
+| `remover`, no total | O(h) | no máximo duas descidas da árvore |
+
+A pilha de chamadas ocupa O(h), como em `inserir`.
+
+Uma subárvore com milhares de nós sobe em O(1). Por quê?
+
+::: {.notes}
+Só uma referência muda, a do pai. No array ordenado, cada código deslocado custa uma cópia.
+:::
+
+## Resumo
+
+- **Sem filhos:** o lugar fica vazio. **Com um filho:** ele sobe.
+- **Com dois:** o nó recebe o dado do sucessor, e o nó de baixo é removido.
+- O sucessor nunca tem filho esquerdo.
+- Escreva sempre `raiz = remover(raiz, dado)`.
+- Buscar, inserir e remover custam O(h), e nenhuma das três mantém a árvore baixa.
+
+Na próxima aula: o que acontece **quando a árvore vira lista**.
+
+**Para estudar:** [seção 2.2 do livro](../../livro/2-2-remocao.qmd).
