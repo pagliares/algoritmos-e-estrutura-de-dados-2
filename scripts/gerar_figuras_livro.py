@@ -421,9 +421,122 @@ def do_meio():
     f.salvar("2-3-do-meio.svg")
 
 
+def sinal(numero):
+    """Fator de balanceamento como texto: −1, 0, +1."""
+    return f"−{-numero}" if numero < 0 else f"+{numero}" if numero else "0"
+
+
+def arvore_avl(f, x0, y0, modelo, passo_x=44, passo_y=78, raio=18, cores=None, colunas=None):
+    """Desenha (dado, esquerda, direita) com o fator ao lado de cada nó. Devolve os centros.
+
+    A coluna de um nó é a posição dele no percurso em ordem. `colunas` traz a lista
+    completa de dados, para o mesmo dado ficar na mesma coluna em desenhos vizinhos.
+    """
+    centro, fatores, ligacoes = {}, {}, []
+
+    def em_ordem(no):
+        return [] if no is None else [*em_ordem(no[1]), no[0], *em_ordem(no[2])]
+
+    colunas = colunas or em_ordem(modelo)
+
+    def percorrer(no, nivel):
+        """Registra a subárvore e devolve a altura dela."""
+        if no is None:
+            return -1
+        dado, esquerda, direita = no
+        centro[dado] = (x0 + raio + passo_x * colunas.index(dado), y0 + passo_y * nivel)
+        ligacoes.extend((dado, filho[0]) for filho in (esquerda, direita) if filho)
+        alturas = percorrer(esquerda, nivel + 1), percorrer(direita, nivel + 1)
+        fatores[dado] = alturas[1] - alturas[0]
+        return 1 + max(alturas)
+
+    percorrer(modelo, 0)
+    for pai, filho in ligacoes:
+        ligar_circulos(f, *centro[pai], *centro[filho], raio)
+    pai_de = {filho: pai for pai, filho in ligacoes}
+    for dado, (x, y) in centro.items():
+        fator = fatores[dado]
+        f.circulo(x, y, dado, (cores or {}).get(dado, CELULA), raio)
+        # O fator se afasta da seta que chega do pai.
+        x += 0 if dado not in pai_de else 12 if dado > pai_de[dado] else -12
+        if abs(fator) > 1:
+            f.texto(x, y - raio - 8, sinal(fator), 16, VINHO, negrito=True)
+        else:
+            f.texto(x, y - raio - 8, sinal(fator), 14, SUAVE)
+    return centro
+
+
+def folha(dado):
+    return (dado, None, None)
+
+
+def fatores():
+    f = Figura(860, 400, "Duas árvores com o fator de cada nó: a primeira é AVL, e a segunda não é")
+    f.linha(430, 20, 430, 380, "#dccbd0", 1, seta=False)
+    f.texto(24, 34, "É AVL", 16, ancora="start", negrito=True)
+    arvore_avl(f, 24, 90, (52, (31, (17, None, folha(25)), (40, folha(36), None)), (74, folha(63), folha(88))))
+    f.texto(454, 34, "Não é AVL", 16, ancora="start", negrito=True)
+    arvore_avl(f, 454, 90, (52, (31, (17, folha(8), None), None), (74, None, (88, None, folha(95)))),
+               passo_x=56, cores={31: DESTAQUE, 74: DESTAQUE})
+    f.texto(24, 384, "todos os fatores são −1, 0 ou +1", 14, SUAVE, "start")
+    f.texto(454, 384, "a raiz tem 0, mas dois nós não servem", 14, SUAVE, "start")
+    f.salvar("3-1-fatores.svg")
+
+
+def rotacao_simples():
+    f = Figura(860, 400, "Rotação à direita no 52: o 31 sobe, o 52 desce e o 40 troca de pai")
+    f.linha(430, 20, 430, 380, "#dccbd0", 1, seta=False)
+    cores = {52: DESTAQUE, 31: DESTAQUE, 40: VAZIA}
+    f.texto(24, 34, "Antes", 16, ancora="start", negrito=True)
+    arvore_avl(f, 24, 90, (52, (31, (17, None, folha(25)), folha(40)), folha(74)), 64, cores=cores)
+    f.texto(454, 34, "Depois", 16, ancora="start", negrito=True)
+    arvore_avl(f, 454, 90, (31, (17, None, folha(25)), (52, folha(40), folha(74))), 64, cores=cores)
+    f.texto(24, 384, "o 40 está entre o 31 e o 52", 14, SUAVE, "start")
+    f.texto(454, 384, "o 40 continua entre o 31 e o 52", 14, SUAVE, "start")
+    f.salvar("3-1-simples.svg")
+
+
+def rotacao_dupla():
+    f = Figura(860, 400, "Rotação dupla: à esquerda no 31 e à direita no 52; o 40 vira a raiz")
+    cores = {52: DESTAQUE, 31: DESTAQUE, 40: DESTAQUE}
+    colunas = [17, 31, 36, 40, 52, 74]
+    paineis = (
+        ("Com o 36", "o caminho faz uma curva", (52, (31, folha(17), (40, folha(36), None)), folha(74))),
+        ("À esquerda, no 31", "52, 40 e 31 alinhados", (52, (40, (31, folha(17), folha(36)), None), folha(74))),
+        ("À direita, no 52", "o 40 é a nova raiz", (40, (31, folha(17), folha(36)), (52, None, folha(74)))),
+    )
+    for k, (titulo, legenda, modelo) in enumerate(paineis):
+        x0 = 24 + 286 * k
+        if k:
+            f.linha(x0 - 18, 20, x0 - 18, 380, "#dccbd0", 1, seta=False)
+        f.texto(x0, 34, titulo, 16, ancora="start", negrito=True)
+        arvore_avl(f, x0, 90, modelo, 43, cores=cores, colunas=colunas)
+        f.texto(x0, 384, legenda, 14, SUAVE, "start")
+    f.salvar("3-1-dupla.svg")
+
+
+def quatro_casos():
+    f = Figura(860, 560, "Os quatro casos com três nós levam à mesma árvore, com o 31 na raiz")
+    casos = (
+        ("Esquerda-esquerda", "simples, à direita", (40, (31, folha(17), None), None)),
+        ("Esquerda-direita", "dupla", (40, (17, None, folha(31)), None)),
+        ("Direita-esquerda", "dupla", (17, None, (40, folha(31), None))),
+        ("Direita-direita", "simples, à esquerda", (17, None, (31, None, folha(40)))),
+    )
+    for k, (titulo, rotacao, modelo) in enumerate(casos):
+        x0 = 20 + 210 * k
+        meio = x0 + 95
+        f.texto(meio, 34, titulo, 15, negrito=True)
+        arvore_avl(f, x0 + 29, 92, modelo, 48, 70, cores={31: DESTAQUE})
+        f.texto(meio, 284, rotacao, 14, SUAVE)
+        f.linha(meio, 300, 430 + (k - 1.5) * 62, 384)
+    arvore_avl(f, 430 - 78, 426, (31, folha(17), folha(40)), 60, 80, cores={31: DESTAQUE})
+    f.salvar("3-1-quatro-casos.svg")
+
+
 if __name__ == "__main__":
     for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
                      regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos,
-                     tres_ordens, do_meio):
+                     tres_ordens, do_meio, fatores, rotacao_simples, rotacao_dupla, quatro_casos):
         desenhar()
     print("Figuras em", SAIDA)
