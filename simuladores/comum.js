@@ -194,12 +194,14 @@
   // a classe do nó, o texto pequeno abaixo dele e a descrição para leitores de tela.
   // Se devolver null, o nó não aparece, e o lugar dele fica livre: os outros não se movem.
   // `vazio`, se houver, é { pai, lado }: um lugar sem nó, marcado com None.
-  function desenharArvore(quadro, nos, aparencia, vazio) {
+  // `fundo`, se houver, é o maior nível entre todos os quadros: reserva espaço
+  // para o desenho não mudar de tamanho quando a árvore fica mais baixa.
+  function desenharArvore(quadro, nos, aparencia, vazio, fundo = 0) {
     const [passoX, passoY, raio, margem] = [54, 72, 19, 6];
     const x = (k) => nos[k].coluna * passoX + raio + margem;
     const y = (k) => nos[k].nivel * passoY + raio + margem;
     const largura = (nos.length - 1) * passoX + 2 * (raio + margem);
-    const altura = Math.max(...nos.map((n) => n.nivel)) * passoY + 2 * (raio + margem) + 16;
+    const altura = Math.max(fundo, ...nos.map((n) => n.nivel)) * passoY + 2 * (raio + margem) + 16;
     const vistas = nos.map((_, k) => aparencia(k));
     quadro.setAttribute("viewBox", `0 0 ${largura} ${altura}`);
     quadro.style.maxWidth = `${largura * 1.1}px`;

@@ -43,7 +43,7 @@ Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **
 
 | Seção | Aulas | Situação |
 |---|:-:|:-:|
-| [3.1 AVL: equilíbrio e rotações](3-1-avl-rotacoes.qmd) | 9⁠–⁠10 | [Em breve]{.selo .selo-breve} |
+| [3.1 AVL: equilíbrio e rotações](3-1-avl-rotacoes.qmd) | 9⁠–⁠10 | [Em construção]{.selo .selo-construcao} |
 | [3.2 AVL: inserção e remoção](3-2-avl-insercao-e-remocao.qmd) | 11⁠–⁠12 | [Em breve]{.selo .selo-breve} |
 | [3.3 Árvores rubro-negras](3-3-rubro-negras.qmd) | 13 | [Em breve]{.selo .selo-breve} |
 | [3.4 Árvores B](3-4-arvores-b.qmd) | 14 | [Em breve]{.selo .selo-breve} |
@@ -94,5 +94,6 @@ Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **
 | 26/12/2026 | Rascunho da seção 2.1, Árvore binária de busca, com simulador |
 | 26/12/2026 | Rascunho da seção 2.2, Remoção na árvore de busca, com simulador |
 | 27/12/2026 | Rascunho da seção 2.3, Quando a árvore vira lista, com simulador |
+| 28/12/2026 | Rascunho da seção 3.1, AVL: equilíbrio e rotações, com simulador |
 
 : {tbl-colwidths="[22,78]"}

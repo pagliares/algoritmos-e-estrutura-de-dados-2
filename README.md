@@ -154,6 +154,16 @@ simuladores/ordem-de-chegada.html?ordem=sorteada&semente=4&previsao=passo
 - `ordem`: `meio`, `crescente`, `decrescente`, `extremos` ou `sorteada`
 - `valores`: uma ordem própria, de 2 a 9 números de 1 a 99, como `valores=40,17,63`
 
+### Simulador de rotações
+
+O simulador é usado na seção 3.1. Um valor entra em uma árvore AVL, e o aluno prevê o fator de cada nó do caminho, o caso, a rotação e quem muda de lugar. A página própria funciona como a de busca, e `valor` é o que será inserido:
+
+```
+simuladores/rotacoes.html?arvore=sorteada&semente=3&valor=84&previsao=passo
+```
+
+- `arvore`: `esquerda`, `direita`, `fundo` (com mais níveis) ou `sorteada`
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.

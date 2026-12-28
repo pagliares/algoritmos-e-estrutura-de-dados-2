@@ -12,6 +12,7 @@ Fator de balanceamento; rotações simples.
 ## Materiais
 
 - Livro: [seção 3.1, AVL: equilíbrio e rotações](../../livro/3-1-avl-rotacoes.qmd)
+- [Simulador de rotações](../../simuladores/rotacoes.html)
 - Slides: em breve
 - Notebook: em breve
 
