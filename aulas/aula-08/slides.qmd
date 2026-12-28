@@ -1,0 +1,358 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 08 · Quando a árvore vira lista"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Quando a árvore vira lista {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 08
+:::
+
+::: {.secao-livro}
+Livro · seção 2.3
+:::
+
+## Roteiro da aula
+
+- A ordem de chegada decide a forma
+- A menor e a maior altura possíveis
+- Contar nós comparados
+- Montar a árvore a partir do meio
+- Árvore, array ordenado ou tabela hash?
+
+::: {.notes}
+Sugestão de tempo: problema, conceito e visualização, 25 min; previsão no papel e no simulador, 20 min; implementação, 15 min; laboratório, 25 min; medidas, comparação das estruturas e resumo, 15 min.
+:::
+
+## A planilha da filial
+
+O cadastro da filial veio pronto da matriz: 50 mil produtos, **em ordem de código**. O programa insere um de cada vez na árvore de busca.
+
+- Com `inserir`, recursiva, o programa para com erro.
+- Com uma versão sem recursão, a carga demora muito, e cada bipe pode comparar milhares de códigos.
+
+Todas as funções estão corretas e testadas. O que deu errado?
+
+::: {.notes}
+A ordem de chegada. Retome o fim da aula 6: os nove códigos em ordem crescente deram uma árvore de altura 8. O erro da versão recursiva é o RecursionError, da aula 4.
+:::
+
+## Os mesmos códigos, três árvores
+
+![](../../livro/figuras/2-3-tres-ordens.svg){.nostretch fig-alt="Três árvores de busca com os códigos 17, 31, 40, 52, 63, 74 e 88. Na primeira, os três níveis estão cheios e a altura é 2. Na segunda, cada nó só tem filho direito, e a altura é 6. Na terceira, o caminho alterna entre direita e esquerda, e a altura também é 6." width="62%" fig-align="center"}
+
+O nó novo é sempre uma folha: **quem chega primeiro fica em cima**.
+
+Quantos nós a busca do 52 compara em cada uma?
+
+::: {.notes}
+Um, quatro e sete. As três obedecem à regra, e o percurso em ordem é igual nas três.
+:::
+
+## Quando a árvore vira lista
+
+Na segunda e na terceira, nenhum nó tem dois filhos. Uma árvore assim é **degenerada**: descer por ela é percorrer uma lista encadeada.
+
+A segunda recebeu 17, 31, 40, 52, 63, 74, 88. A terceira recebeu 17, 88, 31, 74, 40, 63, 52. O que as duas ordens têm em comum?
+
+::: {.fragment}
+> A árvore vira lista quando **cada código que chega é o menor ou o maior entre os que ainda faltam**.
+:::
+
+::: {.notes}
+Dê um tempo para a pergunta antes de avançar: a regra aparece no próximo clique. Se chega o menor dos que faltam, todos os seguintes vão para a direita dele. Se chega o maior, todos vão para a esquerda. O bom começo é o contrário: um código do meio.
+:::
+
+## A menor e a maior altura
+
+| Nós | Menor altura | Maior altura |
+|--:|:-:|--:|
+| 7 | 2 | 6 |
+| 1000 | 9 | 999 |
+| 50 000 | 15 | 49 999 |
+| 1 000 000 | 19 | 999 999 |
+
+- **Maior:** n − 1, com um nó por nível.
+- **Menor:** log₂ n, arredondado para baixo, com os níveis cheios.
+
+O(h) esconde duas respostas: **O(log n)** na árvore mais baixa e **O(n)** na degenerada.
+
+::: {.notes}
+A menor altura vem da aula 2: uma árvore de altura h tem no máximo 2^(h+1) − 1 nós. Basta procurar o primeiro h em que cabem n.
+:::
+
+## Visualização: a altura a cada chegada
+
+A ordem pelos extremos, da terceira árvore:
+
+| Chega | Comparado com | Nós comparados | Altura depois |
+|:-:|---|:-:|:-:|
+| 17 | | 0 | 0 |
+| 88 | 17 | 1 | 1 |
+| 31 | 17, 88 | 2 | 2 |
+| 74 | 17, 88, 31 | 3 | 3 |
+| 40 | 17, 88, 31, 74 | 4 | 4 |
+| 63 | 17, 88, 31, 74, 40 | 5 | 5 |
+| 52 | 17, 88, 31, 74, 40, 63 | 6 | 6 |
+
+No simulador: [pelos extremos](../../simuladores/ordem-de-chegada.html?ordem=extremos&previsao=nao) e [meio primeiro](../../simuladores/ordem-de-chegada.html?ordem=meio&previsao=nao).
+
+::: {.notes}
+Cada código é comparado com todos os que já estavam na árvore. Com o meio primeiro, a altura para em 2.
+:::
+
+## Quanto custa montar
+
+| Ordem | Comparados em cada inserção | Total |
+|---|---|:-:|
+| Meio primeiro | 0, 1, 1, 2, 2, 2, 2 | 10 |
+| Crescente | 0, 1, 2, 3, 4, 5, 6 | 21 |
+| Pelos extremos | 0, 1, 2, 3, 4, 5, 6 | 21 |
+
+Com sete códigos, é só o dobro. Mas 0 + 1 + … + (n − 1) = n(n − 1)/2, que é O(n²).
+
+Para os 50 mil produtos da filial: cerca de **1,25 bilhão** de nós comparados. Na árvore mais baixa possível, menos de 700 mil.
+
+## Previsão: anote no papel
+
+:::: {.columns}
+::: {.column width="50%"}
+1. Que altura dá cada ordem?
+    - 88, 74, 63, 52, 40, 31, 17
+    - 52, 74, 31, 88, 63, 40, 17
+    - 40, 17, 31, 74, 63, 52, 88
+2. Com 1 a 1000 em ordem crescente, quantos nós compara a busca do 500? E do 1001? E do 0?
+3. Para a altura ser 2, que código vem primeiro? E a ordem dos outros importa?
+:::
+::: {.column width="50%"}
+4. O que cada programa imprime?
+
+```{.python code-line-numbers="false"}
+# Programa A
+r = criar_arvore([1, 2, 3, 4, 5, 6, 7])
+r = remover(r, 4)
+print(altura(r))
+r = inserir(r, 0)
+print(altura(r))
+```
+
+```{.python code-line-numbers="false"}
+# Programa B
+a = criar_arvore([52, 31, 74])
+b = criar_arvore([52, 74, 31])
+c = criar_arvore([31, 52, 74])
+print(iguais(a, b), iguais(a, c))
+```
+:::
+::::
+
+::: {.notes}
+Os sete códigos dos itens 1 e 3 são os da figura: 17, 31, 40, 52, 63, 74 e 88.
+:::
+
+## Conferindo
+
+1. Alturas **6**, **2** e **3**. A terceira tem o caminho 40, 74, 63, 52.
+2. São 500 para o 500 e 1000 para o 1001. Para o 0, só a raiz, que não tem filho esquerdo.
+3. O **52**, com três códigos de cada lado. A ordem dos outros também importa: o 31 vem antes do 17 e do 40, e o 74, antes do 63 e do 88.
+4. Os programas:
+    - **A:** `5` e `5`. O 4 só tem um filho, que sobe com os de baixo.
+    - **B:** `True False`. Ordens diferentes podem formar a mesma árvore.
+
+::: {.notes}
+Programa A: antes da remoção, a altura era 6. O 0 entra à esquerda da raiz, no nível 1, e não muda a altura. Programa B: 31 e 74 vão para lados diferentes da raiz, e um não atrapalha o outro. Em c, a raiz é outra.
+:::
+
+## Previsão: no simulador
+
+1. [Abra uma ordem sorteada, com perguntas](../../simuladores/ordem-de-chegada.html?ordem=sorteada&semente=4&previsao=passo). A cada código que chega, a altura aumenta?
+2. Clique em **Sortear outra** e repita até acertar uma ordem inteira.
+3. No campo **Ordem de chegada**, escreva as suas:
+    - uma com altura 2 que não comece por 52, 31, 74;
+    - uma com altura 6 que não seja nenhuma das duas da figura.
+
+::: {.notes}
+Em duplas: um escreve a ordem e o outro prevê a altura antes de avançar. Exemplos para o item 3: 52, 74, 31, 88, 63, 40, 17 tem altura 2; 88, 17, 74, 31, 63, 40, 52 tem altura 6.
+:::
+
+## Implementação: contar os nós {.codigo-compacto}
+
+```python
+def comparados(raiz, valor):
+    total = 0
+    atual = raiz
+    while atual is not None:
+        total += 1
+        if valor == atual.dado:
+            return total
+        if valor < atual.dado:
+            atual = atual.esquerda
+        else:
+            atual = atual.direita
+    return total
+```
+
+É a função `buscar`, com um contador. A contagem se repete em **qualquer computador**.
+
+Qual é a relação entre o maior valor de `comparados` e a altura?
+
+::: {.notes}
+Entre todos os dados da árvore, o maior valor é a altura mais 1: um nó do nível k é encontrado depois de k + 1 comparações.
+:::
+
+## Visualização: comece pelo meio
+
+![](../../livro/figuras/2-3-do-meio.svg){.nostretch fig-alt="Em cima, um array ordenado com 17, 31, 40, 52, 63, 74 e 88. Embaixo, cada código está na mesma coluna, em uma árvore. O 52 é a raiz. O 31 e o 74 são os filhos. O 17, o 40, o 63 e o 88 são as folhas." width="66%" fig-align="center"}
+
+A planilha está em ordem, e isso pode **ajudar**: o código do meio vira a raiz, e cada lado se resolve do mesmo jeito.
+
+Que algoritmo de AED I olha primeiro o elemento do meio?
+
+::: {.notes}
+A pesquisa binária. A raiz é o primeiro elemento que ela olharia, e os filhos são os dois que ela poderia olhar em seguida.
+:::
+
+## Implementação: montar
+
+```python
+def montar(ordenados, ini, fim):
+    if ini > fim:
+        return None
+    meio = (ini + fim) // 2
+    return No(ordenados[meio],
+              montar(ordenados, ini, meio - 1),
+              montar(ordenados, meio + 1, fim))
+
+planilha = list(range(1, 50001))
+filial = montar(planilha, 0, len(planilha) - 1)
+print(altura(filial), comparados(filial, 50000))     # 15 16
+```
+
+- Cria um nó por elemento, em **O(n)**, sem comparar nenhum código.
+- Exige dados em ordem e sem repetidos, e **não avisa** se não estiverem.
+- [Veja a árvore nascer no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=class%20No%3A%0A%20%20%20%20def%20__init__%28self%2C%20dado%2C%20esquerda%3DNone%2C%20direita%3DNone%29%3A%0A%20%20%20%20%20%20%20%20self.dado%20%3D%20dado%0A%20%20%20%20%20%20%20%20self.esquerda%20%3D%20esquerda%0A%20%20%20%20%20%20%20%20self.direita%20%3D%20direita%0A%0Adef%20montar%28ordenados%2C%20ini%2C%20fim%29%3A%0A%20%20%20%20if%20ini%20%3E%20fim%3A%0A%20%20%20%20%20%20%20%20return%20None%0A%20%20%20%20meio%20%3D%20%28ini%20%2B%20fim%29%20%2F%2F%202%0A%20%20%20%20return%20No%28ordenados%5Bmeio%5D%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20montar%28ordenados%2C%20ini%2C%20meio%20-%201%29%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20montar%28ordenados%2C%20meio%20%2B%201%2C%20fim%29%29%0A%0Acodigos%20%3D%20%5B17%2C%2031%2C%2040%2C%2052%2C%2063%2C%2074%2C%2088%5D%0Araiz%20%3D%20montar%28codigos%2C%200%2C%206%29%0Aprint%28raiz.dado%2C%20raiz.esquerda.dado%2C%20raiz.direita.dado%29&mode=display&py=311).
+
+::: {.notes}
+Na dúvida sobre os dados, use sorted(set(codigos)) antes de montar.
+:::
+
+## A árvore baixa não continua baixa
+
+```python
+raiz = montar(list(range(1, 1001)), 0, 999)
+print(altura(raiz))
+for codigo in range(1001, 1101):
+    raiz = inserir(raiz, codigo)
+print(altura(raiz))
+```
+
+```
+9
+109
+```
+
+Com 1100 códigos, bastaria altura 10. O que as cem inserções criaram?
+
+::: {.notes}
+Uma lista pendurada no canto direito da árvore. Produtos novos costumam receber códigos em sequência, sempre maiores que os anteriores. Nada em inserir percebe que um lado cresceu demais.
+:::
+
+## No laboratório
+
+1. Programe `comparados` e `montar`. Confira que, para n de 0 a 299, `montar` devolve os dados em ordem e com a menor altura possível.
+2. Encontre uma ordem das letras de MERCADO com altura 2 e outra com altura 6, que não seja a alfabética nem a inversa.
+3. Troque pares de posições sorteadas em `list(range(1000))`: 10, 100 e 1000 trocas. Dê um palpite para a altura e depois meça.
+4. Use `itertools.permutations` para contar quantas das 5040 ordens de sete códigos dão cada altura.
+5. **Desafio:** escreva `reconstruir(raiz)`, que devolve a árvore mais baixa com os mesmos dados.
+
+::: {.notes}
+Item 1: a função altura_minima está na etapa 4 da seção 2.3, e o teste, na etapa 5. Item 2: ECOADMR e ARCODME. Item 3: com a semente 42, 248, 153 e 25. Item 4: 80, 2240, 2048, 608 e 64 ordens, para alturas de 2 a 6. Item 5: percurso em ordem e montar. Soluções dos itens 2, 3, 4 e 5 nos exercícios 1, 3, 4 e 6.
+:::
+
+## E se a ordem for embaralhada?
+
+Nós comparados ao procurar uma vez cada código:
+
+| Códigos | Mais baixa: máximo | Embaralhados: média | Embaralhados: máximo | Em ordem: média | Em ordem: máximo |
+|--:|:-:|:-:|:-:|--:|--:|
+| 1000 | 10 | 12,2 | 21 | 500,5 | 1000 |
+| 10 000 | 14 | 15,7 | 29 | 5000,5 | 10 000 |
+| 50 000 | 16 | 18,6 | 34 | 25 000,5 | 50 000 |
+
+Embaralhar deixa a árvore **perto da mais baixa**.
+
+Mas planilhas são exportadas em ordem, e pedidos e matrículas recebem números em sequência. O pior caso é uma situação **comum**.
+
+::: {.notes}
+Os números dos embaralhados vêm de uma execução com a semente 42. Nas duas últimas linhas, os valores em ordem vêm da conta (n + 1)/2, e não da medição.
+:::
+
+## Quanto custa
+
+| Operação | Árvore mais baixa possível | Árvore degenerada |
+|---|:-:|:-:|
+| Buscar, inserir, remover | O(log n) | O(n) |
+| Mínimo e máximo | O(log n) | O(n) no pior caso |
+| Listar em ordem | O(n) | O(n) |
+| Criar com n inserções | O(n log n) | O(n²) |
+| Criar com `montar`, de um array ordenado | O(n) | |
+
+Se **todos os dados** já estão disponíveis, embaralhe ou use `montar`. E se eles chegam aos poucos?
+
+::: {.notes}
+Nenhuma das duas saídas serve. A própria árvore precisa se corrigir a cada inserção, e isso é o assunto da unidade 3.
+:::
+
+## Árvore, array ou tabela hash?
+
+| Operação | Array ordenado | Tabela hash, em média | Árvore de busca baixa |
+|---|:-:|:-:|:-:|
+| Buscar um código | O(log n) | O(1) | O(log n) |
+| Inserir | O(n) | O(1) amortizado | O(log n) |
+| Remover | O(n) | O(1) | O(log n) |
+| Menor e maior | O(1) | O(n) | O(log n) |
+| Próximo código depois de um valor | O(log n) | O(n) | O(log n) |
+| Códigos de uma faixa, com k respostas | O(log n + k) | O(n) | O(log n + k) |
+| Listar em ordem | O(n) | O(n log n) | O(n) |
+
+A árvore quase nunca é a melhor da linha. Por que usá-la?
+
+::: {.notes}
+Tirando listar tudo, é a única que evita o O(n) tanto nas operações que mudam os dados quanto nas que dependem da ordem. A última coluna só vale se alguém garantir a altura.
+:::
+
+## Qual você escolheria?
+
+1. O caixa só consulta o preço pelo código, e o cadastro muda o dia todo.
+2. A tabela de frete por faixa de peso muda uma vez por ano e é consultada o dia todo.
+3. A agenda de uma clínica recebe e cancela horários o dia todo e precisa mostrar o próximo horário marcado depois de um instante qualquer.
+
+::: {.notes}
+1: tabela hash, porque só há buscas pela chave. 2: array ordenado, porque a consulta é por faixa e os dados quase não mudam. 3: árvore, desde que ela se mantenha baixa: os dados mudam, e a pergunta depende da ordem. No Python, dict e set são tabelas hash, e bisect faz a pesquisa binária em uma lista ordenada.
+:::
+
+## Fim da unidade 2
+
+- A ordem de chegada decide a forma: a altura vai de log₂ n até n − 1.
+- A árvore vira lista quando chega sempre o menor ou o maior dos que faltam.
+- `montar` cria a árvore mais baixa em O(n), mas as inserções seguintes a desequilibram.
+- A árvore baixa serve quando os dados **mudam** e a **ordem** importa.
+
+Na próxima aula: uma árvore que se corrige sozinha, a **AVL**.
+
+**Para estudar:** [seção 2.3 do livro](../../livro/2-3-custo-e-altura.qmd).
