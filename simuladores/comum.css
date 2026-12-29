@@ -100,6 +100,12 @@ body.quarto-dark .sim {
 .sim .sim-no.sim-feito circle { fill: var(--sim-certa-fundo); stroke: var(--sim-certa-borda); }
 .sim .sim-no.sim-fora circle { stroke-opacity: 0.35; }
 .sim .sim-no.sim-fora text { fill-opacity: 0.4; }
+/* Rubro-negras: o fundo claro ou escuro distingue as cores mesmo em tons de cinza. */
+.sim .sim-no.sim-vermelho circle { fill: #f4a3a3; stroke: #b3262e; }
+.sim .sim-no.sim-vermelho text:not(.sim-nota-no) { fill: #2b1219; }
+.sim .sim-no.sim-preto circle { fill: #1d1a1b; stroke: #1d1a1b; }
+.sim .sim-no.sim-preto text:not(.sim-nota-no) { fill: #ffffff; }
+body.quarto-dark .sim .sim-no.sim-preto circle { stroke: #cbaeb7; }
 .sim .sim-galho-vazio { stroke: var(--sim-acao); stroke-dasharray: 4 4; }
 .sim .sim-sem-no { font-family: var(--bs-font-monospace, monospace); font-size: 14px; font-weight: 700; text-anchor: middle; fill: var(--sim-acao); }
 

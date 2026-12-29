@@ -38,6 +38,9 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 30 | 28/12/2026 | A árvore AVL usa uma classe própria, `NoAVL`, com o atributo `altura`. `atualizar` corrige a altura guardada, e `equilibrar` escolhe a rotação. `inserir_avl` e `remover_avl` são as funções do capítulo 2 com `return equilibrar(no)` no fim. | Com nomes próprios, as duas árvores convivem no mesmo programa e podem ser comparadas. O aluno vê que só a última linha muda |
 | 31 | 28/12/2026 | A seção 3.2 tem duas partes, uma por aula: inserção e remoção. A comparação com a árvore comum conta nós comparados, como na 2.3, e o tempo fica em um exercício. | A contagem se repete em qualquer computador |
 | 32 | 28/12/2026 | A seção 3.2 tem um só simulador, para inserir e remover. O aluno diz a altura que o nó guarda, o que `equilibrar` devolve e se a subárvore ficou mais baixa. | O simulador da 3.1 mostra a forma da árvore. A dificuldade nova é a volta das chamadas e a correção que sobe |
+| 33 | 28/12/2026 | A seção 3.3 mantém a decisão 6: a inserção é feita no papel, com a regra do tio, e a remoção só é citada. O código se limita à classe `NoRN` e a `conferir_rn`, que confere as regras de cor em uma árvore já pronta. | O aluno pode testar os desenhos que fez sem que a aula vire uma implementação |
+| 34 | 28/12/2026 | A seção 3.3 tem simulador, de inserção: o aluno diz que regra foi quebrada, qual é a correção, o que falta depois de recolorir e quem sobe. | Sem código da inserção, ele é o meio de conferir o papel passo a passo. O problema que sobe na árvore é difícil de acompanhar em figuras |
+| 35 | 28/12/2026 | A comparação entre AVL e rubro-negra conta rotações e nós comparados, medidos por `scripts/medir_rubro_negra.py`, fora do livro. | A contagem se repete em qualquer computador, e o leitor pode conferir de onde vêm os números |
 
 O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 

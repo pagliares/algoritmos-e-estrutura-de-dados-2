@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 860" width="860" height="860" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>A inserção do 95: recolorir empurra o problema para cima, e uma rotação termina</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="860" rx="10" fill="#fcf6f8"/>
+<line x1="430" y1="20" x2="430" y2="840" stroke="#dccbd0" stroke-width="1"/>
+<line x1="20" y1="430" x2="840" y2="430" stroke="#dccbd0" stroke-width="1"/>
+<text x="24" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Antes</text>
+<line x1="80.5" y1="98.6" x2="53.7" y2="135.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="42" cy="152" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="42" y="158" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">17</text>
+<line x1="105.8" y1="94.3" x2="172.6" y2="140.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="178.5" y1="166.6" x2="151.7" y2="203.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="140" cy="220" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="140" y="226" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">40</text>
+<line x1="203.8" y1="162.3" x2="270.6" y2="208.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="276.5" y1="234.6" x2="249.7" y2="271.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="238" cy="288" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="238" y="294" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">63</text>
+<line x1="297.5" y1="234.6" x2="324.3" y2="271.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="336" cy="288" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="336" y="294" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">88</text>
+<circle cx="287" cy="220" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="287" y="226" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">74</text>
+<circle cx="189" cy="152" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="189" y="158" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">52</text>
+<circle cx="91" cy="84" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="91" y="90" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">31</text>
+<text x="24" y="410" font-size="14" fill="#62575a" text-anchor="start">sete códigos em ordem crescente</text>
+<text x="454" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Chega o 95</text>
+<line x1="510.5" y1="98.6" x2="483.7" y2="135.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="472" cy="152" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="472" y="158" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">17</text>
+<line x1="535.8" y1="94.3" x2="602.6" y2="140.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="608.5" y1="166.6" x2="581.7" y2="203.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="570" cy="220" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="570" y="226" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">40</text>
+<line x1="633.8" y1="162.3" x2="700.6" y2="208.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="706.5" y1="234.6" x2="679.7" y2="271.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="668" cy="288" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="668" y="294" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">63</text>
+<text x="656" y="262" font-size="14" fill="#62575a" text-anchor="middle">tio</text>
+<line x1="727.5" y1="234.6" x2="754.3" y2="271.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="776.5" y1="302.6" x2="803.3" y2="339.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="815" cy="356" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="815" y="362" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">95</text>
+<text x="827" y="330" font-size="14" fill="#62575a" text-anchor="middle">nó</text>
+<circle cx="766" cy="288" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="766" y="294" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">88</text>
+<text x="778" y="262" font-size="14" fill="#62575a" text-anchor="middle">pai</text>
+<circle cx="717" cy="220" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="717" y="226" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">74</text>
+<text x="729" y="194" font-size="14" fill="#62575a" text-anchor="middle">avô</text>
+<circle cx="619" cy="152" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="619" y="158" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">52</text>
+<circle cx="521" cy="84" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="521" y="90" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">31</text>
+<text x="454" y="410" font-size="14" fill="#62575a" text-anchor="start">tio vermelho: recolorir</text>
+<text x="24" y="464" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Recolorido</text>
+<line x1="80.5" y1="528.6" x2="53.7" y2="565.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="42" cy="582" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="42" y="588" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">17</text>
+<text x="30" y="556" font-size="14" fill="#62575a" text-anchor="middle">tio</text>
+<line x1="105.8" y1="524.3" x2="172.6" y2="570.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="178.5" y1="596.6" x2="151.7" y2="633.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="140" cy="650" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="140" y="656" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">40</text>
+<line x1="203.8" y1="592.3" x2="270.6" y2="638.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="276.5" y1="664.6" x2="249.7" y2="701.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="238" cy="718" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="238" y="724" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">63</text>
+<line x1="297.5" y1="664.6" x2="324.3" y2="701.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="346.5" y1="732.6" x2="373.3" y2="769.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="385" cy="786" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="385" y="792" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">95</text>
+<circle cx="336" cy="718" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="336" y="724" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">88</text>
+<circle cx="287" cy="650" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="287" y="656" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">74</text>
+<text x="299" y="624" font-size="14" fill="#62575a" text-anchor="middle">nó</text>
+<circle cx="189" cy="582" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="189" y="588" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">52</text>
+<text x="201" y="556" font-size="14" fill="#62575a" text-anchor="middle">pai</text>
+<circle cx="91" cy="514" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="91" y="520" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">31</text>
+<text x="91" y="488" font-size="14" fill="#62575a" text-anchor="middle">avô</text>
+<text x="24" y="840" font-size="14" fill="#62575a" text-anchor="start">o nó é o 74; tio preto: girar</text>
+<text x="454" y="464" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">À esquerda, no 31</text>
+<line x1="604.2" y1="524.3" x2="537.4" y2="570.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="510.5" y1="596.6" x2="483.7" y2="633.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="472" cy="650" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="472" y="656" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">17</text>
+<line x1="531.5" y1="596.6" x2="558.3" y2="633.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="570" cy="650" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="570" y="656" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">40</text>
+<circle cx="521" cy="582" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="521" y="588" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">31</text>
+<line x1="633.8" y1="524.3" x2="700.6" y2="570.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="706.5" y1="596.6" x2="679.7" y2="633.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="668" cy="650" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="668" y="656" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">63</text>
+<line x1="727.5" y1="596.6" x2="754.3" y2="633.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="776.5" y1="664.6" x2="803.3" y2="701.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="815" cy="718" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="815" y="724" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">95</text>
+<circle cx="766" cy="650" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="766" y="656" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">88</text>
+<circle cx="717" cy="582" r="18" fill="#f4a3a3" stroke="#b3262e" stroke-width="2"/>
+<text x="717" y="588" font-size="17" fill="#20090f" text-anchor="middle" font-weight="bold">74</text>
+<circle cx="619" cy="514" r="18" fill="#1d1a1b" stroke="#1d1a1b" stroke-width="2"/>
+<text x="619" y="520" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">52</text>
+<text x="454" y="840" font-size="14" fill="#62575a" text-anchor="start">o 52 é a nova raiz</text>
+</svg>

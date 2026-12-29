@@ -12,6 +12,7 @@ Regras de cor; recoloração e rotação no papel; comparação com AVL.
 ## Materiais
 
 - Livro: [seção 3.3, Árvores rubro-negras](../../livro/3-3-rubro-negras.qmd)
+- [Simulador de inserção em árvore rubro-negra](../../simuladores/rubro-negra.html)
 - Slides: em breve
 - Notebook: em breve
 

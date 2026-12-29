@@ -32,7 +32,7 @@ exercicios/               página dos exercícios
 projeto/                  enunciado do projeto final
 simuladores/              simuladores interativos usados no livro (HTML, CSS e JavaScript, sem dependências)
 recursos/                 estilos do site e dos slides, capa e fundos
-scripts/                  geração da capa, dos fundos, das figuras do livro, dos slides em PDF e do livro em PDF
+scripts/                  geração da capa, dos fundos, das figuras do livro, dos slides em PDF e do livro em PDF; medição da seção 3.3
 DECISOES.md               registro das decisões da disciplina
 .github/workflows/        publicação automática do site
 ```
@@ -174,6 +174,20 @@ simuladores/avl.html?operacao=remover&arvore=magra&valor=12&previsao=passo
 
 - `operacao`: `inserir` ou `remover`
 - `arvore`: `esquerda`, `direita`, `fundo`, `magra` (a remoção do 12 pede duas correções) ou `sorteada`
+
+### Simulador de árvore rubro-negra
+
+O simulador é usado na seção 3.3. O aluno prevê que regra o nó novo quebrou, qual é a correção, o que falta fazer depois de recolorir e quem sobe na rotação. A página própria funciona como a de rotações:
+
+```
+simuladores/rubro-negra.html?arvore=crescente&valor=95&previsao=passo
+```
+
+- `arvore`: `cadastro`, `crescente` (o 95 pede para recolorir e depois girar), `cheia` (o 5 recolore até a raiz) ou `sorteada`
+
+### Medição da AVL e da rubro-negra
+
+A tabela de comparação da seção 3.3 vem de `scripts/medir_rubro_negra.py`, que traz a rubro-negra completa, com remoção. O livro não implementa essa árvore. Para refazer a tabela, rode `python3 scripts/medir_rubro_negra.py`.
 
 ### Criar outro simulador
 

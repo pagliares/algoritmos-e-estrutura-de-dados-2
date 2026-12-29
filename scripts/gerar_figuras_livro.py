@@ -583,10 +583,106 @@ def cascata():
     f.salvar("3-2-cascata.svg")
 
 
+PRETO, VERMELHO = "#1d1a1b", "#f4a3a3"  # o contraste vale também em tons de cinza
+
+
+def preto(dado, esquerda=None, direita=None):
+    return (dado, esquerda, direita, False)
+
+
+def vermelho(dado, esquerda=None, direita=None):
+    return (dado, esquerda, direita, True)
+
+
+def arvore_rn(f, x0, y0, modelo, passo_x=44, passo_y=74, raio=18, colunas=None, papeis=None):
+    """Desenha uma rubro-negra. `papeis` liga um dado ao texto que vai em cima dele."""
+    def em_ordem(no):
+        return [] if no is None else [*em_ordem(no[1]), no[0], *em_ordem(no[2])]
+
+    colunas = colunas or em_ordem(modelo)
+
+    def desenhar(no, nivel, pai):
+        dado, esquerda, direita, rubro = no
+        x, y = x0 + raio + passo_x * colunas.index(dado), y0 + passo_y * nivel
+        if pai:
+            ligar_circulos(f, *pai[1:], x, y, raio)
+        for filho in (esquerda, direita):
+            if filho:
+                desenhar(filho, nivel + 1, (dado, x, y))
+        f.partes.append(f'<circle cx="{x}" cy="{y}" r="{raio}" fill="{VERMELHO if rubro else PRETO}" '
+                        f'stroke="{"#b3262e" if rubro else PRETO}" stroke-width="2"/>')
+        f.texto(x, y + 6, dado, 17, TINTA if rubro else "#ffffff", negrito=True)
+        if papeis and dado in papeis:
+            # O texto se afasta da seta que chega do pai.
+            desvio = 0 if not pai else 12 if dado > pai[0] else -12
+            f.texto(x + desvio, y - raio - 8, papeis[dado], 14, SUAVE)
+
+    desenhar(modelo, 0, None)
+
+
+def regras_de_cor():
+    f = Figura(860, 400, "Duas árvores rubro-negras: a segunda não seria aceita como AVL")
+    f.linha(430, 20, 430, 380, "#dccbd0", 1, seta=False)
+    f.texto(24, 34, "Também é AVL", 16, ancora="start", negrito=True)
+    arvore_rn(f, 24, 80, preto(52, vermelho(31, preto(17, None, vermelho(25)), preto(40, vermelho(36))),
+                               preto(74, vermelho(63), vermelho(88))))
+    f.texto(454, 34, "Não é AVL", 16, ancora="start", negrito=True)
+    arvore_rn(f, 454, 80, preto(31, preto(17), vermelho(74, preto(52, None, vermelho(63)), preto(88))), 64)
+    f.texto(24, 384, "2 pretos em todo caminho", 14, SUAVE, "start")
+    f.texto(454, 384, "2 pretos em todo caminho", 14, SUAVE, "start")
+    f.salvar("3-3-regras.svg")
+
+
+def cor_do_tio():
+    f = Figura(860, 780, "As duas correções: recolorir, se o tio é vermelho, e girar, se o tio é preto")
+    f.linha(430, 20, 430, 760, "#dccbd0", 1, seta=False)
+    f.linha(20, 390, 840, 390, "#dccbd0", 1, seta=False)
+    lado = preto(74, vermelho(63), vermelho(88))
+    paineis = (
+        ("Tio vermelho", "chega o 25", preto(52, preto(31, vermelho(17, None, vermelho(25)), vermelho(40)), lado),
+         {25: "nó", 17: "pai", 31: "avô", 40: "tio"}, 44),
+        ("Recolorir", "só as cores mudaram", preto(52, vermelho(31, preto(17, None, vermelho(25)), preto(40)), lado),
+         {}, 44),
+        ("Tio preto (lugar vazio)", "chega o 88", preto(31, preto(17), preto(52, None, vermelho(74, None, vermelho(88)))),
+         {88: "nó", 74: "pai", 52: "avô"}, 64),
+        ("Girar", "o do meio subiu e ficou preto", preto(31, preto(17), preto(74, vermelho(52), vermelho(88))), {}, 64),
+    )
+    for k, (titulo, legenda, modelo, papeis, passo) in enumerate(paineis):
+        x0, y0 = 24 + 430 * (k % 2), 390 * (k // 2)
+        f.texto(x0, y0 + 34, titulo, 16, ancora="start", negrito=True)
+        arvore_rn(f, x0, y0 + 90, modelo, passo, papeis=papeis)
+        f.texto(x0, y0 + 372, legenda, 14, SUAVE, "start")
+    f.salvar("3-3-tio.svg")
+
+
+def cascata_de_cores():
+    f = Figura(860, 860, "A inserção do 95: recolorir empurra o problema para cima, e uma rotação termina")
+    f.linha(430, 20, 430, 840, "#dccbd0", 1, seta=False)
+    f.linha(20, 430, 840, 430, "#dccbd0", 1, seta=False)
+    paineis = (
+        ("Antes", "sete códigos em ordem crescente",
+         preto(31, preto(17), vermelho(52, preto(40), preto(74, vermelho(63), vermelho(88)))), {}),
+        ("Chega o 95", "tio vermelho: recolorir",
+         preto(31, preto(17), vermelho(52, preto(40), preto(74, vermelho(63), vermelho(88, None, vermelho(95))))),
+         {95: "nó", 88: "pai", 74: "avô", 63: "tio"}),
+        ("Recolorido", "o nó é o 74; tio preto: girar",
+         preto(31, preto(17), vermelho(52, preto(40), vermelho(74, preto(63), preto(88, None, vermelho(95))))),
+         {74: "nó", 52: "pai", 31: "avô", 17: "tio"}),
+        ("À esquerda, no 31", "o 52 é a nova raiz",
+         preto(52, vermelho(31, preto(17), preto(40)), vermelho(74, preto(63), preto(88, None, vermelho(95)))), {}),
+    )
+    for k, (titulo, legenda, modelo, papeis) in enumerate(paineis):
+        x0, y0 = 24 + 430 * (k % 2), 430 * (k // 2)
+        f.texto(x0, y0 + 34, titulo, 16, ancora="start", negrito=True)
+        arvore_rn(f, x0, y0 + 84, modelo, 49, 68, colunas=[17, 31, 40, 52, 63, 74, 88, 95], papeis=papeis)
+        f.texto(x0, y0 + 410, legenda, 14, SUAVE, "start")
+    f.salvar("3-3-cascata.svg")
+
+
 if __name__ == "__main__":
     for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
                      regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos,
                      tres_ordens, do_meio, fatores, rotacao_simples, rotacao_dupla, quatro_casos,
-                     alturas_guardadas, cascata):
+                     alturas_guardadas, cascata, regras_de_cor, cor_do_tio, cascata_de_cores):
         desenhar()
     print("Figuras em", SAIDA)
