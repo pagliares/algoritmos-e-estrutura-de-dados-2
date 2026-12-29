@@ -1,13 +1,1004 @@
 ---
 title: "3.2 AVL: inserção e remoção"
 subtitle: "Capítulo 3 · Árvores balanceadas"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha as aulas [11](../aulas/aula-11/index.qmd) e [12](../aulas/aula-12/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha as aulas [11](../aulas/aula-11/index.qmd) e [12](../aulas/aula-12/index.qmd).
 
-## Temas previstos
+A planilha da filial, na [seção 2.3](2-3-custo-e-altura.qmd), tinha 50 mil produtos em ordem de código. Com a inserção comum, o programa parava com erro, porque a árvore virava uma lista de 50 mil níveis.
 
-- Implementação completa da inserção
-- Testes
-- Rebalancear na volta da recursão
-- Medir AVL e árvore de busca comum
+Na [seção 3.1](3-1-avl-rotacoes.qmd), vimos que uma árvore AVL com esses produtos teria altura no máximo 21, e aprendemos a corrigir um nó desequilibrado. Mas quem encontrava o nó éramos nós, e cada fator custava uma visita à subárvore inteira.
+
+Agora a árvore vai fazer isso sozinha. São duas partes, uma para cada aula:
+
+- a **inserção**, com a altura guardada em cada nó, na parte 1;
+- a **remoção**, que pode pedir mais de uma correção, e a comparação com a árvore de busca comum, na parte 2.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 3.1](3-1-avl-rotacoes.qmd), o fator (altura da direita menos altura da esquerda), as duas rotações e a regra dos sinais. Das seções [2.1](2-1-arvore-de-busca.qmd) e [2.2](2-2-remocao.qmd), `inserir` e `remover`, que recebem a raiz de uma subárvore e devolvem a raiz de como ela ficou.
+:::
+
+## Parte 1 · Inserção
+
+### 1. O conceito
+
+#### Guardar a altura no nó
+
+A função `altura` visita a subárvore inteira. Fazer isso em cada nó do caminho, a cada inserção, custaria mais do que a própria busca. A saída é **guardar** a altura no nó e só corrigi-la quando ela mudar:
+
+```python
+def altura_guardada(no):
+    if no is None:
+        return -1
+    return no.altura
+
+def atualizar(no):
+    no.altura = 1 + max(altura_guardada(no.esquerda),
+                        altura_guardada(no.direita))
+
+class NoAVL:
+    def __init__(self, dado, esquerda=None, direita=None):
+        self.dado = dado
+        self.esquerda = esquerda
+        self.direita = direita
+        atualizar(self)
+```
+
+A conta de `atualizar` é a mesma de `altura`, mas sem recursão. Ela **confia** no número que está guardado em cada filho. Se os dois estiverem certos, o do nó também ficará, e o custo é O(1).
+
+A função `altura_guardada` existe por causa do `None`, que não tem atributos. Um lado vazio tem altura −1, como sempre.
+
+O fator também passa a custar O(1):
+
+```python
+def fator(no):
+    return altura_guardada(no.direita) - altura_guardada(no.esquerda)
+```
+
+#### Quais alturas mudam?
+
+O 25 entra na árvore que usamos na seção 3.1. Só os nós do caminho, 52, 31 e 17, têm algo novo abaixo deles. As alturas do 40 e do 74 continuam certas:
+
+![A altura guardada em cada nó, em três momentos da inserção do 25.](figuras/3-2-alturas.svg){fig-alt="Três desenhos, com a altura ao lado de cada nó. Antes: a raiz 52 tem altura 2; o 31, 1; o 17, o 40 e o 74, 0. Com o 25 à direita do 17, na volta: o 25 tem 0, o 17 passou a 1, o 31 passou a 2 e o 52 passou a 3; o 40 e o 74 continuam com 0. Depois da rotação: o 31 é a raiz, com altura 2; o 17 tem 1; o 25, 0; o 52 desceu e tem 1; o 40 e o 74 têm 0." width="100%"}
+
+As atualizações precisam vir **de baixo para cima**. O 31 só acerta a conta dele depois que o 17 acertou a sua.
+
+#### A volta da recursão já faz o caminho
+
+Como subir do nó novo até a raiz, se os nós não apontam para o pai? Não é preciso apontar. Lembre-se da forma de `inserir`:
+
+```python
+no.esquerda = inserir(no.esquerda, dado)
+```
+
+A inserção desce de chamada em chamada. Quando chega ao lugar vazio, as chamadas terminam na ordem contrária: a do 17, depois a do 31 e por último a do 52. É justamente o caminho de baixo para cima.
+
+Em cada chamada, na linha seguinte a essa, o lado que mudou já está pronto. É a hora de atualizar a altura e conferir o fator.
+
+#### A rotação também muda alturas
+
+Na figura, a rotação mudou a altura do 52, que desceu, e a do 31, que subiu. Por isso, cada rotação ganha duas linhas:
+
+```python
+def rotacionar_direita(no):
+    filho = no.esquerda
+    no.esquerda = filho.direita
+    filho.direita = no
+    atualizar(no)
+    atualizar(filho)
+    return filho
+
+def rotacionar_esquerda(no):
+    filho = no.direita
+    no.direita = filho.esquerda
+    filho.esquerda = no
+    atualizar(no)
+    atualizar(filho)
+    return filho
+```
+
+Primeiro `no`, depois `filho`. O nó agora está **abaixo** de quem era seu filho, e a conta do filho depende da dele. A subárvore do meio troca de pai, mas nada muda dentro dela.
+
+#### Equilibrar um nó
+
+Falta juntar tudo: atualizar a altura, conferir o fator e escolher a correção. São os quatro casos da seção 3.1:
+
+```python
+def equilibrar(no):
+    atualizar(no)
+    if fator(no) < -1:
+        if fator(no.esquerda) > 0:
+            no.esquerda = rotacionar_esquerda(no.esquerda)
+        return rotacionar_direita(no)
+    if fator(no) > 1:
+        if fator(no.direita) < 0:
+            no.direita = rotacionar_direita(no.direita)
+        return rotacionar_esquerda(no)
+    return no
+```
+
+1. O nó pende demais para a esquerda. Se o filho pende para o outro lado, primeiro uma rotação nele, para alinhar. Depois, a rotação no nó.
+2. O nó pende demais para a direita: o espelho.
+3. O fator está entre −1 e +1: devolve o próprio nó.
+
+Nos três casos, a função devolve a raiz de como a subárvore ficou. Não há mais `caso` nem dicionário, porque a rotação do nó aparece uma vez para cada lado, e só a do filho depende do sinal.
+
+#### A inserção
+
+A função é a da seção 2.1, com duas mudanças: ela cria um `NoAVL` e, no fim, equilibra o nó antes de devolvê-lo:
+
+```python
+def inserir_avl(no, dado):
+    if no is None:
+        return NoAVL(dado)
+    if dado < no.dado:
+        no.esquerda = inserir_avl(no.esquerda, dado)
+    elif dado > no.dado:
+        no.direita = inserir_avl(no.direita, dado)
+    return equilibrar(no)
+```
+
+O aviso da seção 3.1, de guardar a nova raiz no lugar certo, já está atendido. Quem recebe o resultado de `equilibrar` é a chamada de cima, e ela o guarda em `no.esquerda` ou `no.direita`.
+
+::: {.callout-important}
+## Estas versões substituem as anteriores
+`fator` e as duas rotações têm os mesmos nomes da seção 3.1, mas agora usam a altura guardada. Elas só funcionam com `NoAVL`. As funções que não olham a altura guardada, como `buscar`, `minimo`, `altura`, `listar` e `iguais`, servem para as duas classes, sem mudança.
+:::
+
+### 2. Visualização
+
+#### Uma inserção, na volta das chamadas
+
+::: {.content-visible when-format="html"}
+O simulador insere o 25. Embaixo de cada nó está a altura guardada. Use **Avançar** e acompanhe as chamadas abertas, que terminam uma a uma:
+
+```{=html}
+<div class="sim" data-sim="avl" data-operacao="inserir" data-arvore="esquerda" data-valor="25" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Repare no momento em que o 25 acabou de entrar: as alturas do 17, do 31 e do 52 ainda são as antigas. Cada uma só é corrigida quando a chamada daquele nó volta.
+:::
+
+::: {.content-visible when-format="typst"}
+Depois que o 25 entra, as chamadas terminam nesta ordem:
+
+| Chamada | Altura guardada | Altura nova | Fator | O que `equilibrar` devolve |
+|:-:|:-:|:-:|:-:|---|
+| do 17 | 0 | 1 | +1 | o 17 |
+| do 31 | 1 | 2 | −1 | o 31 |
+| do 52 | 2 | 3 | **−2** | o 31, depois da rotação |
+
+: {tbl-colwidths="[16,19,17,12,36]"}
+
+A rotação atualiza o 52, que fica com altura 1, e depois o 31, que fica com 2. Para acompanhar as chamadas, abra o [simulador no site](../simuladores/avl.html?operacao=inserir&arvore=esquerda&valor=25&previsao=nao).
+:::
+
+#### Uma sequência de inserções
+
+Os códigos 10, 20, 30, 25 e 27 chegam a uma árvore vazia. Depois de cada um, a tabela mostra as alturas que mudaram e a correção:
+
+| Chega | Alturas que mudaram na volta | Correção | Raiz e altura |
+|:-:|---|---|:-:|
+| 10 | | | 10, altura 0 |
+| 20 | 10: 0 → 1 | | 10, altura 1 |
+| 30 | 20: 0 → 1; 10: 1 → 2 | à esquerda, no 10 | 20, altura 1 |
+| 25 | 30: 0 → 1; 20: 1 → 2 | | 20, altura 2 |
+| 27 | 25: 0 → 1; 30: 1 → 2 | dupla, no 30 | 20, altura 2 |
+
+: {tbl-colwidths="[11,37,27,25]"}
+
+Na última linha, o 30 tem fator −2, e o 25, +1. O 27 sobe e fica com os filhos 25 e 30. A altura desse lado volta a ser 1, a mesma de antes. Quando a chamada do 20 chega a `atualizar`, a conta dá 2, como já estava.
+
+### 3. Previsão do próximo passo
+
+#### Primeiro, no papel {#sec-anote-3-2a}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5. Todas as árvores começam assim:
+
+```python
+t = NoAVL(52, NoAVL(31, NoAVL(17), NoAVL(40)), NoAVL(74))
+```
+
+1. Em cada item, comece de `t`. Quais alturas guardadas são diferentes no fim? Há rotação?
+    - inserir o 60
+    - inserir o 8
+    - inserir o 40
+2. Insira 88, 74, 63, 52, 40, 31 e 17, nesta ordem, em uma árvore AVL vazia. Quem fica na raiz, e com que altura?
+3. Uma árvore AVL tem altura 21. Quantas vezes, no máximo, uma inserção chama `equilibrar`? Quantas dessas chamadas podem fazer rotação?
+
+O que é impresso em cada programa?
+
+#### Programa A
+
+```python
+def rotacao_trocada(no):
+    filho = no.esquerda
+    no.esquerda = filho.direita
+    filho.direita = no
+    atualizar(filho)
+    atualizar(no)
+    return filho
+
+r = rotacao_trocada(NoAVL(40, NoAVL(31, NoAVL(17))))
+print(r.altura, r.direita.altura)
+```
+
+#### Programa B
+
+```python
+r = NoAVL(52, NoAVL(31))
+r = inserir(r, 17)
+print(r.altura, altura(r))
+```
+
+#### Programa C
+
+```python
+r = NoAVL(17, None, NoAVL(31))
+inserir_avl(r, 40)
+print(listar(em_ordem, r))
+```
+
+#### Programa D
+
+```python
+r = None
+for dado in [1, 2, 3, 4, 5, 6, 7]:
+    r = inserir_avl(r, dado)
+    print(r.dado, end=" ")
+print()
+```
+
+#### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+A cada chamada que volta, diga que altura o nó passa a guardar e o que `equilibrar` devolve. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="avl" data-operacao="inserir" data-arvore="sorteada" data-semente="5" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Use **Sortear valor** e **Sortear outra** até acertar uma inserção inteira com rotação simples, uma com rotação dupla e uma sem rotação.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/avl.html?operacao=inserir&arvore=sorteada&semente=5&previsao=passo). A cada chamada que volta, você diz que altura o nó passa a guardar e o que `equilibrar` devolve. Repita até acertar uma inserção inteira com rotação simples, uma com rotação dupla e uma sem rotação.
+
+Sem internet, monte no papel uma tabela como a primeira da etapa 2 para inserir o 36 na árvore `t`.
+:::
+
+### 4. Implementação em Python
+
+#### A planilha da filial
+
+As funções da etapa 1 já formam o programa inteiro. Falta o laço que cria a árvore:
+
+```python
+def criar_avl(valores):
+    raiz = None
+    for valor in valores:
+        raiz = inserir_avl(raiz, valor)
+    return raiz
+
+filial = criar_avl(range(1, 50001))
+print(filial.altura, altura_minima(50000), comparados(filial, 50000))
+```
+
+```
+15 15 16
+```
+
+É a mesma planilha, na mesma ordem crescente, e a altura é a menor possível. A inserção é recursiva e não dá erro: a árvore nunca fica alta, e a pilha de chamadas também não.
+
+A função `montar`, da seção 2.3, também chegaria à altura 15, e com menos trabalho. A diferença aparece depois. Com ela, os cem produtos novos penduravam uma lista no canto da árvore, e a altura ia de 9 para 109. Agora:
+
+```python
+raiz = criar_avl(range(1, 1001))
+print(raiz.altura)
+for codigo in range(1001, 1101):
+    raiz = inserir_avl(raiz, codigo)
+print(raiz.altura)
+```
+
+```
+9
+10
+```
+
+Veja as chamadas voltarem e as alturas mudarem [no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=def%20altura_guardada%28no%29%3A%0A%20%20%20%20if%20no%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%20-1%0A%20%20%20%20return%20no.altura%0A%0Adef%20atualizar%28no%29%3A%0A%20%20%20%20no.altura%20%3D%201%20%2B%20max%28altura_guardada%28no.esquerda%29%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20altura_guardada%28no.direita%29%29%0A%0Aclass%20NoAVL%3A%0A%20%20%20%20def%20__init__%28self%2C%20dado%2C%20esquerda%3DNone%2C%20direita%3DNone%29%3A%0A%20%20%20%20%20%20%20%20self.dado%20%3D%20dado%0A%20%20%20%20%20%20%20%20self.esquerda%20%3D%20esquerda%0A%20%20%20%20%20%20%20%20self.direita%20%3D%20direita%0A%20%20%20%20%20%20%20%20atualizar%28self%29%0A%0Adef%20fator%28no%29%3A%0A%20%20%20%20return%20altura_guardada%28no.direita%29%20-%20altura_guardada%28no.esquerda%29%0A%0Adef%20rotacionar_direita%28no%29%3A%0A%20%20%20%20filho%20%3D%20no.esquerda%0A%20%20%20%20no.esquerda%20%3D%20filho.direita%0A%20%20%20%20filho.direita%20%3D%20no%0A%20%20%20%20atualizar%28no%29%0A%20%20%20%20atualizar%28filho%29%0A%20%20%20%20return%20filho%0A%0Adef%20rotacionar_esquerda%28no%29%3A%0A%20%20%20%20filho%20%3D%20no.direita%0A%20%20%20%20no.direita%20%3D%20filho.esquerda%0A%20%20%20%20filho.esquerda%20%3D%20no%0A%20%20%20%20atualizar%28no%29%0A%20%20%20%20atualizar%28filho%29%0A%20%20%20%20return%20filho%0A%0Adef%20equilibrar%28no%29%3A%0A%20%20%20%20atualizar%28no%29%0A%20%20%20%20if%20fator%28no%29%20%3C%20-1%3A%0A%20%20%20%20%20%20%20%20if%20fator%28no.esquerda%29%20%3E%200%3A%0A%20%20%20%20%20%20%20%20%20%20%20%20no.esquerda%20%3D%20rotacionar_esquerda%28no.esquerda%29%0A%20%20%20%20%20%20%20%20return%20rotacionar_direita%28no%29%0A%20%20%20%20if%20fator%28no%29%20%3E%201%3A%0A%20%20%20%20%20%20%20%20if%20fator%28no.direita%29%20%3C%200%3A%0A%20%20%20%20%20%20%20%20%20%20%20%20no.direita%20%3D%20rotacionar_direita%28no.direita%29%0A%20%20%20%20%20%20%20%20return%20rotacionar_esquerda%28no%29%0A%20%20%20%20return%20no%0A%0Adef%20inserir_avl%28no%2C%20dado%29%3A%0A%20%20%20%20if%20no%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%20NoAVL%28dado%29%0A%20%20%20%20if%20dado%20%3C%20no.dado%3A%0A%20%20%20%20%20%20%20%20no.esquerda%20%3D%20inserir_avl%28no.esquerda%2C%20dado%29%0A%20%20%20%20elif%20dado%20%3E%20no.dado%3A%0A%20%20%20%20%20%20%20%20no.direita%20%3D%20inserir_avl%28no.direita%2C%20dado%29%0A%20%20%20%20return%20equilibrar%28no%29%0A%0Araiz%20%3D%20None%0Afor%20dado%20in%20%5B31%2C%2040%2C%2052%5D%3A%0A%20%20%20%20raiz%20%3D%20inserir_avl%28raiz%2C%20dado%29%0Aprint%28raiz.dado%2C%20raiz.altura%29&mode=display&py=311), com uma rotação simples.
+
+::: {.callout-warning}
+## Não misture as duas inserções
+Uma árvore AVL só continua AVL se **todas** as mudanças passarem pelas funções que equilibram. Um `inserir` comum no meio do programa pendura um `No`, que nem tem altura guardada, e deixa erradas as alturas de cima. Na hora, nada acontece. O problema só aparece depois, longe da causa.
+:::
+
+### 5. Testes e análise de complexidade
+
+#### Testes
+
+Um atributo guardado pode ficar desatualizado. Por isso, o teste não deve confiar nele. `conferir` calcula cada altura de novo, a partir das folhas, e compara com a que está no nó:
+
+```python
+def conferir(no):
+    if no is None:
+        return -1
+    esquerda = conferir(no.esquerda)
+    direita = conferir(no.direita)
+    assert abs(direita - esquerda) <= 1, f"desequilíbrio no {no.dado}"
+    assert no.altura == 1 + max(esquerda, direita), f"altura errada no {no.dado}"
+    return no.altura
+```
+
+Primeiro, os quatro casos com três nós, que precisam dar a mesma árvore. Depois, árvores sorteadas, conferidas **depois de cada inserção**, com o conjunto do Python como gabarito:
+
+```python
+import random
+
+esperada = NoAVL(31, NoAVL(17), NoAVL(40))
+for chegada in [[40, 31, 17], [40, 17, 31], [17, 31, 40], [17, 40, 31]]:
+    assert iguais(criar_avl(chegada), esperada)
+
+for _ in range(1000):
+    raiz = None
+    gabarito = set()
+    for _ in range(random.randint(1, 60)):
+        valor = random.randint(1, 99)
+        raiz = inserir_avl(raiz, valor)
+        gabarito.add(valor)
+        conferir(raiz)
+        assert listar(em_ordem, raiz) == sorted(gabarito)
+    assert raiz.altura <= altura_maxima_avl(len(gabarito))
+print("1000 árvores AVL conferidas")
+```
+
+```
+1000 árvores AVL conferidas
+```
+
+A última conferência usa a conta da seção 3.1: a altura nunca passa da máxima permitida para aquela quantidade de nós.
+
+E o teste percebe um erro? Vale experimentar. Esta é a rotação do programa A, com as duas atualizações fora de ordem:
+
+```python
+trocada = rotacao_trocada(NoAVL(40, NoAVL(31, NoAVL(17))))
+print(listar(em_ordem, trocada))
+try:
+    conferir(trocada)
+except AssertionError as erro:
+    print(erro)
+```
+
+```
+[17, 31, 40]
+altura errada no 31
+```
+
+O percurso em ordem está certo, e a forma da árvore também. Só `conferir` percebe o problema.
+
+#### Quanto custa
+
+| Etapa | Tempo | Por quê |
+|---|:-:|---|
+| `atualizar` e `fator` | O(1) | leem a altura guardada nos filhos |
+| Uma rotação | O(1) | muda três referências e duas alturas |
+| `equilibrar` | O(1) | no máximo duas rotações |
+| Descer até o lugar vazio | O(log n) | a altura é O(log n) |
+| Equilibrar na volta | O(log n) | uma vez por nó do caminho |
+| `inserir_avl`, no total | O(log n) | uma descida e uma subida |
+
+: {tbl-colwidths="[36,16,48]"}
+
+O preço é um número a mais em cada nó, O(n) de memória na árvore inteira, e o trabalho de equilibrar na volta.
+
+Em cada inserção, no máximo **um** nó precisa de correção. A seção 3.1 mostrou o motivo: depois dela, a subárvore volta à altura que tinha, e os nós de cima encontram tudo como antes. As outras chamadas de `equilibrar` só atualizam e devolvem o próprio nó.
+
+#### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-3-2a).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. Com o 60, só o 74 muda, de 0 para 1. O 52 continua com 2, porque o lado esquerdo já tinha altura 1. Com o 8, há uma rotação à direita, no 52. No fim, o 17 tem 1, o 31 tem 2 e é a raiz, e o 52 tem 1. O 40 já está na árvore: nada muda, e nenhum nó é criado.
+2. O 52, com altura 2. É a tabela da ordem crescente, da seção 3.1, no espelho: quatro rotações à direita levam à mesma árvore cheia.
+3. No máximo 22 vezes, uma para cada nó do caminho. Só uma dessas chamadas pode fazer rotação, simples ou dupla.
+
+- **Programa A:** `3 0`. O certo seria `1 0`. O 31 fez a conta quando o 40, já abaixo dele, ainda guardava a altura antiga, 2. A forma da árvore está certa, e só a altura guardada ficou errada.
+- **Programa B:** `1 2`. A função `inserir` da seção 2.1 não atualiza nada. O 52 continua a dizer que tem altura 1, e `altura`, que conta de novo, encontra 2.
+- **Programa C:** `[17]`. A rotação fez o 31 subir, mas a nova raiz não foi guardada. O nome `r` continua no 17, que desceu e agora é uma folha.
+- **Programa D:** `1 1 2 2 2 4 4`. A raiz muda quando o 3 e o 6 chegam. O 5 e o 7 também causam rotações, mas mais abaixo.
+:::
+
+## Parte 2 · Remoção
+
+### 1. O conceito
+
+#### Quem ficou alto demais é o outro lado
+
+O 74 sai da árvore `t`. O lado direito do 52 fica vazio, e o fator vai de −1 para −2. Ninguém cresceu: foi o lado de onde o nó saiu que ficou mais **baixo**.
+
+A correção é a mesma. O nó pende para a esquerda, e o caso depende do filho **desse** lado, que não está no caminho da remoção. Isso traz duas novidades.
+
+#### Primeira novidade: o filho com fator 0
+
+Depois de uma inserção, o filho do lado pesado acabou de crescer e nunca tem fator 0. Depois de uma remoção, ele não foi tocado e pode ter qualquer fator. No exemplo, o 31 tem os filhos 17 e 40, e fator 0.
+
+A rotação simples resolve. O 31 sobe, o 40 passa para a esquerda do 52, e a altura continua 2. Em `equilibrar`, a rotação do filho só acontece se o sinal for **contrário**, e por isso o 0 já fica com a simples.
+
+::: {.callout-warning}
+## O sinal de igual faz diferença
+Trocar `> 0` por `>= 0` em `equilibrar` parece inofensivo, e os testes de inserção continuariam passando. Na remoção, o filho com fator 0 receberia uma rotação dupla, que nem sempre resolve. O exercício 2 mostra um exemplo.
+:::
+
+#### Segunda novidade: a correção pode subir
+
+Na inserção, a correção devolve à subárvore a altura que ela tinha. Na remoção, ela pode deixar a subárvore mais **baixa** do que era. Chame de *h* a altura do lado de onde o nó saiu, já sem ele:
+
+| Momento | Lado que perdeu o nó | Outro lado | Altura do nó, ou de quem subiu |
+|---|:-:|:-:|:-:|
+| Antes da remoção | *h* + 1 | *h* + 2 | *h* + 3 |
+| Sem o nó removido | *h* | *h* + 2 | *h* + 3 |
+| Corrigido, se o filho tinha fator 0 | | | *h* + 3 |
+| Corrigido, nos outros casos | | | *h* + 2 |
+
+: {tbl-colwidths="[37,21,16,26]"}
+
+Na última linha, a subárvore perdeu um nível. Para o nó de cima, é como se a remoção tivesse sido ali: ele também pode chegar a ±2, e a correção dele também pode baixar a altura. As correções podem continuar **até a raiz**.
+
+A figura traz a árvore do exercício 4 da seção 3.1, a mais "magra" de altura 4. Sai o 12, e são necessárias duas correções:
+
+![A remoção do 12 pede duas correções, uma no 11 e outra no 8.](figuras/3-2-cascata.svg){fig-alt="Quatro desenhos, com o fator de cada nó. Antes: a raiz 8 tem fator −1, o 5 à esquerda, com 1 a 7 abaixo dele, e o 11 à direita, com 10 e 12; o 9 é filho do 10. Sem o 12: o 11 tem fator −2. Depois da rotação à direita no 11: o 10 está no lugar dele, com 9 e 11, e o 8 passou a ter fator −2. Depois da rotação à direita no 8: a raiz é o 5, com 3 à esquerda e 8 à direita; o 8 tem os filhos 7 e 10. Todos os fatores estão entre −1 e +1." width="100%"}
+
+Sem o 12, o 11 é corrigido, e o 10 sobe. Aquele lado tinha altura 2 e ficou com 1. Só então o 8 chega a −2.
+
+#### A remoção
+
+A função é a da seção 2.2. Como na inserção, a única mudança é a última linha:
+
+```python
+def remover_avl(no, dado):
+    if no is None:
+        return None
+    if dado < no.dado:
+        no.esquerda = remover_avl(no.esquerda, dado)
+    elif dado > no.dado:
+        no.direita = remover_avl(no.direita, dado)
+    elif no.esquerda is None:
+        return no.direita
+    elif no.direita is None:
+        return no.esquerda
+    else:
+        sucessor = minimo(no.direita)
+        no.dado = sucessor.dado
+        no.direita = remover_avl(no.direita, sucessor.dado)
+    return equilibrar(no)
+```
+
+- Os dois `return` do meio não chamam `equilibrar`. O filho que sobe não mudou por dentro, e a altura guardada nele continua certa.
+- Com dois filhos, a segunda remoção desce até o sucessor. As chamadas dela também equilibram na volta, uma por uma, e só depois o nó que recebeu o dado é equilibrado.
+- Cada chamada de cima equilibra o seu nó, de qualquer jeito. Por isso, a correção que sobe **não precisa de código novo**. A mesma linha que servia para uma correção serve para várias.
+
+### 2. Visualização
+
+#### Duas correções na mesma remoção
+
+::: {.content-visible when-format="html"}
+Esta é a remoção da figura. Acompanhe a altura do lado direito do 8 quando a chamada do 11 volta:
+
+```{=html}
+<div class="sim" data-sim="avl" data-operacao="remover" data-arvore="magra" data-valor="12" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Depois, remova o 1 da mesma árvore. Ele está no ponto mais fundo, e a remoção não pede nenhuma correção.
+:::
+
+::: {.content-visible when-format="typst"}
+O 12 é uma folha, e a chamada dele devolve `None`. As outras terminam nesta ordem:
+
+| Chamada | Altura da direita | Altura da esquerda | Fator | O que `equilibrar` devolve |
+|:-:|:-:|:-:|:-:|---|
+| do 11 | −1 | 1 | **−2** | o 10, com altura 1 |
+| do 8 | 1 | 3 | **−2** | o 5, com altura 3 |
+
+: {tbl-colwidths="[14,18,20,12,36]"}
+
+O 8 encontrou a direita com altura 1, e não mais 2, porque a primeira correção tirou um nível dela. Para acompanhar as chamadas, abra o [simulador no site](../simuladores/avl.html?operacao=remover&arvore=magra&valor=12&previsao=nao). Depois, remova o 1 da mesma árvore: ele está no ponto mais fundo, e nenhuma correção é necessária.
+:::
+
+#### Inserção e remoção, lado a lado
+
+| | Inserção | Remoção |
+|---|---|---|
+| O que muda no caminho | um lado pode crescer | um lado pode encolher |
+| O filho do lado pesado | está no caminho | está do outro lado |
+| Fator desse filho | −1 ou +1 | −1, 0 ou +1 |
+| Depois da correção | a altura volta à de antes | a altura pode diminuir |
+| Nós corrigidos | no máximo um | até um por nível |
+
+: {tbl-colwidths="[30,35,35]"}
+
+### 3. Previsão do próximo passo
+
+#### Primeiro, no papel {#sec-anote-3-2b}
+
+1. Remova o 74 de cada árvore. Qual é a correção, quem fica na raiz e com que altura?
+
+```python
+a = NoAVL(52, NoAVL(31, NoAVL(17)), NoAVL(74))
+b = NoAVL(52, NoAVL(31, None, NoAVL(40)), NoAVL(74))
+c = NoAVL(52, NoAVL(31, NoAVL(17), NoAVL(40)), NoAVL(74))
+```
+
+2. Em qual das três a altura **não** diminuiu? O que isso significa para um nó que estivesse acima dela?
+3. Na árvore da figura, remova o 8, que é a raiz e tem dois filhos. Que dado fica no lugar dele? Em que nó `equilibrar` é chamada primeiro?
+
+O que é impresso em cada programa?
+
+#### Programa E
+
+```python
+r = criar_avl([1, 2, 3, 4, 5, 6, 7])
+for dado in [5, 7, 6]:
+    r = remover_avl(r, dado)
+    print(r.dado, r.altura)
+```
+
+#### Programa F
+
+```python
+r = criar_avl([52, 31, 74, 40])
+r = remover(r, 74)
+print(r.altura, altura(r), fator(r))
+```
+
+#### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+Agora com remoções. Além da altura e do que `equilibrar` devolve, diga se a subárvore corrigida ficou mais baixa.
+
+```{=html}
+<div class="sim" data-sim="avl" data-operacao="remover" data-arvore="sorteada" data-semente="2" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/avl.js"></script>
+```
+
+Quando acertar uma remoção inteira com correção, escolha a árvore **Magra** e encontre três valores: um que peça duas correções, um que peça uma e um que não peça nenhuma.
+:::
+
+::: {.content-visible when-format="typst"}
+Abra o [simulador com previsão](../simuladores/avl.html?operacao=remover&arvore=sorteada&semente=2&previsao=passo). Além da altura e do que `equilibrar` devolve, você diz se a subárvore corrigida ficou mais baixa. Quando acertar uma remoção inteira com correção, tente a [árvore da figura](../simuladores/avl.html?operacao=remover&arvore=magra&previsao=passo) e encontre três valores: um que peça duas correções, um que peça uma e um que não peça nenhuma.
+
+Sem internet, remova o 12 e depois o 11 da árvore da figura e monte uma tabela como a da etapa 2 para cada remoção.
+:::
+
+### 4. Implementação em Python
+
+#### Tirar produtos do cadastro
+
+O cadastro de nove códigos já é uma AVL. Vamos tirar os dois menores e depois a raiz:
+
+```python
+cadastro = criar_avl([52, 31, 74, 17, 40, 63, 88, 25, 36])
+for codigo in [17, 25, 52, 99]:
+    cadastro = remover_avl(cadastro, codigo)
+    print(codigo, cadastro.dado, cadastro.altura, listar(em_ordem, cadastro))
+```
+
+```
+17 52 3 [25, 31, 36, 40, 52, 63, 74, 88]
+25 52 2 [31, 36, 40, 52, 63, 74, 88]
+52 63 2 [31, 36, 40, 63, 74, 88]
+99 63 2 [31, 36, 40, 63, 74, 88]
+```
+
+Na segunda remoção, o 31 perdeu o lado esquerdo inteiro e ficou com fator +2. O 40 pendia para a esquerda, e a rotação dupla pôs o 36 no lugar do 31. A altura da árvore caiu de 3 para 2. O 99 não existe, e nada mudou.
+
+#### A cascata da figura
+
+A função `avl_magra`, do exercício 4 da seção 3.1, cria a árvore com a classe `No`. Uma cópia com `NoAVL` calcula as alturas ao montar cada nó, dos filhos para o pai:
+
+```python
+def copiar_avl(no):
+    if no is None:
+        return None
+    return NoAVL(no.dado, copiar_avl(no.esquerda), copiar_avl(no.direita))
+
+magra = copiar_avl(avl_magra(4))
+print(magra.dado, magra.direita.dado, magra.altura)
+magra = remover_avl(magra, 12)
+print(magra.dado, magra.direita.dado, magra.altura)
+print(magra.direita.direita.dado, listar(em_ordem, magra))
+```
+
+```
+8 11 4
+5 8 3
+10 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+```
+
+O 5 virou a raiz, com o 8 à direita, e o 10 ficou abaixo do 8, como no último desenho.
+
+Veja a remoção com o filho de fator 0 [no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=def%20altura_guardada%28no%29%3A%0A%20%20%20%20if%20no%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%20-1%0A%20%20%20%20return%20no.altura%0A%0Adef%20atualizar%28no%29%3A%0A%20%20%20%20no.altura%20%3D%201%20%2B%20max%28altura_guardada%28no.esquerda%29%2C%0A%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20altura_guardada%28no.direita%29%29%0A%0Aclass%20NoAVL%3A%0A%20%20%20%20def%20__init__%28self%2C%20dado%2C%20esquerda%3DNone%2C%20direita%3DNone%29%3A%0A%20%20%20%20%20%20%20%20self.dado%20%3D%20dado%0A%20%20%20%20%20%20%20%20self.esquerda%20%3D%20esquerda%0A%20%20%20%20%20%20%20%20self.direita%20%3D%20direita%0A%20%20%20%20%20%20%20%20atualizar%28self%29%0A%0Adef%20fator%28no%29%3A%0A%20%20%20%20return%20altura_guardada%28no.direita%29%20-%20altura_guardada%28no.esquerda%29%0A%0Adef%20rotacionar_direita%28no%29%3A%0A%20%20%20%20filho%20%3D%20no.esquerda%0A%20%20%20%20no.esquerda%20%3D%20filho.direita%0A%20%20%20%20filho.direita%20%3D%20no%0A%20%20%20%20atualizar%28no%29%0A%20%20%20%20atualizar%28filho%29%0A%20%20%20%20return%20filho%0A%0Adef%20rotacionar_esquerda%28no%29%3A%0A%20%20%20%20filho%20%3D%20no.direita%0A%20%20%20%20no.direita%20%3D%20filho.esquerda%0A%20%20%20%20filho.esquerda%20%3D%20no%0A%20%20%20%20atualizar%28no%29%0A%20%20%20%20atualizar%28filho%29%0A%20%20%20%20return%20filho%0A%0Adef%20equilibrar%28no%29%3A%0A%20%20%20%20atualizar%28no%29%0A%20%20%20%20if%20fator%28no%29%20%3C%20-1%3A%0A%20%20%20%20%20%20%20%20if%20fator%28no.esquerda%29%20%3E%200%3A%0A%20%20%20%20%20%20%20%20%20%20%20%20no.esquerda%20%3D%20rotacionar_esquerda%28no.esquerda%29%0A%20%20%20%20%20%20%20%20return%20rotacionar_direita%28no%29%0A%20%20%20%20if%20fator%28no%29%20%3E%201%3A%0A%20%20%20%20%20%20%20%20if%20fator%28no.direita%29%20%3C%200%3A%0A%20%20%20%20%20%20%20%20%20%20%20%20no.direita%20%3D%20rotacionar_direita%28no.direita%29%0A%20%20%20%20%20%20%20%20return%20rotacionar_esquerda%28no%29%0A%20%20%20%20return%20no%0A%0Adef%20minimo%28raiz%29%3A%0A%20%20%20%20atual%20%3D%20raiz%0A%20%20%20%20while%20atual%20is%20not%20None%20and%20atual.esquerda%20is%20not%20None%3A%0A%20%20%20%20%20%20%20%20atual%20%3D%20atual.esquerda%0A%20%20%20%20return%20atual%0A%0Adef%20remover_avl%28no%2C%20dado%29%3A%0A%20%20%20%20if%20no%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%20None%0A%20%20%20%20if%20dado%20%3C%20no.dado%3A%0A%20%20%20%20%20%20%20%20no.esquerda%20%3D%20remover_avl%28no.esquerda%2C%20dado%29%0A%20%20%20%20elif%20dado%20%3E%20no.dado%3A%0A%20%20%20%20%20%20%20%20no.direita%20%3D%20remover_avl%28no.direita%2C%20dado%29%0A%20%20%20%20elif%20no.esquerda%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%20no.direita%0A%20%20%20%20elif%20no.direita%20is%20None%3A%0A%20%20%20%20%20%20%20%20return%20no.esquerda%0A%20%20%20%20else%3A%0A%20%20%20%20%20%20%20%20sucessor%20%3D%20minimo%28no.direita%29%0A%20%20%20%20%20%20%20%20no.dado%20%3D%20sucessor.dado%0A%20%20%20%20%20%20%20%20no.direita%20%3D%20remover_avl%28no.direita%2C%20sucessor.dado%29%0A%20%20%20%20return%20equilibrar%28no%29%0A%0Araiz%20%3D%20NoAVL%2852%2C%20NoAVL%2831%2C%20NoAVL%2817%29%2C%20NoAVL%2840%29%29%2C%20NoAVL%2874%29%29%0Araiz%20%3D%20remover_avl%28raiz%2C%2074%29%0Aprint%28raiz.dado%2C%20raiz.altura%2C%20raiz.direita.altura%29&mode=display&py=311). Observe a altura do 52 e a do 31 antes e depois da rotação.
+
+### 5. Testes e análise de complexidade
+
+#### Testes
+
+Primeiro, as três árvores da etapa 3, com a forma exata. Depois, árvores sorteadas, esvaziadas em uma ordem qualquer e conferidas a cada remoção:
+
+```python
+def nova_avl(chegada, removido):
+    return remover_avl(criar_avl(chegada), removido)
+
+assert iguais(nova_avl([52, 31, 74, 17], 74),
+              NoAVL(31, NoAVL(17), NoAVL(52)))
+assert iguais(nova_avl([52, 31, 74, 40], 74),
+              NoAVL(40, NoAVL(31), NoAVL(52)))
+assert iguais(nova_avl([52, 31, 74, 17, 40], 74),
+              NoAVL(31, NoAVL(17), NoAVL(52, NoAVL(40))))
+assert remover_avl(None, 1) is None
+
+for _ in range(1000):
+    gabarito = set(random.sample(range(1, 100), random.randint(1, 50)))
+    raiz = criar_avl(random.sample(sorted(gabarito), len(gabarito)))
+    for valor in random.sample(range(0, 101), 101):
+        raiz = remover_avl(raiz, valor)
+        gabarito.discard(valor)
+        conferir(raiz)
+        assert listar(em_ordem, raiz) == sorted(gabarito)
+    assert raiz is None
+print("1000 árvores AVL esvaziadas")
+```
+
+```
+1000 árvores AVL esvaziadas
+```
+
+#### Quanto custa
+
+| Operação | Tempo | Nós corrigidos |
+|---|:-:|:-:|
+| `buscar`, `minimo`, `maximo` | O(log n) | nenhum |
+| `inserir_avl` | O(log n) | no máximo 1 |
+| `remover_avl` | O(log n) | até um por nível, O(log n) |
+| Criar com n inserções | O(n log n) | menos de n |
+
+: {tbl-colwidths="[40,24,36]"}
+
+Mesmo com uma correção em cada nível, a remoção continua O(log n), porque cada correção custa O(1). E a cascata completa é rara: ela precisa de uma árvore magra em todos os níveis do caminho.
+
+Agora O(log n) vale no **pior caso**, e não só quando a ordem de chegada ajuda.
+
+#### A AVL e a árvore de busca comum
+
+Vamos repetir a medição da seção 2.3 com as duas árvores, contando os nós comparados na busca de cada código. A função `medir_buscas` já mede a árvore comum. Esta mede a AVL:
+
+```python
+def medir_avl(valores):
+    raiz = criar_avl(valores)
+    contagens = [comparados(raiz, valor) for valor in valores]
+    return round(sum(contagens) / len(contagens), 1), max(contagens)
+
+random.seed(42)
+for n in [1000, 10000, 50000]:
+    valores = list(range(n))
+    em_ordem_crescente = medir_avl(valores)
+    random.shuffle(valores)
+    media, maior = medir_buscas(valores)
+    print(n, em_ordem_crescente, medir_avl(valores), (round(media, 1), maior))
+```
+
+```
+1000 (9.0, 10) (9.2, 12) (12.2, 21)
+10000 (12.4, 14) (12.6, 16) (15.7, 29)
+50000 (14.7, 16) (14.9, 19) (18.6, 34)
+```
+
+Cada par traz a média e o máximo: a AVL em ordem crescente, a AVL com os códigos embaralhados e a árvore comum com os **mesmos** embaralhados. A árvore comum em ordem crescente é a lista da seção 2.3:
+
+| Códigos | AVL, em ordem | Comum, em ordem | AVL, embaralhados | Comum, embaralhados |
+|--:|:-:|:-:|:-:|:-:|
+| 1000 | 9,0 | 500,5 | 9,2 | 12,2 |
+| 10 000 | 12,4 | 5000,5 | 12,6 | 15,7 |
+| 50 000 | 14,7 | 25 000,5 | 14,9 | 18,6 |
+
+: {tbl-colwidths="[16,20,22,21,21]"}
+
+São as médias de nós comparados. Leia as colunas aos pares:
+
+- Com os dados **em ordem**, a diferença é enorme. Com 50 mil códigos, são 15 comparações contra 25 mil.
+- Com os dados **embaralhados**, a AVL ainda ganha, mas por pouco: cerca de 20% na média com 50 mil códigos.
+
+A AVL quase não percebe a ordem de chegada. As duas colunas dela são praticamente iguais. É isso que se compra com as rotações: **previsibilidade**.
+
+E o que se paga? Cada inserção e cada remoção fazem mais trabalho na volta. Se a árvore é montada uma vez, com dados embaralhados, e depois só recebe buscas, a comum pode bastar. Se a ordem de chegada é desconhecida, a AVL é a escolha segura. O exercício 4 mede o tempo.
+
+::: {.callout-note}
+## Outra forma de equilibrar
+A AVL é rigorosa: nenhum nó passa de uma diferença de um nível. A árvore **rubro-negra**, da [próxima seção](3-3-rubro-negras.qmd), aceita um pouco mais de desequilíbrio para corrigir menos vezes. As duas são O(log n).
+:::
+
+#### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-3-2b).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. Em `a`, uma rotação simples à direita: o 31 é a raiz, com altura 1. Em `b`, uma dupla: o 40 é a raiz, com altura 1. Em `c`, o 31 tem fator 0, e a correção é uma simples à direita: ele é a raiz, com altura 2.
+2. Em `c`. A altura era 2 e continuou 2. Um nó acima dela não perceberia a remoção, e nenhuma outra correção seria necessária. Acima de `a` ou de `b`, o lado ficou um nível mais baixo, e a conferência precisa continuar.
+3. O 9, o menor da subárvore direita. A primeira chamada de `equilibrar` é no 10, que era o pai do 9. Depois vêm o 11 e, por último, a raiz, que agora guarda o 9.
+
+- **Programa E:** `4 2`, `4 2` e `2 2`. Sem o 5 e o 7, o 6 é uma folha. Quando ele sai, o 4 fica com −2, e o 2, que tem fator 0, sobe. A altura não muda.
+- **Programa F:** `2 2 -2`. O `remover` da seção 2.2 não equilibra. O 52 ficou com fator −2, e a árvore não é mais AVL. A altura guardada nele ainda está certa, mas só porque o lado que encolheu era o mais baixo.
+:::
+
+## Pratique
+
+1. A árvore AVL das letras de MERCADO, do exercício 1 da seção 3.1, tem o E na raiz. Remova o M, o R e o O, nesta ordem, e desenhe a árvore depois de cada remoção. Quando há correção, e de que tipo?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Só na última. Sem o M, o O fica com fator +1. Sem o R, ele é uma folha. Quando o O sai, o E fica com −2, e o C tem fator 0: a correção é uma rotação simples à direita.
+
+```python
+letras = criar_avl("MERCADO")
+for letra in "MRO":
+    letras = remover_avl(letras, letra)
+    print(letra, letras.dado, letras.altura)
+esperada = NoAVL("C", NoAVL("A"), NoAVL("E", NoAVL("D")))
+print(iguais(letras, esperada))
+```
+
+```
+M E 2
+R E 2
+O C 2
+True
+```
+
+O D, que era o filho direito do C, passou para a esquerda do E. A altura continuou 2.
+:::
+
+2. Troque `> 0` por `>= 0` e `< 0` por `<= 0` em uma cópia de `equilibrar`, com o nome `equilibrar_errado`. Na árvore abaixo, tire o 88 sem equilibrar e aplique a função errada na raiz. O que acontece?
+
+```python
+r = NoAVL(52,
+          NoAVL(31, NoAVL(17, NoAVL(8)), NoAVL(40, None, NoAVL(45))),
+          NoAVL(74, None, NoAVL(88)))
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+def equilibrar_errado(no):
+    atualizar(no)
+    if fator(no) < -1:
+        if fator(no.esquerda) >= 0:
+            no.esquerda = rotacionar_esquerda(no.esquerda)
+        return rotacionar_direita(no)
+    if fator(no) > 1:
+        if fator(no.direita) <= 0:
+            no.direita = rotacionar_direita(no.direita)
+        return rotacionar_esquerda(no)
+    return no
+
+r.direita = NoAVL(74)
+errada = equilibrar_errado(copiar_avl(r))
+certa = equilibrar(copiar_avl(r))
+print(errada.dado, fator(errada), fator(errada.esquerda))
+print(certa.dado, fator(certa), fator(certa.direita))
+```
+
+```
+40 -1 -2
+31 1 -1
+```
+
+O 31 tem fator 0, e os dois lados dele têm altura 1. A rotação dupla leva o 40 para a raiz e deixa o 31 só com o lado do 17, com fator −2. A simples mantém os dois lados do 31 em níveis próximos.
+
+Em uma inserção, esse erro nunca aparece, porque o filho do lado pesado não tem fator 0. Por isso, testar só a inserção não basta.
+:::
+
+3. O cadastro do supermercado guarda código e nome. Escreva a classe `ProdutoAVL` e a função `cadastrar_avl(no, codigo, nome)`, a partir de `cadastrar`, da seção 2.1. O que precisa mudar em `equilibrar` e nas rotações? E em `descadastrar`, da seção 2.2?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Em `equilibrar` e nas rotações, nada. Elas só usam `esquerda`, `direita` e `altura`, e não olham os dados:
+
+```python
+class ProdutoAVL:
+    def __init__(self, codigo, nome):
+        self.codigo = codigo
+        self.nome = nome
+        self.esquerda = None
+        self.direita = None
+        atualizar(self)
+
+def cadastrar_avl(no, codigo, nome):
+    if no is None:
+        return ProdutoAVL(codigo, nome)
+    if codigo < no.codigo:
+        no.esquerda = cadastrar_avl(no.esquerda, codigo, nome)
+    elif codigo > no.codigo:
+        no.direita = cadastrar_avl(no.direita, codigo, nome)
+    else:
+        no.nome = nome
+    return equilibrar(no)
+
+loja = None
+for codigo, nome in [(17, "arroz"), (31, "café"), (40, "leite"), (52, "feijão")]:
+    loja = cadastrar_avl(loja, codigo, nome)
+print(loja.codigo, loja.altura, consultar(loja, 52))
+```
+
+```
+31 2 feijão
+```
+
+Os códigos chegaram em ordem, e o 31 já está na raiz. A função `consultar`, da seção 2.1, funciona sem mudança. Em `descadastrar`, só a última linha muda, de `return no` para `return equilibrar(no)`. A cópia do nome do sucessor continua necessária.
+:::
+
+4. Meça o tempo de criar a árvore e de buscar todos os códigos, na AVL e na árvore comum, com `inserir_sem_recursao`. Use 100 mil códigos embaralhados. Depois, use 5 mil códigos em ordem crescente. Em que situação cada árvore compensa?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+import time
+
+def criar_comum(valores):
+    raiz = None
+    for valor in valores:
+        raiz = inserir_sem_recursao(raiz, valor)
+    return raiz
+
+def cronometrar(criar, valores):
+    inicio = time.perf_counter()
+    raiz = criar(valores)
+    meio = time.perf_counter()
+    for valor in valores:
+        buscar(raiz, valor)
+    fim = time.perf_counter()
+    return round(meio - inicio, 3), round(fim - meio, 3)
+
+embaralhados = random.sample(range(100000), 100000)
+for valores in [embaralhados, range(5000)]:
+    print(len(valores), cronometrar(criar_avl, valores),
+          cronometrar(criar_comum, valores))
+```
+
+| Códigos | Criar a AVL | Criar a comum | Buscar na AVL | Buscar na comum |
+|---|--:|--:|--:|--:|
+| 100 mil embaralhados | 571 ms | 169 ms | 100 ms | 121 ms |
+| 5 mil em ordem | 19 ms | 436 ms | 2 ms | 376 ms |
+
+: {tbl-colwidths="[28,18,18,18,18]"}
+
+Os tempos são de uma execução de exemplo, e os seus serão outros. Com os dados embaralhados, criar a AVL custa mais de três vezes o tempo da comum. A busca nela é cerca de 20% mais rápida. O investimento só se paga se cada código for procurado muitas vezes.
+
+Com os dados em ordem, a situação se inverte, já com 5 mil códigos. E o tempo da comum cresce com n²: com 100 mil, 20 vezes mais códigos, ela levaria cerca de 400 vezes mais.
+:::
+
+5. Quantas correções são feitas na prática? Acrescente um contador a `equilibrar`, e outro só para as duplas. Compare 10 mil inserções em ordem crescente, 10 mil embaralhadas e a remoção de todos os códigos em ordem embaralhada.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+from collections import Counter
+
+contagem = Counter()
+
+def equilibrar(no):
+    atualizar(no)
+    if fator(no) < -1:
+        contagem["todas"] += 1
+        if fator(no.esquerda) > 0:
+            no.esquerda = rotacionar_esquerda(no.esquerda)
+            contagem["duplas"] += 1
+        return rotacionar_direita(no)
+    if fator(no) > 1:
+        contagem["todas"] += 1
+        if fator(no.direita) < 0:
+            no.direita = rotacionar_direita(no.direita)
+            contagem["duplas"] += 1
+        return rotacionar_esquerda(no)
+    return no
+
+random.seed(42)
+valores = list(range(10000))
+criar_avl(valores)
+print("em ordem", contagem["todas"], contagem["duplas"])
+
+contagem.clear()
+random.shuffle(valores)
+raiz = criar_avl(valores)
+print("embaralhados", contagem["todas"], contagem["duplas"])
+
+contagem.clear()
+random.shuffle(valores)
+for valor in valores:
+    raiz = remover_avl(raiz, valor)
+print("remoções", contagem["todas"], contagem["duplas"])
+```
+
+```
+em ordem 9986 0
+embaralhados 4681 2265
+remoções 2616 1024
+```
+
+Em ordem crescente, quase toda inserção pede uma correção, sempre simples, porque o caminho que pesa é reto. Com os códigos embaralhados, é menos de uma a cada duas inserções, e quase metade delas é dupla. Nas remoções, é cerca de uma a cada quatro. A cascata é possível, mas rara.
+
+O Python procura o nome `equilibrar` na hora da chamada. Por isso, não foi preciso reescrever `inserir_avl`.
+:::
+
+6. **Desafio.** Um painel mostra a **mediana** dos preços, e os preços mudam o dia todo. Faça cada nó guardar também o `tamanho` da subárvore, a quantidade de nós. Depois, escreva `k_esimo(raiz, k)`, que devolve o k-ésimo menor dado, a partir de k = 1, em O(log n). Quantas funções precisam mudar?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Uma só. O tamanho, como a altura, depende apenas dos dois filhos, e `atualizar` já é chamada em todos os lugares em que eles mudam:
+
+```python
+def tamanho(no):
+    if no is None:
+        return 0
+    return no.tamanho
+
+def atualizar(no):
+    no.altura = 1 + max(altura_guardada(no.esquerda),
+                        altura_guardada(no.direita))
+    no.tamanho = 1 + tamanho(no.esquerda) + tamanho(no.direita)
+
+def k_esimo(raiz, k):
+    atual = raiz
+    while atual is not None:
+        antes = tamanho(atual.esquerda)
+        if k == antes + 1:
+            return atual.dado
+        if k <= antes:
+            atual = atual.esquerda
+        else:
+            k -= antes + 1
+            atual = atual.direita
+    return None
+
+precos = criar_avl([52, 31, 74, 17, 40, 63, 88])
+print(k_esimo(precos, 4), k_esimo(precos, 1), k_esimo(precos, 8))
+precos = remover_avl(precos, 17)
+precos = remover_avl(precos, 31)
+print(k_esimo(precos, (tamanho(precos) + 1) // 2))
+
+raiz = criar_avl(random.sample(range(1000), 50))
+assert [k_esimo(raiz, k) for k in range(1, 51)] == listar(em_ordem, raiz)
+print("Posições conferidas")
+```
+
+```
+52 17 None
+63
+Posições conferidas
+```
+
+Em cada nó, `antes` diz quantos dados são menores que o dele. Se k cai nesse trecho, a resposta está à esquerda. Se passa do nó, descontamos os que ficaram para trás e seguimos pela direita. É uma descida, e custa O(log n).
+
+Com uma quantidade ímpar de preços, a mediana é o dado da posição (n + 1) // 2. Com uma quantidade par, é a média entre ele e o seguinte. Mudar um preço e consultar a mediana custam O(log n).
+:::
+
+## Resumo
+
+- Cada nó guarda a própria altura, e o fator custa O(1). Um atributo guardado precisa ser atualizado sempre que os filhos mudam.
+- A volta da recursão passa pelos nós do caminho de baixo para cima. É ali que cada um é atualizado e, se preciso, corrigido.
+- Na rotação, primeiro se atualiza o nó que desceu e depois o que subiu.
+- `inserir_avl` e `remover_avl` são as funções do capítulo 2 com `return equilibrar(no)` no fim.
+- Uma inserção pede no máximo uma correção. Uma remoção pode pedir uma em cada nível, porque a correção pode deixar a subárvore mais baixa.
+- Na remoção, o filho do lado pesado pode ter fator 0, e a rotação simples resolve.
+- `conferir` calcula as alturas de novo e não confia no que está guardado. O teste vale depois de cada operação.
+- Buscar, inserir e remover custam O(log n) no pior caso, seja qual for a ordem de chegada. O preço é um número a mais por nó e o trabalho de equilibrar.

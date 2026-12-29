@@ -426,13 +426,15 @@ def sinal(numero):
     return f"−{-numero}" if numero < 0 else f"+{numero}" if numero else "0"
 
 
-def arvore_avl(f, x0, y0, modelo, passo_x=44, passo_y=78, raio=18, cores=None, colunas=None):
+def arvore_avl(f, x0, y0, modelo, passo_x=44, passo_y=78, raio=18, cores=None, colunas=None,
+               alturas=None):
     """Desenha (dado, esquerda, direita) com o fator ao lado de cada nó. Devolve os centros.
 
     A coluna de um nó é a posição dele no percurso em ordem. `colunas` traz a lista
-    completa de dados, para o mesmo dado ficar na mesma coluna em desenhos vizinhos.
+    completa de dados, para o mesmo dado ficar na mesma coluna em desenhos vizinhos. Com `alturas`, o
+    desenho traz a altura no lugar do fator: é o conjunto dos nós que mudaram, em negrito.
     """
-    centro, fatores, ligacoes = {}, {}, []
+    centro, fatores, ligacoes, altura = {}, {}, [], {}
 
     def em_ordem(no):
         return [] if no is None else [*em_ordem(no[1]), no[0], *em_ordem(no[2])]
@@ -446,9 +448,10 @@ def arvore_avl(f, x0, y0, modelo, passo_x=44, passo_y=78, raio=18, cores=None, c
         dado, esquerda, direita = no
         centro[dado] = (x0 + raio + passo_x * colunas.index(dado), y0 + passo_y * nivel)
         ligacoes.extend((dado, filho[0]) for filho in (esquerda, direita) if filho)
-        alturas = percorrer(esquerda, nivel + 1), percorrer(direita, nivel + 1)
-        fatores[dado] = alturas[1] - alturas[0]
-        return 1 + max(alturas)
+        lados = percorrer(esquerda, nivel + 1), percorrer(direita, nivel + 1)
+        fatores[dado] = lados[1] - lados[0]
+        altura[dado] = 1 + max(lados)
+        return altura[dado]
 
     percorrer(modelo, 0)
     for pai, filho in ligacoes:
@@ -459,7 +462,11 @@ def arvore_avl(f, x0, y0, modelo, passo_x=44, passo_y=78, raio=18, cores=None, c
         f.circulo(x, y, dado, (cores or {}).get(dado, CELULA), raio)
         # O fator se afasta da seta que chega do pai.
         x += 0 if dado not in pai_de else 12 if dado > pai_de[dado] else -12
-        if abs(fator) > 1:
+        if alturas is not None:
+            mudou = dado in alturas
+            f.texto(x, y - raio - 8, altura[dado], 16 if mudou else 14, VINHO if mudou else SUAVE,
+                    negrito=mudou)
+        elif abs(fator) > 1:
             f.texto(x, y - raio - 8, sinal(fator), 16, VINHO, negrito=True)
         else:
             f.texto(x, y - raio - 8, sinal(fator), 14, SUAVE)
@@ -534,9 +541,52 @@ def quatro_casos():
     f.salvar("3-1-quatro-casos.svg")
 
 
+def alturas_guardadas():
+    f = Figura(860, 400, "A altura de cada nó antes da inserção do 25, na volta das chamadas e depois da rotação")
+    colunas = [17, 25, 31, 40, 52, 74]
+    inicial = (52, (31, folha(17), folha(40)), folha(74))
+    com_25 = (52, (31, (17, None, folha(25)), folha(40)), folha(74))
+    corrigida = (31, (17, None, folha(25)), (52, folha(40), folha(74)))
+    paineis = (
+        ("Antes", "alturas guardadas", inicial, ()),
+        ("Na volta", "só o caminho muda", com_25, (25, 17, 31, 52)),
+        ("Depois da rotação", "mudam o 52 e o 31", corrigida, (52, 31)),
+    )
+    for k, (titulo, legenda, modelo, mudaram) in enumerate(paineis):
+        x0 = 24 + 286 * k
+        if k:
+            f.linha(x0 - 18, 20, x0 - 18, 380, "#dccbd0", 1, seta=False)
+        f.texto(x0, 34, titulo, 16, ancora="start", negrito=True)
+        arvore_avl(f, x0, 90, modelo, 43, cores=dict.fromkeys(mudaram, DESTAQUE), colunas=colunas,
+                   alturas=mudaram)
+        f.texto(x0, 384, legenda, 14, SUAVE, "start")
+    f.salvar("3-2-alturas.svg")
+
+
+def cascata():
+    f = Figura(860, 860, "A remoção do 12 em uma árvore AVL magra, com duas correções")
+    esquerda = (5, (3, (2, folha(1), None), folha(4)), (7, folha(6), None))
+    corrigido = (10, folha(9), folha(11))
+    paineis = (
+        ("Antes", "o 12 vai sair", (8, esquerda, (11, (10, folha(9), None), folha(12))), {12: VAZIA}),
+        ("Sem o 12", "o 11 chega a −2", (8, esquerda, (11, (10, folha(9), None), None)), {11: DESTAQUE}),
+        ("À direita, no 11", "agora o 8 chega a −2", (8, esquerda, corrigido), {8: DESTAQUE}),
+        ("À direita, no 8", "o 5 é a nova raiz", (5, esquerda[1], (8, esquerda[2], corrigido)), {}),
+    )
+    f.linha(430, 20, 430, 840, "#dccbd0", 1, seta=False)
+    f.linha(20, 430, 840, 430, "#dccbd0", 1, seta=False)
+    for k, (titulo, legenda, modelo, cores) in enumerate(paineis):
+        x0, y0 = 20 + 430 * (k % 2), 430 * (k // 2)
+        f.texto(x0, y0 + 34, titulo, 16, ancora="start", negrito=True)
+        arvore_avl(f, x0, y0 + 86, modelo, 33, 72, 16, cores, list(range(1, 13)))
+        f.texto(x0, y0 + 410, legenda, 14, SUAVE, "start")
+    f.salvar("3-2-cascata.svg")
+
+
 if __name__ == "__main__":
     for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
                      regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos,
-                     tres_ordens, do_meio, fatores, rotacao_simples, rotacao_dupla, quatro_casos):
+                     tres_ordens, do_meio, fatores, rotacao_simples, rotacao_dupla, quatro_casos,
+                     alturas_guardadas, cascata):
         desenhar()
     print("Figuras em", SAIDA)
