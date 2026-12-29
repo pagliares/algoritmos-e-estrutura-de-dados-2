@@ -1,0 +1,329 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 10 · AVL II: os quatro casos"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# AVL II: os quatro casos {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 10
+:::
+
+::: {.secao-livro}
+Livro · seção 3.1
+:::
+
+## Roteiro da aula
+
+- Quando uma rotação não basta
+- A rotação dupla: primeiro alinhar, depois corrigir
+- Os quatro casos e a regra do papel
+- Laboratório: do caso à correção
+- Que altura uma árvore AVL pode ter?
+
+::: {.notes}
+Sugestão de tempo: problema, rotação dupla e os quatro casos, 25 min; visualização, 10 min; previsão no papel e no simulador, 25 min; implementação e laboratório, 25 min; altura máxima e resumo, 15 min. A conta da altura máxima ocupa dois slides, no fim. Se o laboratório atrasar, ela pode abrir a aula 11, que começa justamente pela altura 21 da planilha da filial.
+:::
+
+## Uma rotação não bastou
+
+O 36 entra no lugar do 25. O fator do 52 é −2, como antes:
+
+```python
+raiz = criar_arvore([52, 31, 74, 17, 40, 36])
+print(raiz.dado, fator(raiz))
+raiz = rotacionar_direita(raiz)
+print(raiz.dado, fator(raiz))
+```
+
+```
+52 -2
+31 2
+```
+
+O desequilíbrio só trocou de lado. O que há de diferente entre o 25 e o 36?
+
+::: {.notes}
+Com o 25, o que pesava era a subárvore do 17, por fora, e ela subiu junto com o 31. Com o 36, o que pesa é a subárvore do 40, a do meio. É justamente a que troca de pai na rotação, e ela continua no mesmo nível.
+:::
+
+## Primeiro alinhar, depois corrigir
+
+![](../../livro/figuras/3-1-dupla.svg){.nostretch fig-alt="Três desenhos. Com o 36: a raiz 52 tem fator −2, o 31 tem +1 e o 40 tem −1. Depois da rotação à esquerda no 31: o 40 é o filho esquerdo do 52, com o 31 à esquerda; o 52 ainda tem −2. Depois da rotação à direita no 52: a raiz é o 40, com o 31 e o 52 como filhos." width="80%" fig-align="center"}
+
+O caminho que pesa faz uma curva: 52, 31, 40. A **rotação dupla** desfaz a curva, com uma rotação no 31, e só então corrige o 52.
+
+::: {.notes}
+O 40 era neto do 52 e virou a raiz. Os filhos dele se separam: o 36, menor que 40, fica com o 31. Se houvesse um filho direito, ficaria com o 52. Pergunte onde ficaria o 45.
+:::
+
+## Os quatro casos
+
+| Fator do nó | Fator do filho | Caso | Correção |
+|:---:|:----:|---------|--------------------|
+| −2 | −1 | esquerda-esquerda | à direita, no nó |
+| −2 | +1 | esquerda-direita | à esquerda, no filho; depois à direita, no nó |
+| +2 | +1 | direita-direita | à esquerda, no nó |
+| +2 | −1 | direita-esquerda | à direita, no filho; depois à esquerda, no nó |
+
+O filho é o do lado pesado. Não decore, olhe os **sinais**:
+
+- **iguais:** o caminho é reto, e basta uma rotação simples;
+- **diferentes:** o caminho faz uma curva, e a rotação é dupla, a começar pelo filho.
+
+::: {.notes}
+O caso tem o nome dos dois primeiros passos do caminho que pesa, a partir do nó desequilibrado.
+:::
+
+## No papel: o do meio sobe
+
+![](../../livro/figuras/3-1-quatro-casos.svg){.nostretch fig-alt="Quatro árvores de três nós, com 17, 31 e 40, uma para cada caso. Uma seta leva cada uma à mesma árvore: 31 na raiz, com 17 à esquerda e 40 à direita." width="51%" fig-align="center"}
+
+> Dos três dados, o do **meio** vira a raiz. O menor fica à esquerda, e o maior, à direita.
+
+## No papel, passo a passo
+
+1. Insira o nó como folha.
+2. Suba a partir dele, anotando os fatores, até o primeiro ±2. Se chegar à raiz sem encontrar nenhum, acabou.
+3. A partir desse nó, dê **dois passos** na direção do nó novo. Os lados desses passos são o nome do caso.
+4. Ponha o do meio em cima e pendure de novo as subárvores, na mesma ordem.
+5. Confira os fatores e o percurso em ordem.
+
+Faça agora, no caderno: insira o 70 em `No(52, No(31), No(74, No(63), No(88)))`.
+
+::: {.notes}
+O 63 fica com +1, o 74, com −1, e o 52, com +2. Dois passos na direção do 70: direita e esquerda. Entre 52, 74 e 63, o do meio é o 63. Ele vira a raiz. As subárvores, na ordem, são o 31, um lugar vazio, o 70 e o 88: o 52 fica só com o 31, e o 74 fica com o 70 e o 88.
+:::
+
+## Visualização: entre as duas rotações
+
+Os fatores dos três nós na inserção do 36:
+
+| Momento | 31 | 40 | 52 |
+|---|:-:|:-:|:-:|
+| Depois de inserir o 36 | +1 | −1 | **−2** |
+| Depois da rotação à esquerda, no 31 | 0 | **−2** | **−2** |
+| Depois da rotação à direita, no 52 | 0 | 0 | +1 |
+
+No meio do caminho, há **dois** nós com −2. Algo deu errado?
+
+Acompanhe [no simulador](../../simuladores/rotacoes.html?arvore=esquerda&valor=36&previsao=nao).
+
+::: {.notes}
+Não. A primeira rotação não corrige nada sozinha, só prepara a segunda, que corrige os dois.
+:::
+
+## Os quatro casos, na mesma família
+
+| Árvore | Entra | Fatores do nó e do filho | Caso | Nova raiz |
+|---|:-:|:-:|---|:-:|
+| 52, 31, 74, 17, 40 | 25 | −2 e −1 | esquerda-esquerda | 31 |
+| 52, 31, 74, 17, 40 | 36 | −2 e +1 | esquerda-direita | 40 |
+| 52, 31, 74, 63, 88 | 95 | +2 e +1 | direita-direita | 74 |
+| 52, 31, 74, 63, 88 | 70 | +2 e −1 | direita-esquerda | 63 |
+
+O fator do nó, sozinho, não diz qual é a correção. É preciso olhar também o **filho**.
+
+::: {.notes}
+A primeira coluna traz a ordem de chegada. Tape as duas últimas colunas e peça que a turma as preencha.
+:::
+
+## Previsão: a árvore, no papel
+
+1. Comece sempre de `No(52, No(31, No(17), No(40)), No(74))`. Insira o 8, o 45, o 60 ou o 88, um em cada vez.
+    - Há desequilíbrio? Qual é o caso?
+    - Quem fica na raiz?
+2. Três códigos chegam a uma árvore vazia. Qual é o caso, e como fica a árvore?
+    - 40, 17, 31
+    - 17, 40, 31
+3. O 95 entra em `No(52, No(31), No(74, None, No(88)))`. **Dois** nós ficam com +2. Em qual é a correção? E o outro?
+
+## Conferindo: a árvore
+
+1. As quatro inserções:
+    - 8: esquerda-esquerda, e o **31** vira a raiz.
+    - 45: esquerda-direita, e o **40** vira a raiz, com o 45 à esquerda do 52.
+    - 60 e 88: ninguém passa de ±1, e o 52 continua na raiz.
+2. Esquerda-direita e direita-esquerda. As duas terminam com o **31** na raiz, entre o 17 e o 40.
+3. No **74**, o mais fundo. O 88 sobe, com os filhos 74 e 95. O fator do 52 volta a +1, sem que ninguém mexa nele.
+
+::: {.notes}
+Item 3: a altura do lado direito volta a ser 1, a de antes. É a tabela do fim da aula 9 em ação.
+:::
+
+## Previsão: os programas
+
+O que cada programa imprime?
+
+:::: {.columns}
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+# Programa A
+raiz = criar_arvore([17, 40, 31])
+raiz = rotacionar_esquerda(raiz)
+print(raiz.dado, fator(raiz))
+```
+:::
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+# Programa B
+raiz = criar_arvore([52, 31, 40])
+rotacionar_esquerda(raiz.esquerda)
+raiz = rotacionar_direita(raiz)
+print(listar(em_ordem, raiz))
+```
+:::
+::::
+
+::: {.fragment}
+- **A:** `40 -2`. O caso é direita-esquerda, mas só foi feita a segunda rotação.
+- **B:** `[31, 52]`. A primeira rotação não foi guardada, e o 40 se perdeu.
+:::
+
+::: {.notes}
+As respostas aparecem no próximo clique. No PDF, elas já estão visíveis. No programa B, nenhum erro aparece: só o percurso em ordem mostra o problema.
+:::
+
+## Previsão: no simulador
+
+1. [Abra uma árvore sorteada, com perguntas](../../simuladores/rotacoes.html?arvore=sorteada&semente=3&previsao=passo). O valor pode cair em qualquer caso, inclusive no que não pede correção.
+2. Use **Sortear valor** e **Sortear outra** até acertar uma inserção inteira de cada um dos quatro casos.
+3. Na árvore [Com mais níveis](../../simuladores/rotacoes.html?arvore=fundo&previsao=passo), encontre três valores:
+    - um que peça rotação simples no 17;
+    - um que peça rotação dupla no 17;
+    - um que não peça correção.
+
+::: {.notes}
+Em duplas, trocando os papéis a cada inserção. No item 3, a árvore tem o 8 à esquerda do 17: valores menores que 8 pedem a simples, valores de 9 a 16 pedem a dupla, e qualquer um maior que 17 que não esteja na árvore serve para o último.
+:::
+
+## Implementação: a rotação dupla
+
+```python
+def rotacionar_esquerda_direita(no):
+    no.esquerda = rotacionar_esquerda(no.esquerda)
+    return rotacionar_direita(no)
+
+def rotacionar_direita_esquerda(no):
+    no.direita = rotacionar_direita(no.direita)
+    return rotacionar_esquerda(no)
+```
+
+- O nome segue o do caso e a ordem das rotações.
+- A primeira linha **guarda** o resultado em `no.esquerda`. É a que faltou no programa B.
+
+Veja as duas rotações [no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=class%20No%3A%0A%20%20%20%20def%20__init__%28self%2C%20dado%2C%20esquerda%3DNone%2C%20direita%3DNone%29%3A%0A%20%20%20%20%20%20%20%20self.dado%20%3D%20dado%0A%20%20%20%20%20%20%20%20self.esquerda%20%3D%20esquerda%0A%20%20%20%20%20%20%20%20self.direita%20%3D%20direita%0A%0Adef%20rotacionar_direita%28no%29%3A%0A%20%20%20%20filho%20%3D%20no.esquerda%0A%20%20%20%20no.esquerda%20%3D%20filho.direita%0A%20%20%20%20filho.direita%20%3D%20no%0A%20%20%20%20return%20filho%0A%0Adef%20rotacionar_esquerda%28no%29%3A%0A%20%20%20%20filho%20%3D%20no.direita%0A%20%20%20%20no.direita%20%3D%20filho.esquerda%0A%20%20%20%20filho.esquerda%20%3D%20no%0A%20%20%20%20return%20filho%0A%0Araiz%20%3D%20No%2852%2C%20No%2831%2C%20None%2C%20No%2840%29%29%29%0Araiz.esquerda%20%3D%20rotacionar_esquerda%28raiz.esquerda%29%0Araiz%20%3D%20rotacionar_direita%28raiz%29%0Aprint%28raiz.dado%2C%20raiz.esquerda.dado%2C%20raiz.direita.dado%29&mode=display&py=311), com três nós.
+
+## Implementação: reconhecer o caso {.codigo-compacto}
+
+```python
+def caso(no):
+    if fator(no) < -1:
+        if fator(no.esquerda) > 0:
+            return "esquerda-direita"
+        return "esquerda-esquerda"
+    if fator(no) > 1:
+        if fator(no.direita) < 0:
+            return "direita-esquerda"
+        return "direita-direita"
+    return None
+
+correcoes = {
+    "esquerda-esquerda": rotacionar_direita,
+    "esquerda-direita": rotacionar_esquerda_direita,
+    "direita-direita": rotacionar_esquerda,
+    "direita-esquerda": rotacionar_direita_esquerda,
+}
+raiz = criar_arvore([52, 31, 74, 63, 88, 70])
+raiz = correcoes[caso(raiz)](raiz)
+```
+
+Por que as funções estão no dicionário **sem parênteses**?
+
+::: {.notes}
+Com parênteses, elas seriam chamadas ao criar o dicionário. Sem eles, o dicionário guarda a própria função, que só é chamada na última linha. Se perguntarem do filho com fator 0: depois de uma inserção não acontece. Depois de uma remoção pode acontecer, e fica com a simples.
+:::
+
+## No laboratório
+
+1. Programe as rotações duplas, `caso` e `correcoes`. Confira que as ordens 40 31 17, 40 17 31, 17 31 40 e 17 40 31 dão a mesma árvore.
+2. Insira as letras de MERCADO em uma AVL vazia, **no papel**. Quantas correções há, e de que casos? Confira com `eh_avl`.
+3. Parta das duas árvores de cinco códigos e insira cada número de 1 a 99. Conte quantas vezes cada caso aparece.
+4. Escreva `dupla_direta(no)`, que faz o caso esquerda-direita sem chamar as rotações simples.
+5. **Desafio, para casa:** escreva `avl_magra(h)`, a AVL de altura `h` com o mínimo de nós.
+
+::: {.notes}
+Item 1: etapas 4 e 5 da parte 2 da seção 3.1. Item 2: três correções. O A pede uma simples no E (esquerda-esquerda), o D pede uma dupla no M (esquerda-direita), e o O pede uma dupla no M (direita-esquerda). A altura final é 2. Item 3: 29, 19, 24 e 20 vezes, na ordem da tabela dos casos, e 96 sem correção. Soluções dos itens 2, 4 e 5 nos exercícios 1, 3 e 4. O item 5 usa minimo_de_nos, do próximo slide.
+:::
+
+## Que altura uma AVL pode ter?
+
+Em vez de fixar n, fixe a altura e conte o **mínimo de nós**. Um lado tem altura h − 1. O outro, a menor que a regra aceita: h − 2.
+
+```python
+def minimo_de_nos(h):
+    if h < 0:
+        return 0
+    if h == 0:
+        return 1
+    return 1 + minimo_de_nos(h - 1) + minimo_de_nos(h - 2)
+
+print([minimo_de_nos(h) for h in range(10)])
+```
+
+```
+[1, 2, 4, 7, 12, 20, 33, 54, 88, 143]
+```
+
+Com 50 nós, que altura uma AVL pode ter, no máximo?
+
+::: {.notes}
+Altura 6: ela pede pelo menos 33 nós, e a altura 7 já pediria 54. A soma dos dois anteriores lembra Fibonacci: os números crescem depressa, e por isso a altura cresce devagar. Este slide e o seguinte podem abrir a aula 11, se faltar tempo.
+:::
+
+## A garantia da AVL
+
+| Nós | Menor altura | Maior altura da AVL | Maior altura da comum |
+|--:|:-:|:-:|--:|
+| 7 | 2 | 3 | 6 |
+| 1000 | 9 | 13 | 999 |
+| 50 000 | 15 | 21 | 49 999 |
+| 1 000 000 | 19 | 27 | 999 999 |
+
+Dá para provar que a altura não passa de cerca de 1,44 · log₂ n. Ela é **O(log n)**, seja qual for a ordem de chegada.
+
+O preço de cada peça:
+
+- rotação simples ou dupla: O(1);
+- `fator`, com a `altura` recursiva: **O(n)**.
+
+::: {.notes}
+A segunda linha do preço é o problema que sobra: medir custa mais do que corrigir. A aula 11 guarda a altura no nó.
+:::
+
+## Resumo
+
+- Sinais iguais no nó e no filho: rotação **simples**. Sinais diferentes: **dupla**, a começar pelo filho.
+- No papel, entre o nó, o filho e o neto, o **do meio** sobe.
+- Com vários ±2, corrija o mais fundo. Os de cima voltam ao que eram.
+- A altura de uma AVL é O(log n), em qualquer ordem de chegada.
+
+Falta uma parte: nós encontramos o nó e escolhemos a correção.
+
+Na próxima aula: a **inserção** faz isso sozinha.
+
+**Para estudar:** parte 2 da [seção 3.1 do livro](../../livro/3-1-avl-rotacoes.qmd).

@@ -1,0 +1,326 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 13 · Árvores rubro-negras"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Árvores rubro-negras {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 13
+:::
+
+::: {.secao-livro}
+Livro · seção 3.3
+:::
+
+## Roteiro da aula
+
+- Três regras de cor no lugar das alturas
+- Por que as cores garantem o equilíbrio
+- Inserir no papel: olhe a cor do tio
+- Laboratório: conferir as árvores do caderno
+- AVL ou rubro-negra?
+
+::: {.notes}
+Sugestão de tempo: regras e equilíbrio, 20 min; inserção e visualização, 25 min; previsão no papel e no simulador, 25 min; conferidor e laboratório, 20 min; comparação e resumo, 10 min. A inserção é só no papel, sem código. Leve lápis ou giz vermelho; sem ele, círculo simples para o vermelho e círculo duplo para o preto.
+:::
+
+## O dicionário ordenado do Java
+
+A AVL garante O(log n). Mas o `TreeMap`, do Java, e o núcleo do Linux usam **outra** árvore de busca balanceada.
+
+| | AVL | Rubro-negra |
+|---|---|---|
+| O que o nó guarda | a altura | uma **cor** |
+| O que é exigido | alturas que diferem em até 1 | regras de cor |
+
+Ela é mais **tolerante**: aceita um pouco mais de desequilíbrio para corrigir menos.
+
+Quantas rotações uma remoção na AVL pode pedir, no pior caso?
+
+::: {.notes}
+Até uma correção em cada nível, como vimos na aula 12. Na rubro-negra, são no máximo três rotações, seja qual for o tamanho da árvore. É o principal argumento a favor dela.
+:::
+
+## As três regras
+
+Uma árvore rubro-negra é uma árvore de busca em que cada nó é vermelho ou preto, e:
+
+1. A raiz é **preta**.
+2. Um nó vermelho **não tem filho vermelho**.
+3. Todo caminho da raiz até um **lugar vazio** passa pela mesma quantidade de nós pretos.
+
+Um lugar vazio é onde está um `None`. Ele conta como preto nas regras, mas não entra na soma.
+
+A quantidade da regra 3 é a **altura negra** da árvore.
+
+::: {.notes}
+Um lugar vazio não fica só abaixo das folhas. Um nó com um só filho também tem um, e o caminho que termina ali conta. É o erro mais comum ao conferir a regra 3.
+:::
+
+## Duas árvores rubro-negras
+
+![](../../livro/figuras/3-3-regras.svg){.nostretch fig-alt="Duas árvores rubro-negras. Na primeira, a raiz 52 é preta; o 31 é vermelho, com os filhos pretos 17 e 40; o 74 é preto, com os filhos vermelhos 63 e 88; o 25 e o 36 são vermelhos. Na segunda, a raiz 31 é preta; o 17 é preto; o 74 é vermelho, com os filhos pretos 52 e 88; o 63 é vermelho." width="78%" fig-align="center"}
+
+Siga três caminhos em cada uma. Quantos pretos há? E que fator tem o 31 da segunda?
+
+::: {.notes}
+Dois pretos em todo caminho, nas duas. Inclua o lugar vazio à esquerda do 52, na segunda. O 31 tem fator +2: a árvore é rubro-negra e não é AVL.
+:::
+
+## Por que a árvore fica baixa
+
+Todo caminho tem *p* pretos. O que varia são os vermelhos:
+
+- o caminho **mais curto** possível só tem pretos: *p* nós;
+- o **mais longo** possível alterna preto e vermelho: 2*p* nós.
+
+> Nenhum caminho tem mais que o **dobro** de nós de outro.
+
+Os *p* primeiros níveis estão cheios. A altura não passa de 2 · log₂(n + 1) − 1, que é **O(log n)**.
+
+Qual das regras impede um caminho com 2*p* + 1 nós?
+
+::: {.notes}
+A regra 2: com p pretos e a raiz preta, cabe no máximo um vermelho depois de cada preto. Para a conta da altura, os p primeiros níveis cheios dão pelo menos 2^p − 1 nós, e então p não passa de log₂(n + 1).
+:::
+
+## De que cor é o nó novo?
+
+Ele entra como folha, como em toda árvore de busca. Que regra cada cor pode quebrar?
+
+::: {.fragment}
+- **Preto:** os caminhos que passam por ele ganham um preto. Quebra a regra 3, e o problema envolve a árvore inteira.
+- **Vermelho:** a contagem não muda. Só a regra 2 pode quebrar, e só se o **pai** for vermelho.
+
+Por isso, o nó novo é sempre **vermelho**. Se ele é a raiz, passa a preto. Se o pai é preto, acabou. Se o pai é vermelho, olhe o **tio**.
+:::
+
+::: {.notes}
+Dê um minuto para a pergunta antes de avançar. Se o pai é vermelho, ele não é a raiz. Então existe um avô, e o avô é preto. O tio é o outro filho do avô.
+:::
+
+## Tio vermelho: recolorir
+
+![](../../livro/figuras/3-3-tio.svg){.nostretch fig-alt="Dois desenhos. Tio vermelho: o 25 chega à direita do 17, que é vermelho; o avô é o 31, preto, e o tio é o 40, vermelho. Recolorir: o 17 e o 40 passaram a preto, e o 31, a vermelho; nenhum nó mudou de lugar." style="width:70%; aspect-ratio:860/390; object-fit:cover; object-position:top;" fig-align="center"}
+
+O pai e o tio ficam pretos, e o avô, vermelho. A contagem de pretos continua igual.
+
+Mas o avô agora é vermelho. O que pode acontecer **acima** dele?
+
+::: {.notes}
+O pai do avô pode ser vermelho. Trate o avô como se fosse o nó novo e repita a análise dois níveis acima. No desenho, o pai do 31 é o 52, preto, e acabou.
+:::
+
+## Tio preto, ou lugar vazio: girar
+
+![](../../livro/figuras/3-3-tio.svg){.nostretch fig-alt="Dois desenhos. Tio preto: o 88 chega à direita do 74, que é vermelho; o avô é o 52, preto, e o lugar do tio está vazio. Girar: o 74, preto, ficou no lugar do 52, com os filhos vermelhos 52 e 88." style="width:70%; aspect-ratio:860/390; object-fit:cover; object-position:bottom;" fig-align="center"}
+
+É a correção da AVL: caminho reto, simples; com curva, dupla.
+
+O **do meio sobe** e fica preto. Os outros dois ficam vermelhos. A inserção **termina**.
+
+::: {.notes}
+Quem está no alto da subárvore era preto e continua preto. Nada muda para os nós de cima.
+:::
+
+## No papel, passo a passo
+
+1. Insira o nó como folha, de **vermelho**.
+2. Se ele é a raiz, pinte-o de preto. Acabou.
+3. Se o pai é preto, acabou.
+4. Se o tio é **vermelho**, pinte o pai e o tio de preto e o avô de vermelho. Volte ao passo 2, com o avô no papel do nó.
+5. Se o tio é **preto ou não existe**, ponha o do meio no lugar do avô, de preto, com os outros dois de vermelho. Pendure de novo as subárvores. Acabou.
+6. Confira as três regras e o percurso em ordem.
+
+::: {.notes}
+Peça que copiem este roteiro no caderno: ele vai ser usado até o fim da aula e na prova.
+:::
+
+## Visualização: chega o 95
+
+![](../../livro/figuras/3-3-cascata.svg){.nostretch fig-alt="Dois desenhos. Antes: a raiz 31 é preta, com o 17, preto, à esquerda e o 52, vermelho, à direita; o 52 tem os filhos pretos 40 e 74, e o 74 tem os filhos vermelhos 63 e 88. Chega o 95, vermelho, à direita do 88: o pai é o 88, o tio é o 63, vermelho, e o avô é o 74." style="width:78%; aspect-ratio:860/430; object-fit:cover; object-position:top;" fig-align="center"}
+
+Pai vermelho e tio vermelho. Faça a correção no caderno. A inserção acabou?
+
+::: {.notes}
+Não acabou. Depois de recolorir, o 74 é vermelho, e o pai dele, o 52, também é.
+:::
+
+## O problema sobe dois níveis
+
+![](../../livro/figuras/3-3-cascata.svg){.nostretch fig-alt="Dois desenhos. Recolorido: o 63 e o 88 são pretos, e o 74 é vermelho; o pai do 74 é o 52, vermelho, o avô é o 31, e o tio é o 17, preto. Depois da rotação à esquerda no 31: a raiz 52 é preta, com os filhos vermelhos 31 e 74; o 31 tem os filhos pretos 17 e 40, e o 74, os filhos pretos 63 e 88; o 95 é vermelho." style="width:78%; aspect-ratio:860/430; object-fit:cover; object-position:bottom;" fig-align="center"}
+
+Agora o nó é o 74, e o tio, o 17, é preto: girar. Veja [no simulador](../../simuladores/rubro-negra.html?arvore=crescente&valor=95&previsao=nao).
+
+::: {.notes}
+Um tio preto que é um nó de verdade só aparece depois de recolorir. Quando o nó acabou de entrar, o tio preto é sempre um lugar vazio. No simulador, mostre a linha dos pretos em cada caminho: os números são iguais em todos os passos.
+:::
+
+## A ordem crescente, do começo
+
+| Chega | Pai | Tio | Correção | Raiz |
+|:--:|:-----:|:-----:|--------------|:--:|
+| 17 | | | pintar a raiz de preto | 17 |
+| 31 | 17, preto | | | 17 |
+| 40 | 31, vermelho | vazio | rotação à esquerda, no 17 | 31 |
+| 52 | 40, vermelho | 17, vermelho | recolorir; pintar a raiz de preto | 31 |
+| 63 | 52, vermelho | vazio | rotação à esquerda, no 40 | 31 |
+| 74 | 63, vermelho | 40, vermelho | recolorir | 31 |
+| 88 | 74, vermelho | vazio | rotação à esquerda, no 63 | 31 |
+
+Com esses sete códigos, a AVL fez quatro rotações e ficou com altura 2. E a rubro-negra?
+
+::: {.notes}
+Três rotações e altura 3: trabalhou menos e aceitou uma árvore mais alta. Faça até o 52 no quadro e deixe o resto para casa, se o tempo apertar. Quando a raiz volta a preto, com o 52, todos os caminhos ganham um preto ao mesmo tempo: é a única forma de a altura negra aumentar.
+:::
+
+## Previsão: as regras
+
+Quais são rubro-negras? Nas outras, que regra foi quebrada?
+
+```{.python code-line-numbers="false"}
+a = preto(52, vermelho(31, preto(17), preto(40)), preto(74))
+b = preto(52, preto(31, vermelho(17)), vermelho(74))
+c = preto(52, vermelho(31, vermelho(17)), preto(74))
+d = preto(52, vermelho(31, preto(17)), preto(74))
+```
+
+::: {.fragment}
+- **`a`** é rubro-negra, com altura negra 2.
+- **`b`** quebra a regra 3: dois pretos pela esquerda e só um pela direita.
+- **`c`** quebra a regra 2, no 31 e no 17, e também a regra 3.
+- **`d`** quebra a regra 3, no lugar vazio à **direita do 31**.
+:::
+
+::: {.notes}
+As respostas aparecem no próximo clique. No PDF, elas já estão visíveis. A escrita é preto(dado, esquerda, direita). A d é a que mais engana: o 31 só tem filho à esquerda, e o caminho que termina à direita dele tem um só preto.
+:::
+
+## Previsão: as inserções, no papel
+
+1. Comece sempre da primeira árvore da figura, com nove códigos. Insira o 45, o 95, o 20 ou o 33, um em cada vez.
+    - Qual é a cor do pai? E a do tio?
+    - Qual é a correção?
+2. Um caminho da raiz até um lugar vazio tem 4 nós. Outro caminho da mesma árvore pode ter 9 nós? E 8?
+3. Todos os nós de uma árvore são pretos. Que forma ela tem?
+4. Em uma inserção, quantas vezes a correção pode recolorir? E quantas rotações pode fazer?
+
+::: {.notes}
+Deixe a primeira árvore desenhada no quadro: 52 preto; 31 vermelho e 74 preto; 17 e 40 pretos; 63 e 88 vermelhos; 25 à direita do 17 e 36 à esquerda do 40, vermelhos.
+:::
+
+## Conferindo: as inserções
+
+1. As quatro inserções:
+    - 45: pai preto, o 40. Nenhuma correção.
+    - 95: pai e tio vermelhos. Recolorir: 63 e 88 pretos, 74 vermelho.
+    - 20: tio vazio e caminho com curva. Rotação **dupla**: o 20 fica no lugar do 17.
+    - 33: tio vazio e caminho reto. Rotação **simples**: o 36 fica no lugar do 40.
+2. Com 9, não: o dobro de 4 é 8. Com **8**, pode.
+3. **Cheia**: sem vermelhos, todos os caminhos têm o mesmo tamanho.
+4. Recolorir, até uma vez a cada dois níveis. Rotações, **no máximo duas**, que são uma dupla.
+
+::: {.notes}
+Item 1, com o 95: o pai do 74 é o 52, preto, e por isso acabou. Item 2: o caminho de 4 seria todo preto, e o de 8 alternaria as cores.
+:::
+
+## Previsão: no simulador
+
+1. [Abra uma árvore sorteada, com perguntas](../../simuladores/rubro-negra.html?arvore=sorteada&semente=4&previsao=passo). Diga que regra foi quebrada, qual é a correção, o que falta depois de recolorir e quem sobe.
+2. Use **Sortear valor** e **Sortear outra** até acertar uma inserção inteira de cada tipo: só recolorir, rotação simples e rotação dupla.
+3. Na árvore [Com mais níveis](../../simuladores/rubro-negra.html?arvore=cheia&valor=5&previsao=passo), insira o 5. Quantas vezes é preciso recolorir? O que acontece com a raiz?
+
+::: {.notes}
+Em duplas, com o roteiro do papel ao lado. Item 3: duas vezes. A segunda deixa a raiz vermelha, e ela volta a preto. A altura negra aumenta em 1.
+:::
+
+## Um conferidor para o caderno {.codigo-compacto}
+
+```python
+def altura_negra(no):
+    if no is None:
+        return 0
+    esquerda = altura_negra(no.esquerda)
+    direita = altura_negra(no.direita)
+    assert esquerda == direita, f"pretos diferentes abaixo do {no.dado}"
+    if no.cor == "preto":
+        return esquerda + 1
+    for filho in [no.esquerda, no.direita]:
+        if filho is not None:
+            assert filho.cor == "preto", f"{no.dado} e {filho.dado} são vermelhos"
+    return esquerda
+
+def conferir_rn(raiz):
+    assert eh_de_busca(raiz), "fora da regra de ordem"
+    assert raiz is None or raiz.cor == "preto", "a raiz é vermelha"
+    return altura_negra(raiz)
+```
+
+O nó é o de sempre, com o atributo `cor`. A função `buscar` precisa mudar?
+
+::: {.notes}
+Não. A busca não olha a cor, que só interessa a quem insere ou remove. A classe NoRN e as funções preto e vermelho estão na etapa 4 da seção 3.3. Aponte a pós-ordem, como em conferir, da aula 11.
+:::
+
+## No laboratório
+
+1. Copie do livro `NoRN`, `preto`, `vermelho` e o conferidor. Escreva as árvores `a`, `b`, `c` e `d` e confira as suas respostas.
+2. Insira MERCADO em uma rubro-negra vazia, **no papel**. Escreva a árvore final e chame `conferir_rn`.
+3. Faça o mesmo com 17, 31, 52, 74, 88 e 63. Compare com `criar_avl`.
+4. Pinte a árvore `No(52, No(31, No(17), No(40)), No(74))`. Há mais de um jeito?
+5. **Desafio:** escreva `pintar(no)`, que transforma uma AVL em rubro-negra.
+
+::: {.notes}
+Pergunte se passar no conferidor prova que a inserção está certa. Não prova: os mesmos dados formam várias rubro-negras. Para saber se é a que os passos produzem, compare com o simulador ou com o livro. Item 2: recolorir duas vezes, com o C e com o D, e uma rotação, com o A; altura 3. Item 3: a segunda árvore da figura, com altura 3; a AVL tem o 52 na raiz e altura 2. Item 4: dois jeitos. Item 5: vermelho se a altura do nó é par e a do pai é ímpar. Soluções dos itens 2, 3, 4 e 5 nos exercícios 1, 2, 3 e 6. Os itens 4 e 5 podem ir para casa.
+:::
+
+## AVL ou rubro-negra?
+
+50 mil inserções e a remoção de tudo, em ordem sorteada (RN: rubro-negra):
+
+| | AVL, em ordem | RN, em ordem | AVL, embaralhados | RN, embaralhados |
+|-----------------|-------:|--------:|-------:|--------:|
+| Rotações ao inserir | 49 984 | 49 971 | 35 150 | 29 154 |
+| Comparações na busca, média | 14,7 | 15,1 | 15,0 | 15,0 |
+| Comparações na busca, máximo | 16 | **29** | 19 | 19 |
+| Rotações ao remover tudo | 12 810 | 13 352 | 18 658 | 18 865 |
+| Rotações em uma remoção, máximo | 5 | **3** | 6 | **3** |
+
+- Muito mais buscas do que mudanças: a **AVL** é um pouco melhor.
+- Mudanças o tempo todo: a **rubro-negra** é um pouco melhor.
+
+::: {.notes}
+As duas são O(log n) em tudo, e a escolha raramente decide o desempenho de um programa. Uma rotação dupla conta como duas. Os números vêm de scripts/medir_rubro_negra.py, que traz a rubro-negra completa, com remoção. A remoção só é citada nesta disciplina.
+:::
+
+## Resumo
+
+- As três regras de cor garantem altura O(log n).
+- O nó novo entra **vermelho**. Se o pai também é, olhe o tio.
+- Tio vermelho: **recolorir**, e o problema pode subir. Tio preto ou vazio: **girar**, e acabou.
+- No máximo duas rotações por inserção e três por remoção.
+
+Junte cada preto com os filhos vermelhos em uma caixa. Em que nível ficam as de baixo?
+
+Na próxima aula: nós com vários códigos, as **árvores B**.
+
+**Para estudar:** [seção 3.3 do livro](../../livro/3-3-rubro-negras.qmd).
+
+::: {.notes}
+A pergunta das caixas: todas ficam no mesmo nível, porque cada caixa tem exatamente um preto. É a ponte para a aula 14.
+:::

@@ -13,7 +13,7 @@ Rotações duplas; reconhecer o caso no papel.
 
 - Livro: [seção 3.1, AVL: equilíbrio e rotações](../../livro/3-1-avl-rotacoes.qmd)
 - [Simulador de rotações](../../simuladores/rotacoes.html)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-10-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas
