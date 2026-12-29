@@ -13,7 +13,7 @@ Nós com várias chaves; busca e divisão de nó; discos e índices de bancos de
 
 - Livro: [seção 3.4, Árvores B](../../livro/3-4-arvores-b.qmd)
 - [Simulador de inserção em árvore B](../../simuladores/arvore-b.html)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-14-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas

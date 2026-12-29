@@ -1,0 +1,403 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 09 · AVL I: equilíbrio e rotações"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# AVL I: equilíbrio e rotações {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 09
+:::
+
+::: {.secao-livro}
+Livro · seção 3.1
+:::
+
+## Roteiro da aula
+
+- Medir o desequilíbrio: o fator de balanceamento
+- O que uma inserção pode estragar
+- A rotação: um nó sobe, outro desce
+- `rotacionar_direita` e `rotacionar_esquerda`
+- Laboratório: medir, girar e conferir
+
+::: {.notes}
+Sugestão de tempo: problema, fator e rotação, 30 min; visualização e código das rotações, 15 min; previsão no papel e no simulador, 25 min; laboratório, 20 min; custo e resumo, 10 min.
+:::
+
+## A árvore precisa se corrigir
+
+No fim da aula 8, `montar` criou uma árvore de mil códigos com altura 9. Depois chegaram cem produtos, com códigos em sequência, e a altura foi para **109**.
+
+Reconstruir a árvore inteira resolve. Por que não fazer isso a cada inserção?
+
+::: {.fragment}
+A **árvore AVL** percebe que um lado cresceu demais e se corrige ali mesmo, mudando poucas referências. São duas perguntas:
+
+- Como **medir** o desequilíbrio?
+- Como **corrigir** sem estragar a ordem?
+:::
+
+::: {.notes}
+Reconstruir custa O(n), e a inserção em uma árvore baixa custa O(log n). Com mil códigos, seriam mil nós mexidos para acrescentar um. A AVL foi publicada em 1962 por Georgy Adelson-Velsky e Evgenii Landis, e o nome vem das iniciais dos sobrenomes.
+:::
+
+## O fator de balanceamento
+
+> fator = altura da **direita** − altura da **esquerda**
+
+| Fator | O que significa |
+|:-:|---|
+| −1 | a esquerda é um nível mais alta |
+| 0 | os dois lados têm a mesma altura |
+| +1 | a direita é um nível mais alta |
+| −2 ou menos, +2 ou mais | o nó está **desequilibrado** |
+
+O sinal segue a reta numérica: negativo pende para a esquerda.
+
+Muitos livros fazem a conta contrária. Os casos são os mesmos, com os sinais trocados.
+
+::: {.notes}
+Lembre que a altura da árvore vazia é −1. Assim, um nó só com filho direito, que é folha, tem fator 0 − (−1) = +1. Avise de novo sobre o sinal quando alguém trouxer um vídeo ou outro material.
+:::
+
+## Quais destas são AVL?
+
+![](../../livro/figuras/3-1-fatores.svg){.nostretch fig-alt="Duas árvores de busca, com o fator ao lado de cada nó. A primeira é AVL: todos os fatores são −1, 0 ou +1. A segunda não é: a raiz 52 tem fator 0, mas o 31 tem −2 e o 74 tem +2." width="78%" fig-align="center"}
+
+Uma **árvore AVL** é uma árvore de busca em que o fator de **todos** os nós é −1, 0 ou +1.
+
+::: {.notes}
+A palavra importante é "todos". Na segunda, a raiz tem fator 0, porque os dois lados têm a mesma altura, e mesmo assim a árvore não serve. A primeira é a árvore do capítulo 2, que já era AVL por sorte da ordem de chegada.
+:::
+
+## O que uma inserção pode estragar
+
+O nó novo é sempre uma folha.
+
+- Que nós podem mudar de fator? Só os do **caminho** até a raiz.
+- Quanto muda? A altura de um lado aumenta no máximo 1. O pior que aparece é **−2** ou **+2**.
+
+Por isso, a conferência começa no pai do nó novo e **sobe**. A correção é no primeiro ±2: o desequilibrado **mais fundo**.
+
+::: {.notes}
+Faça a primeira pergunta e deixe a turma responder antes de ler o resto. Os outros nós não têm nada de novo abaixo deles. O motivo de bastar corrigir um só nó aparece no slide de custo.
+:::
+
+## A rotação à direita
+
+![](../../livro/figuras/3-1-simples.svg){.nostretch fig-alt="Antes: a raiz 52 tem fator −2, com o 31 à esquerda, de fator −1, e o 74 à direita. O 31 tem os filhos 17 e 40, e o 25 é filho direito do 17. Depois: a raiz é o 31. À esquerda dele estão o 17 e o 25; à direita, o 52, com os filhos 40 e 74." width="74%" fig-align="center"}
+
+O 52 ficou com −2. O 31 **sobe**, e o 52 **desce** para a direita dele. A direção da rotação é a de quem desce.
+
+## Para onde vai o 40?
+
+O 31 já tinha um filho à direita, e esse lugar agora é do 52.
+
+- O 40 estava à direita do 31 e à esquerda do 52. Portanto, está **entre** os dois.
+- À esquerda do 52 ficou um lugar vago, o que era do 31. Ali o 40 continua maior que 31 e menor que 52.
+
+O percurso em ordem é o mesmo antes e depois: 17, 25, 31, 40, 52, 74.
+
+> A rotação muda a **forma** e preserva a **ordem**.
+
+Se o 40 tivesse mil descendentes, o que mudaria?
+
+::: {.notes}
+Nada. Eles também estão entre 31 e 52 e vão junto, presos a uma só referência. É o item 3 da previsão no papel da seção 3.1.
+:::
+
+## Implementação: as duas rotações
+
+:::: {.columns}
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+def rotacionar_direita(no):
+    filho = no.esquerda
+    no.esquerda = filho.direita
+    filho.direita = no
+    return filho
+```
+:::
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+def rotacionar_esquerda(no):
+    filho = no.direita
+    no.direita = filho.esquerda
+    filho.esquerda = no
+    return filho
+```
+:::
+::::
+
+1. `filho` é quem vai subir.
+2. O nó adota a subárvore do meio.
+3. O nó passa a ser filho de quem era seu filho.
+4. A função devolve a **nova raiz** da subárvore, como `inserir` e `remover`.
+
+O que acontece se a terceira linha vier antes da segunda? [Veja no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=class%20No%3A%0A%20%20%20%20def%20__init__%28self%2C%20dado%2C%20esquerda%3DNone%2C%20direita%3DNone%29%3A%0A%20%20%20%20%20%20%20%20self.dado%20%3D%20dado%0A%20%20%20%20%20%20%20%20self.esquerda%20%3D%20esquerda%0A%20%20%20%20%20%20%20%20self.direita%20%3D%20direita%0A%0Adef%20rotacionar_direita%28no%29%3A%0A%20%20%20%20filho%20%3D%20no.esquerda%0A%20%20%20%20no.esquerda%20%3D%20filho.direita%0A%20%20%20%20filho.direita%20%3D%20no%0A%20%20%20%20return%20filho%0A%0Araiz%20%3D%20No%2852%2C%20No%2831%2C%20No%2817%29%2C%20No%2840%29%29%2C%20No%2874%29%29%0Araiz%20%3D%20rotacionar_direita%28raiz%29%0Aprint%28raiz.dado%2C%20raiz.direita.dado%2C%20raiz.direita.esquerda.dado%29&mode=display&py=311).
+
+::: {.notes}
+A referência à subárvore do meio se perde: filho.direita já seria o próprio nó, e no.esquerda = filho.direita faria o nó apontar para si mesmo. As duas funções são o espelho uma da outra.
+:::
+
+## Visualização: da folha à correção
+
+O 25 acabou de entrar. Os fatores são conferidos de baixo para cima:
+
+| Nó | Altura da direita | Altura da esquerda | Fator |
+|:-:|:-:|:-:|:-:|
+| 17 | 0 | −1 | +1 |
+| 31 | 0 | 1 | −1 |
+| 52 | 0 | 2 | **−2** |
+
+O 52 recebe a rotação à direita. Quais são os fatores do 17, do 52 e do 31 depois dela?
+
+Confira [no simulador](../../simuladores/rotacoes.html?arvore=esquerda&valor=25&previsao=nao).
+
+::: {.notes}
+O 17 continua com +1, o 52 fica com 0 e o 31 fica com 0. No simulador, o ? marca os fatores ainda não conferidos. No último passo, compare a linha Em ordem com a dos passos anteriores.
+:::
+
+## A ordem crescente, agora com correções
+
+| Chega | Nó com fator +2 | Quem sobe | Altura depois |
+|:-:|:-:|:-:|:-:|
+| 17 | | | 0 |
+| 31 | | | 1 |
+| 40 | 17 | 31 | 1 |
+| 52 | | | 2 |
+| 63 | 40 | 52 | 2 |
+| 74 | 31 | 52 | 2 |
+| 88 | 63 | 74 | 2 |
+
+Na aula 8, esses códigos formaram uma lista de altura 6. Com quatro rotações à esquerda, a árvore termina cheia, com o 52 na raiz.
+
+::: {.notes}
+Construa a tabela no quadro, com um desenho por linha, e pare no 74: ali o 52 sobe para a raiz e o 40 troca de pai. Se o tempo apertar, faça até o 74 e deixe o 88 para casa.
+:::
+
+## Previsão: a árvore, no papel
+
+1. Calcule o fator de cada nó. Quais são AVL?
+
+```{.python code-line-numbers="false"}
+a = No(52, No(31, No(17, None, No(25)), No(40)), No(74))
+b = No(17, None, No(31, None, No(40)))
+c = No(52, No(31, No(17)), No(74, None, No(88)))
+```
+
+2. O 95 entra na árvore `No(52, No(31), No(74, No(63), No(88)))`.
+    - Que nó fica desequilibrado?
+    - Qual é a rotação?
+    - Onde fica o 63?
+
+## Conferindo: a árvore
+
+1. Só a **`c`** é AVL.
+    - Em `a`, o 17 tem +1, o 31 tem −1 e o 52 tem **−2**.
+    - Em `b`, o 31 tem +1 e o 17 tem **+2**.
+    - Em `c`, o 31 tem −1, o 74 tem +1 e o 52 tem 0.
+2. O **52**, com +2. A rotação é à esquerda, nele. O 74 vira a raiz, o 52 desce para a esquerda dele, e o **63** passa a ser o filho direito do 52.
+
+Quantos nós trocaram de pai no item 2?
+
+::: {.notes}
+O 52 e o 63 trocaram de pai, e o 74 ficou sem nenhum. O 31, o 88 e o 95 nem perceberam.
+:::
+
+## Previsão: os programas {.codigo-compacto}
+
+Todos começam com `t = No(52, No(31, No(17), No(40)), No(74))`.
+
+:::: {.columns}
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+# Programa A
+rotacionar_direita(t)
+print(listar(em_ordem, t))
+```
+
+```{.python code-line-numbers="false"}
+# Programa B
+r = rotacionar_direita(t)
+r = rotacionar_esquerda(r)
+print(r.dado, r.esquerda.dado)
+```
+:::
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+# Programa C
+try:
+    f = t.direita
+    t.direita = rotacionar_direita(f)
+except AttributeError:
+    print("erro no", t.direita.dado)
+```
+
+```{.python code-line-numbers="false"}
+# Programa D
+def misterio(raiz):
+    while raiz.esquerda is not None:
+        raiz = rotacionar_direita(raiz)
+    return raiz
+
+r = misterio(t)
+print(r.dado, altura(r))
+```
+:::
+::::
+
+## Conferindo: os programas
+
+- **A:** `[40, 52, 74]`. O resultado não foi guardado. O nome `t` continua no 52, que desceu.
+- **B:** `52 31`. A segunda rotação desfaz a primeira.
+- **C:** `erro no 74`. O 74 não tem filho esquerdo, e ninguém pode subir.
+- **D:** `17 3`. Cada rotação faz subir um dado menor, até o mínimo. A altura era 2 e virou 3.
+
+No programa D, a rotação **piorou** a árvore. Ela preserva a ordem sempre, mas só melhora a forma na hora certa.
+
+::: {.notes}
+Programa C: filho é None, e filho.direita causa o erro antes de qualquer mudança. Um nó com fator −2 sempre tem filho esquerdo, e por isso a correção nunca cai nesse caso.
+:::
+
+## Previsão: no simulador
+
+1. [Insira o 95, com perguntas](../../simuladores/rotacoes.html?arvore=direita&valor=95&previsao=passo). Diga o fator de cada nó, o caso, a rotação e quem muda de lugar.
+2. Insira o 8 na árvore [Pesada à esquerda](../../simuladores/rotacoes.html?arvore=esquerda&valor=8&previsao=passo).
+3. Insira o 20 nessa mesma árvore. Alguém precisa de correção?
+
+O nome do **caso** são os dois lados do caminho que pesa. Em **direita-direita**, o nó pende para a direita, e o filho desse lado também.
+
+::: {.notes}
+Em duplas: um responde e o outro confere no papel. No item 3, sim: o 20 entra à direita do 17, e o 52 vai a −2, como com o 25. Quem sortear outros valores pode cair em um caso com rotação dupla, que é o assunto da aula 10.
+:::
+
+## Implementação: medir o fator
+
+```python
+def fator(no):
+    return altura(no.direita) - altura(no.esquerda)
+
+def equilibrada(no):
+    if no is None:
+        return True
+    if abs(fator(no)) > 1:
+        return False
+    return equilibrada(no.esquerda) and equilibrada(no.direita)
+
+def eh_avl(raiz):
+    return eh_de_busca(raiz) and equilibrada(raiz)
+```
+
+A função `altura` é a da aula 5, e `eh_de_busca` está na seção 2.1.
+
+Quantos nós `fator` visita para responder sobre a raiz?
+
+::: {.notes}
+Quase todos: altura percorre as duas subárvores inteiras. Serve para estudar e testar, mas não para usar a cada inserção. A aula 11 resolve isso guardando a altura no nó.
+:::
+
+## Guarde a nova raiz no lugar certo
+
+O nó desequilibrado nem sempre é a raiz. Aqui, é o 74:
+
+```python
+raiz = criar_arvore([52, 31, 74, 17, 40, 88, 95])
+print(fator(raiz), fator(raiz.direita))
+raiz.direita = rotacionar_esquerda(raiz.direita)
+print(fator(raiz), raiz.direita.dado, eh_avl(raiz))
+```
+
+```
+1 2
+0 88 True
+```
+
+A rotação não sabe quem é o pai. Ela devolve quem subiu, e **quem chamou guarda**: em `raiz` ou no lado certo do pai.
+
+O que some da árvore se a terceira linha não guardar o resultado?
+
+::: {.notes}
+O 88 e o 95. O 52 continuaria apontando para o 74, que desceu e ficou sem filhos.
+:::
+
+## No laboratório
+
+1. Programe `fator`, `equilibrada`, `eh_avl` e as duas rotações. Confira as árvores `a`, `b` e `c` da previsão.
+2. Insira 17, 31, 40, 52, 63, 74 e 88, um por vez, e corrija com rotações até obter a árvore cheia. Confira com `eh_avl` a cada passo.
+3. Teste, em mil árvores sorteadas, que a rotação não muda o percurso em ordem.
+4. Escreva `equilibrada_rapida(raiz)`, que responde em O(n).
+5. **Desafio:** escreva `esticar(raiz)`, que transforma qualquer árvore de busca em uma lista, só com rotações à direita.
+
+::: {.notes}
+Item 1: etapa 4 da parte 1 da seção 3.1. Item 2: use a tabela da ordem crescente como guia; no 63 e no 88, a rotação é em um nó abaixo da raiz, e o resultado vai para o lado direito do pai. Item 3: está no próximo slide. Soluções dos itens 4 e 5 nos exercícios 5 e 6 da seção 3.1. Os dois podem ir para casa.
+:::
+
+## Mil árvores giram e voltam
+
+```python
+from random import randint, sample
+
+for _ in range(1000):
+    raiz = criar_arvore(sample(range(100), randint(2, 30)))
+    original = copiar(raiz)
+    if raiz.esquerda is not None:
+        raiz = rotacionar_direita(raiz)
+        assert listar(em_ordem, raiz) == listar(em_ordem, original)
+        raiz = rotacionar_esquerda(raiz)
+        assert iguais(raiz, original)
+```
+
+O teste confere duas coisas: a ordem não muda, e a rotação contrária **desfaz** a primeira.
+
+Estas árvores são AVL?
+
+::: {.notes}
+Quase nunca, e não faz diferença: a rotação preserva a ordem em qualquer árvore de busca. Falta o espelho, com raiz.direita, que está na etapa 5 da seção 3.1. As funções copiar e iguais são da aula 5.
+:::
+
+## Quanto custa, e por que basta uma
+
+Uma rotação muda três referências, contando a do pai: **O(1)**.
+
+Chame de *h* a altura do lado leve do nó desequilibrado:
+
+| Momento | Lado leve | Lado pesado | Altura do nó, ou de quem subiu |
+|---|:-:|:-:|:-:|
+| Antes da inserção | *h* | *h* + 1 | ***h* + 2** |
+| Com o nó novo | *h* | *h* + 2 | *h* + 3 |
+| Depois da rotação | *h* + 1 | *h* + 1 | ***h* + 2** |
+
+A subárvore volta à altura que tinha. Os nós de cima não percebem nada: em uma inserção, **basta corrigir um nó**.
+
+::: {.notes}
+Na árvore da figura, a altura era 2, passou a 3 com o 25 e voltou a 2. Na remoção não é assim, e isso fica para a aula 12.
+:::
+
+## Resumo
+
+- **Fator** = altura da direita − altura da esquerda. Em uma AVL, é −1, 0 ou +1 em todos os nós.
+- Suba a partir do nó novo e corrija no primeiro ±2.
+- O filho sobe, o nó desce, e a subárvore do meio troca de pai.
+- A rotação preserva a ordem e custa O(1). Guarde a raiz que ela devolve.
+
+E se o 36 entrar no lugar do 25? Tente a mesma rotação em casa.
+
+Na próxima aula: **os quatro casos** e a rotação dupla.
+
+**Para estudar:** parte 1 da [seção 3.1 do livro](../../livro/3-1-avl-rotacoes.qmd).

@@ -13,7 +13,7 @@ Regras de cor; recoloração e rotação no papel; comparação com AVL.
 
 - Livro: [seção 3.3, Árvores rubro-negras](../../livro/3-3-rubro-negras.qmd)
 - [Simulador de inserção em árvore rubro-negra](../../simuladores/rubro-negra.html)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-13-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas

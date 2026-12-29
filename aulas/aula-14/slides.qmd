@@ -1,0 +1,356 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 14 · Árvores B"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Árvores B {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 14
+:::
+
+::: {.secao-livro}
+Livro · seção 3.4
+:::
+
+## Roteiro da aula
+
+- Quando cada nó lido custa caro
+- Vários códigos no mesmo nó
+- Inserir no papel: dividir em vez de girar
+- Laboratório: busca, conferidor e um índice de verdade
+- As árvores do capítulo, lado a lado
+
+::: {.notes}
+Sugestão de tempo: problema, regras e busca, 20 min; divisão de nó e visualização, 20 min; previsão no papel e no simulador, 25 min; implementação e laboratório, 25 min; altura, comparação e resumo, 10 min. A inserção é só no papel, sem código.
+:::
+
+## Vinte leituras
+
+Uma AVL com 1 milhão de códigos tem altura 19, no melhor caso. Uma busca pode ler **20 nós**:
+
+| Onde está o nó | Tempo de uma leitura | 20 leituras |
+|---|--:|--:|
+| Memória | 0,0001 ms | 0,002 ms |
+| SSD | 0,1 ms | 2 ms |
+| Disco rígido | 10 ms | 200 ms |
+
+Um banco de dados responde a milhares de consultas por segundo, e as tabelas estão em **disco**.
+
+Como ler menos nós, se a AVL já é quase a árvore binária mais baixa possível?
+
+::: {.notes}
+Deixando de ser binária. Os tempos são ordens de grandeza: no disco rígido, uma leitura custa o mesmo que cem mil acessos à memória.
+:::
+
+## O disco entrega uma página
+
+O disco não entrega um valor por vez, e sim um bloco inteiro, a **página**, com milhares de bytes.
+
+- Um nó de AVL usa uma pequena parte da página e desperdiça o resto.
+- A **árvore B** aproveita a página toda: cada nó guarda **muitos códigos** e tem muitos filhos.
+
+Com nós de até 200 códigos, aquele milhão cabe em três níveis.
+
+A busca lê no máximo **3 nós**, em vez de 20.
+
+::: {.notes}
+Uma página de 4096 bytes, com uns 20 bytes por código e suas referências, comporta cerca de 200. Nos desenhos, o limite será 4, para caber no caderno.
+:::
+
+## Vários códigos no mesmo nó
+
+![](../../livro/figuras/3-4-regras.svg){.nostretch fig-alt="Uma árvore B de dois níveis. A raiz guarda 17, 36, 52 e 74 e tem cinco filhos. Do primeiro ao último: 5 e 12; 20, 25 e 31; 40 e 45; 56, 60, 63 e 68; 80 e 88." width="86%" fig-align="center"}
+
+Quatro códigos separam os dados em **cinco** intervalos, e cada um vai para um filho.
+
+Procure o 63 e depois o 70. Quantos nós você leu em cada busca?
+
+::: {.notes}
+Dois em cada uma. O 63 está entre 52 e 74, e a busca desce para o quarto filho. O 70 também desce para lá, e, como é uma folha, não há para onde ir: não está na árvore. Uma árvore binária com 17 códigos tem pelo menos cinco níveis.
+:::
+
+## As regras
+
+Nesta aula, cada nó guarda no máximo **4** códigos:
+
+1. Os códigos de um nó ficam em ordem crescente, e cada filho só guarda códigos do seu intervalo.
+2. Cada nó tem **de 2 a 4** códigos. Só a raiz pode ter menos: 1 já basta.
+3. Um nó interno com *k* códigos tem ***k* + 1 filhos**.
+4. Todas as folhas estão no **mesmo nível**.
+
+A regra 4 é o equilíbrio perfeito. Para que serve a folga da regra 2?
+
+::: {.notes}
+Se todo nó precisasse estar cheio, uma inserção obrigaria a mudar a árvore inteira. Como os nós podem ficar pela metade, quase toda inserção muda um nó só. Com outro limite, o mínimo é a metade do máximo.
+:::
+
+## Cada livro conta de um jeito
+
+| | Nesta disciplina | No livro de Cormen |
+|---|---|---|
+| Medida | máximo de códigos por nó | grau mínimo *t* |
+| Códigos por nó, fora a raiz | de 2 a 4 | de *t* − 1 a 2*t* − 1 |
+| Quando dividir | **depois** de passar do limite, na subida | na **descida**, ao encontrar um nó cheio |
+
+Outros materiais usam a **ordem**, que costuma ser o máximo de filhos. A nossa árvore tem ordem 5.
+
+A árvore final pode ser diferente e também estar certa. Antes de comparar respostas, veja a convenção.
+
+Nas provas e nos exercícios, vale a **nossa**.
+
+::: {.notes}
+Em Cormen, o máximo 2t − 1 é sempre ímpar: um nó cheio tem um código do meio exato, e é dividido antes de receber o novo. Aqui, o nó chega a 5 códigos, há um só do meio, e as metades ficam com 2.
+:::
+
+## Inserir: dividir em vez de girar
+
+![](../../livro/figuras/3-4-divisao.svg){.nostretch fig-alt="Três desenhos. Antes: a raiz guarda o 40; as folhas são 17, 25, 31 e 36, e 52, 63, 74 e 88. Chega o 95: a folha da direita fica com cinco códigos. Depois da divisão: a raiz guarda 40 e 74, e as folhas são 17, 25, 31 e 36; 52 e 63; 88 e 95." width="50%" fig-align="center"}
+
+O código novo entra **sempre em uma folha**. Com 5 códigos, ela se divide, e **o do meio sobe**.
+
+::: {.notes}
+É a regra que já usamos com três dados nas rotações, mas aqui ninguém desce. Confira as regras no terceiro desenho: cada metade tem 2 códigos, o pai ganhou um código e um filho, e o nó novo está no nível do antigo.
+:::
+
+## Quando o pai também está cheio
+
+![](../../livro/figuras/3-4-cascata.svg){.nostretch fig-alt="Três desenhos. Chega o 65: a quarta folha fica com 56, 60, 63, 65 e 68. O 63 sobe: a raiz fica com 17, 36, 52, 63 e 74, um a mais que o limite. O 52 sobe: ele é a nova raiz, com dois filhos, 17 e 36, e 63 e 74, cada um com três folhas." width="50%" fig-align="center"}
+
+A divisão chega à raiz, e **a árvore cresce pelo alto**. Veja [no simulador](../../simuladores/arvore-b.html?arvore=figura&valor=65&previsao=nao).
+
+::: {.notes}
+Os filhos são repartidos junto com os códigos: três para cada metade. A nova raiz tem um só código, e é por isso que a regra 2 abre a exceção. Todas as folhas descem um nível ao mesmo tempo e continuam alinhadas. Repare que quatro das cinco folhas não mudaram.
+:::
+
+## No papel, passo a passo
+
+1. Desça até a folha em que o código deveria estar.
+2. Escreva o código na folha, na ordem.
+3. Se o nó tem até 4 códigos, acabou.
+4. Se tem 5, **divida**: dois ficam, dois vão para um nó novo, e o do meio sobe.
+5. Se havia um pai, volte ao passo 3 com ele. Se não havia, o código que subiu é a nova raiz. Acabou.
+6. Confira as quatro regras e leia os códigos em ordem.
+
+::: {.notes}
+Peça que copiem no caderno. Compare com o roteiro da rubro-negra: lá o problema também podia subir, com o avô no papel do nó.
+:::
+
+## Visualização: o cadastro do capítulo 2
+
+| Chega | O que acontece | Raiz | Folhas |
+|:----:|--------|:----:|--------|
+| 52, 31, 74, 17 | entram na raiz, em ordem | 17 31 52 74 | |
+| 40 | a raiz chega a 5: o 40 sobe | 40 | 17 31 · 52 74 |
+| 63, 88 | entram na folha da direita | 40 | 17 31 · 52 63 74 88 |
+| 25, 36 | entram na folha da esquerda | 40 | 17 25 31 36 · 52 63 74 88 |
+
+São nove códigos, **três nós** e altura 1.
+
+Quantos nós e que altura tem a árvore do capítulo 2, com os mesmos códigos?
+
+::: {.notes}
+Nove nós e altura 3. Construa a tabela no quadro, com a turma dizendo o que acontece em cada linha.
+:::
+
+## Previsão: as regras
+
+Quais são árvores B? Nas outras, que regra foi quebrada?
+
+```{.python code-line-numbers="false"}
+a = NoB([40], [NoB([17, 31]), NoB([52, 74])])
+b = NoB([40], [NoB([17]), NoB([52, 74])])
+c = NoB([40, 60], [NoB([17, 31]), NoB([52, 74])])
+d = NoB([40], [NoB([17, 31]),
+               NoB([63, 80], [NoB([45, 52]), NoB([70, 74]),
+                              NoB([88, 95])])])
+```
+
+::: {.fragment}
+- **`a`** é uma árvore B, com altura 1.
+- **`b`** quebra a regra 2: a folha do 17 só tem um código.
+- **`c`** quebra a regra 3: dois códigos e só dois filhos. O 52 e o 74 também estão no intervalo errado.
+- **`d`** quebra a regra 4: há folhas nos níveis 1 e 2.
+:::
+
+::: {.notes}
+As respostas aparecem no próximo clique. No PDF, elas já estão visíveis. A escrita é NoB(dados, filhos), com duas listas; uma folha é NoB(dados).
+:::
+
+## Previsão: as inserções, no papel
+
+1. Comece sempre da raiz 40, com as folhas 17 25 31 36 e 52 63 74 88. Que código sobe ao inserir o 45? E o 20? E o 38?
+2. Uma árvore com até 4 códigos por nó tem altura 2. Quantos códigos ela tem, no mínimo e no máximo?
+3. Os códigos 1, 2, 3, 4, 5... chegam em ordem a uma árvore vazia. Com que código a altura passa a 1? E a 2?
+4. A árvore tem altura *h*. Quantas divisões uma inserção pode causar, no máximo?
+
+## Conferindo: as inserções
+
+1. As três inserções dividem uma folha:
+    - 45: a folha fica com 45 52 63 74 88, e sobe o **63**.
+    - 20: a folha fica com 17 20 25 31 36, e sobe o **25**.
+    - 38: a folha fica com 17 25 31 36 38, e sobe o **31**.
+2. No mínimo **17**: 1 na raiz, 4 no nível 1 e 12 nas folhas. No máximo **124**: 4, 20 e 100.
+3. A altura passa a 1 com o **5** e a 2 com o **17**.
+4. ***h* + 1**, uma em cada nível. Se a raiz também se divide, a altura aumenta.
+
+::: {.notes}
+O erro comum no item 1 é fazer subir o código que chegou. O que sobe é o do meio dos cinco, e nas três inserções ele não é o novo. No item 3, cada divisão deixa para trás uma folha com 2 códigos, e por isso a altura aumenta com a menor quantidade possível.
+:::
+
+## Previsão: no simulador
+
+1. [Abra uma árvore sorteada, com perguntas](../../simuladores/arvore-b.html?arvore=sorteada&semente=3&previsao=passo). Para que filho a inserção desce? O nó se divide? Quem sobe?
+2. Use **Sortear valor** e **Sortear outra** até acertar uma inserção sem divisão e outra com divisão.
+3. Na árvore [Em ordem crescente](../../simuladores/arvore-b.html?arvore=crescente&valor=85&previsao=passo), insira o 85. Quantas divisões acontecem?
+
+::: {.notes}
+Em duplas, com o roteiro do papel ao lado. Item 3: duas, na folha e na raiz, e a altura passa a 2. Quem terminar antes pode usar a árvore Até 2 por nó, em que as divisões são mais frequentes.
+:::
+
+## Implementação: o nó
+
+```python
+class NoB:
+    def __init__(self, dados, filhos=None):
+        self.dados = dados
+        if filhos is None:
+            filhos = []
+        self.filhos = filhos
+
+indice = NoB([17, 36, 52, 74],
+             [NoB([5, 12]), NoB([20, 25, 31]), NoB([40, 45]),
+              NoB([56, 60, 63, 68]), NoB([80, 88])])
+```
+
+É a árvore da figura. Os filhos se encaixam **entre** os dados: `filhos[i]` guarda o que vem antes de `dados[i]`.
+
+O que está em `indice.filhos[4]`?
+
+::: {.notes}
+A folha com 80 e 88: o último filho guarda o que vem depois de todos os dados. Em uma folha, a lista de filhos é vazia.
+:::
+
+## Implementação: a busca {.codigo-compacto}
+
+```python
+def posicao(dados, valor):
+    i = 0
+    while i < len(dados) and dados[i] < valor:
+        i += 1
+    return i
+
+def buscar_b(raiz, valor):
+    no = raiz
+    while no is not None:
+        i = posicao(no.dados, valor)
+        if i < len(no.dados) and no.dados[i] == valor:
+            return no
+        if not no.filhos:
+            return None
+        no = no.filhos[i]
+    return None
+```
+
+Por que a mesma conta, `i`, serve para o dado **e** para o filho?
+
+::: {.notes}
+filhos[i] guarda o que vem antes de dados[i], e o último filho, o que vem depois de todos. O teste i < len(no.dados) vem primeiro porque o valor pode ser maior que todos os dados do nó.
+:::
+
+## Um índice de verdade
+
+O Python já vem com um banco de dados, o SQLite. `EXPLAIN QUERY PLAN` mostra **como** ele faria a busca:
+
+```{.python code-line-numbers="false"}
+plano("SELECT nome FROM produtos WHERE codigo = 52")
+banco.execute("CREATE INDEX por_codigo ON produtos (codigo)")
+plano("SELECT nome FROM produtos WHERE codigo = 52")
+```
+
+```
+SCAN produtos
+SEARCH produtos USING INDEX por_codigo (codigo=?)
+```
+
+- `SCAN`: olha a tabela inteira, em O(n).
+- `SEARCH`: busca no índice, que é uma **árvore B** com os códigos da coluna.
+
+Se o índice acelera a busca, por que não criar um em cada coluna?
+
+::: {.notes}
+Cada índice é mais uma árvore para guardar e para atualizar a cada inserção. A criação da tabela de 100 mil produtos e a função plano estão na etapa 4 da seção 3.4. O texto do plano muda um pouco conforme a versão do SQLite. O PostgreSQL também cria uma árvore B, se você não pedir outro tipo de índice.
+:::
+
+## No laboratório
+
+1. Programe `NoB`, `posicao` e `buscar_b`. Escreva `lidos(raiz, valor)`, que conta os nós lidos, e procure 52, 63 e 70.
+2. Copie do livro `conferir_b`. Insira MERCADO **no papel**, com até **2** letras por nó, e confira a árvore final.
+3. Crie a tabela de 100 mil produtos no SQLite e compare os planos com e sem índice. E com `BETWEEN 31 AND 52`?
+4. Escreva `entre_b(no, a, b, achados)`, que lista os códigos de uma faixa.
+5. **Desafio:** escreva `juntar(no)`, que transforma uma rubro-negra em árvore B: cada preto vira uma caixa com os seus filhos vermelhos.
+
+::: {.notes}
+Item 1: 1, 2 e 2 nós. Item 2: raiz C M, com as folhas A, D E e O R; chame conferir_b(raiz, 2). Item 3: a consulta por faixa também usa o índice, porque a árvore mantém a ordem. Itens 1 e 3: etapa 4 da seção 3.4. Soluções dos itens 2, 4 e 5 nos exercícios 1, 3 e 6. Os itens 4 e 5 podem ir para casa.
+:::
+
+## Que altura, e quanto custa
+
+| Altura | Nós lidos | Até 4 por nó | Até 200 por nó |
+|:-:|:-:|--:|--:|
+| 0 | 1 | 1 a 4 | 1 a 200 |
+| 1 | 2 | 5 a 24 | 201 a 40 400 |
+| 2 | 3 | 17 a 124 | 20 401 a 8 120 600 |
+| 3 | 4 | 53 a 624 | 2 060 601 a 1 632 240 800 |
+
+Com 1 milhão de códigos e até 200 por nó, são **sempre três níveis**.
+
+- Buscar, inserir e remover: O(log~*m*~ n) nós, com até *m* códigos por nó.
+- Ela **não compara menos** que a AVL. Ela **lê menos nós**.
+
+::: {.notes}
+Dentro de cada nó, um banco faz uma pesquisa binária, e o total de comparações é O(log n), como na AVL. A raiz costuma ficar na memória, e sobram duas leituras em disco. Na medição do livro, com 50 mil códigos e até 200 por nó, a busca lê no máximo 3 nós; na AVL, 16 em ordem crescente e 19 com embaralhados. A remoção só é citada: um nó com poucos códigos recebe um do irmão ou se junta com ele.
+:::
+
+## As árvores do capítulo
+
+| | AVL | Rubro-negra | B |
+|---|---|---|---|
+| Equilíbrio | alturas que diferem em até 1 | cores | folhas no mesmo nível |
+| Correção | rotações | recolorir e girar | dividir nós |
+| Altura com 1 milhão de códigos | 19 a 27 | 19 a 36 | 2, com até 200 por nó |
+| Quando usar | memória, com muito mais buscas | memória, com muitas mudanças | disco |
+
+Qual você escolheria para 80 milhões de vendas em disco, consultadas por intervalo de datas?
+
+E para saber se cada CPF de um arquivo já apareceu?
+
+::: {.notes}
+Faça também uma terceira pergunta: cinco mil códigos na memória, com inserções o tempo todo e listagens por faixa. Vendas: índice em árvore B na data. Códigos na memória: AVL ou rubro-negra; com só 5 mil códigos, uma lista ordenada com bisect também serve. CPF: tabela hash, porque só há buscas por igualdade. A variação mais usada nos bancos é a árvore B+, com todos os dados nas folhas, que costumam ser ligadas entre si: boa para as vendas.
+:::
+
+## Fim da unidade 3
+
+- Cada nó da árvore B guarda vários códigos, e todas as folhas estão no mesmo nível.
+- Se um nó passa do limite, ele se divide, e o do meio sobe.
+- A árvore cresce pelo alto, quando a raiz se divide.
+- Bancos de dados usam árvores B: um nó por página do disco.
+- AVL, rubro-negra e B garantem O(log n), cada uma com a sua correção.
+
+Na próxima aula: uma árvore que mora dentro de um array, o **heap**.
+
+**Para estudar:** [seção 3.4 do livro](../../livro/3-4-arvores-b.qmd).

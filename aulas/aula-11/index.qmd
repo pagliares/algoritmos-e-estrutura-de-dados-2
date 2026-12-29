@@ -13,7 +13,7 @@ Implementação completa da inserção; testes.
 
 - Livro: [seção 3.2, AVL: inserção e remoção](../../livro/3-2-avl-insercao-e-remocao.qmd)
 - [Simulador de inserção em árvore AVL](../../simuladores/avl.html?operacao=inserir)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-11-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas
