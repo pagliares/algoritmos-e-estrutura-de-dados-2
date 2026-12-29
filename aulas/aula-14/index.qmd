@@ -12,6 +12,7 @@ Nós com várias chaves; busca e divisão de nó; discos e índices de bancos de
 ## Materiais
 
 - Livro: [seção 3.4, Árvores B](../../livro/3-4-arvores-b.qmd)
+- [Simulador de inserção em árvore B](../../simuladores/arvore-b.html)
 - Slides: em breve
 - Notebook: em breve
 

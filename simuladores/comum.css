@@ -100,6 +100,15 @@ body.quarto-dark .sim {
 .sim .sim-no.sim-feito circle { fill: var(--sim-certa-fundo); stroke: var(--sim-certa-borda); }
 .sim .sim-no.sim-fora circle { stroke-opacity: 0.35; }
 .sim .sim-no.sim-fora text { fill-opacity: 0.4; }
+/* Árvores B: um nó é uma fileira de células. O desenho largo ocupa a linha inteira. */
+.sim[data-sim="arvore-b"] .sim-palco { grid-template-columns: 1fr; }
+.sim .sim-rolagem { overflow-x: auto; margin-top: 0.6rem; }
+.sim .sim-no rect { stroke-width: 1.5; fill: var(--sim-papel); stroke: var(--sim-suave); }
+.sim .sim-no.sim-atual rect { fill: var(--sim-acao); stroke: var(--sim-suave); }
+.sim .sim-no.sim-espera rect { fill: var(--sim-espera-fundo); stroke: var(--sim-espera-borda); }
+.sim .sim-no.sim-feito rect { fill: var(--sim-certa-fundo); stroke: var(--sim-certa-borda); }
+.sim .sim-no rect.sim-codigo-novo { fill: #ffc857; }
+.sim .sim-no text.sim-texto-novo:not(.sim-nota-no) { fill: #20090f; }
 /* Rubro-negras: o fundo claro ou escuro distingue as cores mesmo em tons de cinza. */
 .sim .sim-no.sim-vermelho circle { fill: #f4a3a3; stroke: #b3262e; }
 .sim .sim-no.sim-vermelho text:not(.sim-nota-no) { fill: #2b1219; }
