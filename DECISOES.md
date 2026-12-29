@@ -35,6 +35,9 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 27 | 28/12/2026 | O fator de balanceamento é a altura da direita menos a da esquerda. Os casos têm o nome dos dois primeiros passos do caminho que pesa: esquerda-esquerda, esquerda-direita, direita-direita e direita-esquerda. | O sinal segue a reta numérica: negativo pende para a esquerda. O texto avisa que outros materiais usam a conta contrária |
 | 28 | 28/12/2026 | A seção 3.1 tem duas partes, uma por aula, como a 1.2. Ela traz as rotações, `fator` com a `altura` recursiva e `caso`, que dá nome ao caso. Guardar a altura no nó e corrigir durante a inserção ficam para a 3.2. | A 3.1 cuida da forma da árvore, com a classe `No` já conhecida. O custo de recalcular a altura motiva a 3.2 |
 | 29 | 28/12/2026 | A seção 3.1 tem simulador, de uma inserção em árvore AVL: o aluno diz o fator de cada nó do caminho, o caso, a rotação e quem muda de lugar. | A árvore muda de forma, e o erro comum é perder a subárvore do meio ou escolher a rotação errada |
+| 30 | 28/12/2026 | A árvore AVL usa uma classe própria, `NoAVL`, com o atributo `altura`. `atualizar` corrige a altura guardada, e `equilibrar` escolhe a rotação. `inserir_avl` e `remover_avl` são as funções do capítulo 2 com `return equilibrar(no)` no fim. | Com nomes próprios, as duas árvores convivem no mesmo programa e podem ser comparadas. O aluno vê que só a última linha muda |
+| 31 | 28/12/2026 | A seção 3.2 tem duas partes, uma por aula: inserção e remoção. A comparação com a árvore comum conta nós comparados, como na 2.3, e o tempo fica em um exercício. | A contagem se repete em qualquer computador |
+| 32 | 28/12/2026 | A seção 3.2 tem um só simulador, para inserir e remover. O aluno diz a altura que o nó guarda, o que `equilibrar` devolve e se a subárvore ficou mais baixa. | O simulador da 3.1 mostra a forma da árvore. A dificuldade nova é a volta das chamadas e a correção que sobe |
 
 O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 
@@ -48,5 +51,5 @@ O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.m
 - **Estudo em casa:** o site traz a regra de AED I, de no mínimo 3h20 por semana. Falta confirmar a regra e montar o plano semanal, que depende das datas oficiais.
 - **Roteiro das seções:** o rascunho da seção 1.1 segue as cinco etapas do livro de AED I (conceito, visualização, previsão, implementação, testes e análise de complexidade). Falta confirmar se vale para as demais.
 - **Nomes no código de árvores:** o rascunho da seção 1.1 chama a classe de `No`, com `dado`, `esquerda` e `direita`. As próximas seções devem reaproveitar esses nomes.
-- **Próximos simuladores:** os candidatos são inserção e remoção em AVL (3.2), heap (4.1), buscas em grafos (5.2 e 5.3) e Dijkstra (6.1). A decisão sai com cada seção, pelo critério 15.
+- **Próximos simuladores:** os candidatos são heap (4.1), buscas em grafos (5.2 e 5.3) e Dijkstra (6.1). A decisão sai com cada seção, pelo critério 15.
 - **Programa de ensino em PDF:** ainda não existe para esta disciplina.

@@ -164,6 +164,17 @@ simuladores/rotacoes.html?arvore=sorteada&semente=3&valor=84&previsao=passo
 
 - `arvore`: `esquerda`, `direita`, `fundo` (com mais níveis) ou `sorteada`
 
+### Simulador de inserção e remoção em AVL
+
+O simulador é usado na seção 3.2. As chamadas terminam uma a uma, e o aluno prevê a altura que cada nó passa a guardar, o que `equilibrar` devolve e se a subárvore corrigida ficou mais baixa. A página própria funciona como a de rotações, com a operação a mais:
+
+```
+simuladores/avl.html?operacao=remover&arvore=magra&valor=12&previsao=passo
+```
+
+- `operacao`: `inserir` ou `remover`
+- `arvore`: `esquerda`, `direita`, `fundo`, `magra` (a remoção do 12 pede duas correções) ou `sorteada`
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.
