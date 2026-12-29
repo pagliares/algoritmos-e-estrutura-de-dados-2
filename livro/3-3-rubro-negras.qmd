@@ -1,12 +1,583 @@
 ---
 title: "3.3 Árvores rubro-negras"
 subtitle: "Capítulo 3 · Árvores balanceadas"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [13](../aulas/aula-13/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha a aula [13](../aulas/aula-13/index.qmd).
 
-## Temas previstos
+A árvore AVL da [seção 3.2](3-2-avl-insercao-e-remocao.qmd) já garante buscas em O(log n). Mas, se você abrir o código do `TreeMap`, o dicionário ordenado do Java, não vai encontrar uma AVL. No núcleo do Linux também não. Os dois usam outra árvore de busca balanceada, em que cada nó tem uma **cor**: a **árvore rubro-negra**.
 
-- Regras de cor
-- Recoloração e rotação no papel
-- Comparação com AVL
+Ela troca a pergunta. A AVL mede alturas e corrige qualquer diferença maior que 1. A rubro-negra pinta os nós de vermelho e de preto e só exige que as cores sigam algumas regras. O equilíbrio vem como consequência.
+
+Nesta seção, você vai conhecer as regras, inserir **no papel** e comparar as duas árvores. A inserção não será implementada: o código tem mais casos do que cabe em uma aula, e as ideias aparecem melhor no desenho. Em Python, vamos escrever só um conferidor, para você testar as suas árvores.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 3.1](3-1-avl-rotacoes.qmd), as rotações, os quatro casos e a regra do papel: dos três dados, o do meio sobe. Da [seção 3.2](3-2-avl-insercao-e-remocao.qmd), que uma inserção na AVL corrige no máximo um nó, e uma remoção pode corrigir um por nível.
+:::
+
+## 1. O conceito
+
+### As regras de cor
+
+Uma árvore rubro-negra é uma árvore de busca em que cada nó é vermelho ou preto e que obedece a três regras:
+
+1. A raiz é preta.
+2. Um nó vermelho não tem filho vermelho.
+3. Todo caminho da raiz até um lugar vazio passa pela **mesma quantidade de nós pretos**.
+
+Um **lugar vazio** é onde está um `None`. Nas regras, ele conta como preto, mas não entra na soma dos caminhos.
+
+A quantidade da terceira regra é a **altura negra** da árvore. Nas duas árvores da figura, ela é 2:
+
+![Duas árvores rubro-negras. O fundo escuro marca os nós pretos.](figuras/3-3-regras.svg){fig-alt="Duas árvores rubro-negras. Na primeira, a raiz 52 é preta; o 31 é vermelho, com os filhos pretos 17 e 40; o 74 é preto, com os filhos vermelhos 63 e 88; o 25, à direita do 17, e o 36, à esquerda do 40, são vermelhos. Na segunda, a raiz 31 é preta; o 17, à esquerda, é preto; o 74, à direita, é vermelho, com os filhos pretos 52 e 88; o 63, à direita do 52, é vermelho." width="100%"}
+
+A primeira é a árvore do capítulo 2, agora com cores. Siga alguns caminhos:
+
+- 52, 31, 17 e o lugar vazio à esquerda do 17: os pretos são o 52 e o 17.
+- 52, 31, 40, 36 e um lugar vazio abaixo dele: os pretos são o 52 e o 40.
+- 52, 74, 88 e um lugar vazio abaixo dele: os pretos são o 52 e o 74.
+
+A segunda não seria aceita como AVL. À esquerda da raiz a altura é 0, e à direita, 2: o fator do 31 é +2. Mesmo assim, ela cumpre as três regras. A rubro-negra é **mais tolerante**.
+
+::: {.callout-warning}
+## Um lugar vazio não é só abaixo das folhas
+O 52 da segunda árvore tem um filho à direita e um lugar vazio à esquerda. O caminho que termina ali também conta. Esquecer os lugares vazios dos nós com um só filho é o erro mais comum na hora de conferir a regra 3.
+:::
+
+### Por que as cores garantem o equilíbrio
+
+Chame de *p* a altura negra. Pela regra 3, todo caminho tem *p* pretos. O que varia é a quantidade de vermelhos:
+
+- O caminho **mais curto** possível só tem pretos: *p* nós.
+- O caminho **mais longo** possível alterna preto e vermelho, porque a regra 2 proíbe dois vermelhos seguidos: 2*p* nós.
+
+> Nenhum caminho da raiz até um lugar vazio tem mais que o **dobro** de nós de outro.
+
+Isso basta para limitar a altura. Os *p* primeiros níveis da árvore estão cheios, já que nenhum caminho termina antes deles. Então, há pelo menos 2^*p*^ − 1 nós, e *p* não passa de log₂(n + 1). Como o caminho mais longo tem até 2*p* nós, a altura não passa de 2 · log₂(n + 1) − 1. Ela é **O(log n)**.
+
+As cores guardam, com uma informação de dois valores por nó, o que a AVL guarda com um número.
+
+### A cor do nó novo
+
+A inserção começa como em qualquer árvore de busca: desce até um lugar vazio e pendura uma folha. De que cor?
+
+- Se for **preta**, os caminhos que passam por ela ganham um preto a mais que os outros. A regra 3 quebra, e o problema envolve a árvore inteira.
+- Se for **vermelha**, a contagem de pretos não muda. Só a regra 2 pode quebrar, e apenas se o pai também for vermelho.
+
+Por isso, **o nó novo é sempre vermelho**. Se a árvore estava vazia, ele é a raiz e passa a preto. Se o pai é preto, acabou: nenhuma regra foi quebrada.
+
+### Dois vermelhos seguidos: olhe o tio
+
+Se o pai é vermelho, ele não é a raiz. Então existe um avô, e o avô é preto. A correção depende do outro filho do avô, o **tio** do nó:
+
+![A cor do tio decide a correção.](figuras/3-3-tio.svg){fig-alt="Quatro desenhos. Tio vermelho: o 25 chega à direita do 17, que é vermelho; o avô é o 31, preto, e o tio é o 40, vermelho. Recolorir: o 17 e o 40 passaram a preto, e o 31, a vermelho; nenhum nó mudou de lugar. Tio preto: o 88 chega à direita do 74, que é vermelho; o avô é o 52, preto, e o lugar do tio está vazio. Girar: o 74, preto, ficou no lugar do 52, com os filhos vermelhos 52 e 88." width="100%"}
+
+**Tio vermelho: recolorir.** O pai e o tio passam a preto, e o avô, a vermelho. Nenhum nó muda de lugar. Todo caminho que passa pelo avô perde um preto, o dele, e ganha outro, o do pai ou o do tio. A contagem continua igual.
+
+O avô agora é vermelho, e isso pode criar um problema novo com o pai **dele**. Trate o avô como se fosse o nó novo e repita a análise dois níveis acima.
+
+**Tio preto, ou lugar vazio: girar.** É a correção da AVL, aplicada ao nó, ao pai e ao avô. Os casos têm os mesmos nomes. Se o caminho do avô ao nó é reto, a rotação é simples. Se faz uma curva, é dupla. Nos dois casos, o do meio sobe para o lugar do avô e fica **preto**. Os outros dois ficam vermelhos.
+
+Quem está no alto da subárvore era preto e continua preto. Nada muda para os nós de cima, e a inserção **termina**.
+
+### No papel, passo a passo
+
+1. Insira o nó como folha, de **vermelho**.
+2. Se ele é a raiz, pinte-o de preto. Acabou.
+3. Se o pai é preto, acabou.
+4. Se o tio é vermelho, pinte o pai e o tio de preto e o avô de vermelho. Volte ao passo 2, com o avô no papel do nó.
+5. Se o tio é preto ou não existe, ponha o do meio no lugar do avô, de preto, com os outros dois de vermelho. Pendure de novo as subárvores, na mesma ordem. Acabou.
+6. Confira as três regras e o percurso em ordem.
+
+Sem lápis vermelho, desenhe um círculo simples para o vermelho e um círculo duplo para o preto.
+
+## 2. Visualização
+
+### Quando recolorir não basta
+
+Os códigos 17, 31, 40, 52, 63, 74 e 88 chegaram em ordem crescente. Agora chega o 95. Ele pede as duas correções, uma depois da outra:
+
+![O problema sobe dois níveis e termina com uma rotação.](figuras/3-3-cascata.svg){fig-alt="Quatro desenhos. Antes: a raiz 31 é preta, com o 17, preto, à esquerda e o 52, vermelho, à direita; o 52 tem os filhos pretos 40 e 74, e o 74 tem os filhos vermelhos 63 e 88. Chega o 95, vermelho, à direita do 88: o pai é o 88, o tio é o 63, vermelho, e o avô é o 74. Recolorido: o 63 e o 88 são pretos, e o 74 é vermelho; o pai do 74 é o 52, vermelho, o avô é o 31, e o tio é o 17, preto. Depois da rotação à esquerda no 31: a raiz 52 é preta, com os filhos vermelhos 31 e 74; o 31 tem os filhos pretos 17 e 40, e o 74, os filhos pretos 63 e 88; o 95 é vermelho." width="100%"}
+
+::: {.content-visible when-format="html"}
+O simulador faz a mesma inserção. Use **Avançar** e acompanhe quem é o nó, o pai, o tio e o avô em cada momento:
+
+```{=html}
+<div class="sim" data-sim="rubro-negra" data-arvore="crescente" data-valor="95" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Repare na linha dos **pretos em cada caminho**. Os números são sempre iguais entre si, em todos os passos: a inserção nunca quebra a regra 3.
+:::
+
+::: {.content-visible when-format="typst"}
+A tabela mostra quem é quem em cada passo:
+
+| Nó | Pai | Tio | Avô | Correção |
+|:-:|:-:|:-:|:-:|---|
+| 95 | 88, vermelho | 63, vermelho | 74 | recolorir: 88 e 63 pretos, 74 vermelho |
+| 74 | 52, vermelho | 17, preto | 31 | rotação à esquerda, no 31 |
+
+: {tbl-colwidths="[8,18,18,10,46]"}
+
+Em todos os passos, cada caminho tem 2 pretos: a inserção nunca quebra a regra 3. Para ver a árvore mudar, abra o [simulador no site](../simuladores/rubro-negra.html?arvore=crescente&valor=95&previsao=nao).
+:::
+
+O tio preto da figura é um nó de verdade, o 17. Isso só acontece depois de recolorir. Quando o nó acabou de entrar, um tio preto é sempre um **lugar vazio**. Se houvesse ali um nó preto, os caminhos por ele teriam mais pretos que os do outro lado.
+
+### A ordem crescente, do começo
+
+Esta é a história da árvore da figura, desde a primeira inserção. Refaça a tabela no papel, com um desenho por linha:
+
+| Chega | Pai | Tio | Correção | Raiz |
+|:-:|:-:|:-:|---|:-:|
+| 17 | | | pintar a raiz de preto | 17 |
+| 31 | 17, preto | | | 17 |
+| 40 | 31, vermelho | vazio | rotação à esquerda, no 17 | 31 |
+| 52 | 40, vermelho | 17, vermelho | recolorir; pintar a raiz de preto | 31 |
+| 63 | 52, vermelho | vazio | rotação à esquerda, no 40 | 31 |
+| 74 | 63, vermelho | 40, vermelho | recolorir | 31 |
+| 88 | 74, vermelho | vazio | rotação à esquerda, no 63 | 31 |
+| 95 | 88, vermelho | 63, vermelho | recolorir; rotação à esquerda, no 31 | 52 |
+
+: {tbl-colwidths="[10,19,19,42,10]"}
+
+Quando o 52 chega, recolorir deixa a raiz vermelha. Ela volta a preto, e **todos** os caminhos ganham um preto ao mesmo tempo. É a única forma de a altura negra aumentar.
+
+Com os sete primeiros códigos, a AVL da seção 3.1 ficou cheia, com altura 2. A rubro-negra tem altura 3. Ela trabalhou um pouco menos, com três rotações em vez de quatro, e aceitou uma árvore um pouco mais alta.
+
+## 3. Previsão do próximo passo
+
+### Primeiro, no papel {#sec-anote-3-3}
+
+Anote as respostas antes de continuar. Você vai conferir na etapa 5. Para escrever árvores com cores, usamos `preto(dado, esquerda, direita)` e `vermelho(dado, esquerda, direita)`.
+
+1. Quais destas árvores são rubro-negras? Nas outras, que regra foi quebrada?
+
+```python
+a = preto(52, vermelho(31, preto(17), preto(40)), preto(74))
+b = preto(52, preto(31, vermelho(17)), vermelho(74))
+c = preto(52, vermelho(31, vermelho(17)), preto(74))
+d = preto(52, vermelho(31, preto(17)), preto(74))
+```
+
+2. Comece sempre da primeira árvore da primeira figura, com nove códigos. Para cada inserção, diga a cor do pai, a cor do tio e a correção.
+    - inserir o 45
+    - inserir o 95
+    - inserir o 20
+    - inserir o 33
+3. Uma árvore rubro-negra tem altura negra 3. Quantos nós ela tem, no mínimo e no máximo?
+4. Um caminho da raiz até um lugar vazio tem 4 nós. Outro caminho da mesma árvore pode ter 9 nós? E 8?
+5. Todos os nós de uma árvore são pretos. Que forma ela tem?
+6. Em uma inserção, quantas vezes a correção pode recolorir? E quantas rotações pode fazer?
+
+### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+A árvore é sorteada. Diga que regra o nó novo quebrou, qual é a correção, o que falta fazer depois de recolorir e quem sobe na rotação. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="rubro-negra" data-arvore="sorteada" data-semente="4" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/rubro-negra.js"></script>
+```
+
+Use **Sortear valor** e **Sortear outra** até acertar uma inserção inteira com cada correção: só recolorir, rotação simples e rotação dupla. Depois, escolha a árvore **Com mais níveis** e insira o 5. Quantas vezes é preciso recolorir, e o que acontece com a raiz?
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/rubro-negra.html?arvore=sorteada&semente=4&previsao=passo). Ele só avança depois que você disser que regra o nó novo quebrou, qual é a correção, o que falta fazer depois de recolorir e quem sobe na rotação. Repita até acertar uma inserção inteira com cada correção: só recolorir, rotação simples e rotação dupla.
+
+Sem internet, insira no papel 88, 74, 63, 52, 40, 31, 17 e 8, nesta ordem, em uma árvore vazia. Monte uma tabela como a da ordem crescente.
+:::
+
+## 4. Implementação em Python
+
+### Um nó com cor
+
+A classe é a de sempre, com um atributo a mais. As duas funções deixam as árvores mais fáceis de escrever:
+
+```python
+class NoRN:
+    def __init__(self, dado, cor, esquerda=None, direita=None):
+        self.dado = dado
+        self.cor = cor
+        self.esquerda = esquerda
+        self.direita = direita
+
+def preto(dado, esquerda=None, direita=None):
+    return NoRN(dado, "preto", esquerda, direita)
+
+def vermelho(dado, esquerda=None, direita=None):
+    return NoRN(dado, "vermelho", esquerda, direita)
+
+cadastro = preto(52,
+                 vermelho(31,
+                          preto(17, None, vermelho(25)),
+                          preto(40, vermelho(36))),
+                 preto(74, vermelho(63), vermelho(88)))
+inclinada = preto(31,
+                  preto(17),
+                  vermelho(74,
+                           preto(52, None, vermelho(63)),
+                           preto(88)))
+print(listar(em_ordem, cadastro), altura(cadastro))
+print(buscar(inclinada, 63).cor, comparados(inclinada, 63))
+```
+
+```
+[17, 25, 31, 36, 40, 52, 63, 74, 88] 3
+vermelho 4
+```
+
+São as duas árvores da primeira figura. As funções `buscar`, `listar`, `altura` e `comparados` são as dos capítulos anteriores, sem mudança. **A busca não olha a cor.** Ela só interessa a quem insere ou remove.
+
+### Conferir as regras
+
+Este é o conferidor das suas árvores de papel. `altura_negra` conta os pretos a partir das folhas e compara os dois lados em cada nó:
+
+```python
+def altura_negra(no):
+    if no is None:
+        return 0
+    esquerda = altura_negra(no.esquerda)
+    direita = altura_negra(no.direita)
+    assert esquerda == direita, f"pretos diferentes abaixo do {no.dado}"
+    if no.cor == "preto":
+        return esquerda + 1
+    for filho in [no.esquerda, no.direita]:
+        if filho is not None:
+            assert filho.cor == "preto", f"{no.dado} e {filho.dado} são vermelhos"
+    return esquerda
+
+def conferir_rn(raiz):
+    assert eh_de_busca(raiz), "fora da regra de ordem"
+    assert raiz is None or raiz.cor == "preto", "a raiz é vermelha"
+    return altura_negra(raiz)
+
+print(conferir_rn(cadastro), conferir_rn(inclinada))
+```
+
+```
+2 2
+```
+
+A função é uma pós-ordem, como `conferir`, da seção 3.2. Cada nó só responde depois dos dois filhos. Se os lados têm a mesma quantidade em **todos** os nós, então todos os caminhos a partir da raiz também têm.
+
+Quando uma regra é quebrada, a mensagem diz onde:
+
+```python
+errada = preto(52, vermelho(31, preto(17)), preto(74))
+try:
+    conferir_rn(errada)
+except AssertionError as erro:
+    print(erro)
+```
+
+```
+pretos diferentes abaixo do 31
+```
+
+O 31 tem o 17 à esquerda, com um preto, e um lugar vazio à direita, com nenhum.
+
+Para conferir uma inserção feita no papel, escreva a árvore final e chame `conferir_rn`. Este é o último desenho da inserção do 95:
+
+```python
+final = preto(52,
+              vermelho(31, preto(17), preto(40)),
+              vermelho(74, preto(63), preto(88, None, vermelho(95))))
+print(conferir_rn(final), listar(em_ordem, final))
+```
+
+```
+2 [17, 31, 40, 52, 63, 74, 88, 95]
+```
+
+::: {.callout-important}
+## Cumprir as regras não prova que a inserção está certa
+Os mesmos dados podem formar várias árvores rubro-negras. O conferidor garante que a sua é uma delas, e não que ela é a que os passos do papel produzem. Para isso, compare com o simulador.
+:::
+
+## 5. Testes e análise de complexidade
+
+### Testes
+
+O conferidor também precisa de teste. Ele deve aceitar as árvores certas e reclamar de cada regra quebrada:
+
+```python
+certas = [None, preto(7), preto(52, vermelho(31), vermelho(74)),
+          preto(52, preto(31), preto(74)), cadastro, inclinada, final]
+for raiz in certas:
+    conferir_rn(raiz)
+
+erradas = [
+    (vermelho(7), "a raiz é vermelha"),
+    (preto(52, preto(31)), "pretos diferentes abaixo do 52"),
+    (preto(52, vermelho(31, vermelho(17))), "31 e 17 são vermelhos"),
+    (preto(52, vermelho(74), vermelho(31)), "fora da regra de ordem"),
+]
+for raiz, esperado in erradas:
+    try:
+        conferir_rn(raiz)
+    except AssertionError as erro:
+        assert str(erro) == esperado
+    else:
+        print("não percebeu:", esperado)
+print("Conferidor testado")
+```
+
+```
+Conferidor testado
+```
+
+O `else` de um `try` só roda se **nenhum** erro aconteceu. Aqui, isso seria uma falha do conferidor.
+
+### Quanto custa
+
+| Operação | Tempo | Por quê |
+|---|:-:|---|
+| Buscar, mínimo, máximo | O(log n) | a altura é O(log n) |
+| Recolorir uma vez | O(1) | muda três cores |
+| Subir recolorindo | O(log n) | sobe dois níveis por vez |
+| Girar | O(1) | no máximo duas rotações, e a inserção termina |
+| Inserir, no total | O(log n) | uma descida e, no máximo, uma subida |
+| Remover, no total | O(log n) | no máximo três rotações |
+
+: {tbl-colwidths="[32,18,50]"}
+
+A remoção segue a mesma ideia: tirar um nó preto deixa caminhos com um preto a menos, e a correção recolore e gira. Ela tem mais casos do que a inserção e fica fora deste livro. O que importa para a comparação é a última linha: **três rotações, no máximo**, por maior que seja a árvore.
+
+### AVL ou rubro-negra?
+
+A rubro-negra pode ser mais alta. Esta é a maior altura possível em cada árvore, com a mesma quantidade de nós. A última coluna é a conta do exercício 5:
+
+| Nós | Menor altura | Maior altura da AVL | Maior altura da rubro-negra |
+|--:|:-:|:-:|:-:|
+| 7 | 2 | 3 | 3 |
+| 1000 | 9 | 13 | 16 |
+| 50 000 | 15 | 21 | 28 |
+| 1 000 000 | 19 | 27 | 36 |
+
+: {tbl-colwidths="[16,20,28,36]"}
+
+E na prática? A tabela traz 50 mil inserções e depois a remoção de todos os códigos, em ordem sorteada. Uma rotação dupla conta como duas:
+
+| | AVL, em ordem | Rubro-negra, em ordem | AVL, embaralhados | Rubro-negra, embaralhados |
+|---|--:|--:|--:|--:|
+| Rotações ao inserir | 49 984 | 49 971 | 35 150 | 29 154 |
+| Nós comparados na busca, em média | 14,7 | 15,1 | 15,0 | 15,0 |
+| Nós comparados na busca, no máximo | 16 | 29 | 19 | 19 |
+| Rotações ao remover tudo | 12 810 | 13 352 | 18 658 | 18 865 |
+| Rotações em uma só remoção, no máximo | 5 | 3 | 6 | 3 |
+
+: {tbl-colwidths="[32,16,18,16,18]"}
+
+Os números vêm de um programa à parte, que traz a rubro-negra completa: [`medir_rubro_negra.py`](https://github.com/pagliares/algoritmos-e-estrutura-de-dados-2/blob/main/scripts/medir_rubro_negra.py), no repositório da disciplina. Leia a tabela por linhas:
+
+- **Na busca**, a média é quase a mesma. A diferença aparece no pior caso: com os códigos em ordem, um deles exige 29 comparações na rubro-negra e nenhum passa de 16 na AVL.
+- **Na inserção** de códigos embaralhados, a rubro-negra girou cerca de 17% menos. Em ordem crescente, as duas giram quase uma vez por código.
+- **Na remoção**, o total é parecido. O que muda é o limite: na AVL, uma remoção pode girar em cada nível, e na rubro-negra são no máximo três rotações.
+
+As duas são O(log n) em tudo, e a escolha raramente decide o desempenho de um programa. A AVL é um pouco melhor quando há muito mais buscas do que mudanças. A rubro-negra é um pouco melhor quando os dados mudam o tempo todo e cada mudança precisa de um limite baixo de rotações.
+
+::: {.callout-note}
+## Onde elas estão
+A documentação do [`TreeMap`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/TreeMap.html), do Java, diz que ele é uma árvore rubro-negra. O [núcleo do Linux](https://docs.kernel.org/core-api/rbtree.html) tem uma implementação própria, usada, por exemplo, para organizar temporizadores, e cita o limite de duas rotações na inserção e três na remoção. A biblioteca padrão do Python não traz nenhuma das duas árvores.
+:::
+
+### Uma ponte para a próxima seção
+
+Junte cada nó preto com os seus filhos vermelhos em uma só caixa. Na primeira árvore da primeira figura, o 52 e o 31 ficam na mesma caixa. O 17 fica com o 25, o 40, com o 36, e o 74, com o 63 e o 88. São quatro caixas, com um a três códigos cada uma, em dois níveis. E as caixas de baixo estão todas no **mesmo nível**, porque cada uma tem exatamente um preto.
+
+Uma árvore com vários códigos por nó e com todas as folhas no mesmo nível é uma [árvore B](3-4-arvores-b.qmd), o assunto da próxima seção.
+
+### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-3-3).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. Só a `a`, com altura negra 2. Em `b`, a regra 3: pela esquerda há dois pretos, o 52 e o 31, e pela direita, só o 52. Em `c`, a regra 2: o 31 e o 17 são vermelhos. A regra 3 também foi quebrada, porque o 74 é preto, e à esquerda só o 52 conta. Em `d`, a regra 3: o lugar vazio à direita do 31 tem só um preto no caminho.
+2. As quatro inserções:
+    - 45: vai para a direita do 40, que é preto. Nenhuma correção.
+    - 95: o pai é o 88, vermelho, e o tio é o 63, vermelho. Recolorir: o 63 e o 88 ficam pretos, e o 74, vermelho. O pai do 74 é o 52, preto, e acabou.
+    - 20: o pai é o 25, vermelho, e o tio é um lugar vazio. O caminho 17, 25, 20 faz uma curva: rotação dupla. O 20 fica no lugar do 17, de preto, com o 17 e o 25 de vermelho.
+    - 33: o pai é o 36, vermelho, e o tio é um lugar vazio. O caminho 40, 36, 33 é reto: rotação simples à direita, no 40. O 36 fica no lugar dele, de preto.
+3. No mínimo 7, uma árvore cheia de três níveis, toda preta. No máximo 63, uma árvore cheia de seis níveis, que alterna níveis pretos e vermelhos.
+4. Com 9 nós, não. O caminho de 4 nós tem no máximo 4 pretos, e nenhum outro pode passar de 8 nós. Com 8, pode: o de 4 seria todo preto, e o de 8 alternaria as cores.
+5. Cheia. Sem vermelhos, todos os caminhos têm a mesma quantidade de nós, e os lugares vazios ficam todos no mesmo nível.
+6. Recolorir, até uma vez a cada dois níveis: O(log n). Rotações, no máximo duas, que são uma dupla. Depois de girar, a inserção termina.
+:::
+
+## Pratique
+
+1. Insira as letras de MERCADO em uma árvore rubro-negra vazia, nesta ordem. Quantas vezes é preciso recolorir, e quantas girar? Compare a altura com a da AVL, do exercício 1 da seção 3.1.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+- O M é a raiz, preta. O E e o R entram vermelhos, com pai preto.
+- O C tem pai vermelho, o E, e tio vermelho, o R. Recolorir: E e R pretos. O M, que é a raiz, volta a preto.
+- O A tem pai vermelho, o C, e o tio é um lugar vazio. Rotação simples à direita, no E: o C sobe, preto, com A e E vermelhos.
+- O D tem pai vermelho, o E, e tio vermelho, o A. Recolorir: A e E pretos, C vermelho. O pai do C é o M, preto, e acabou.
+- O O entra à esquerda do R, que é preto.
+
+São duas vezes recolorindo e uma rotação:
+
+```python
+letras = preto("M",
+               vermelho("C", preto("A"), preto("E", vermelho("D"))),
+               preto("R", vermelho("O")))
+print(conferir_rn(letras), altura(letras))
+```
+
+```
+2 3
+```
+
+A AVL precisou de três correções e ficou com altura 2. A rubro-negra girou uma vez só e ficou com altura 3.
+:::
+
+2. Insira 17, 31, 52, 74, 88 e 63, nesta ordem, em uma rubro-negra e em uma AVL. Quantas correções com rotação cada uma faz? Que árvore da primeira figura aparece?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Na rubro-negra, há rotação com o 52 e com o 88. O 74 e o 63 só pedem para recolorir. O resultado é a segunda árvore da figura, `inclinada`, com altura 3.
+
+Na AVL, há uma rotação com o 52, outra com o 88 e uma dupla com o 63:
+
+```python
+exigente = criar_avl([17, 31, 52, 74, 88, 63])
+print(exigente.dado, exigente.altura, altura(inclinada))
+```
+
+```
+52 2 3
+```
+
+Com o 63, o 31 chegou ao fator +2. A AVL corrigiu, e o 52 virou a raiz. A rubro-negra aceitou o desequilíbrio.
+:::
+
+3. Pinte esta árvore para que ela seja rubro-negra. Há mais de um jeito? Depois, explique por que uma lista com três nós, como 17, 31 e 40 descendo pela direita, não pode ser pintada.
+
+```python
+forma = No(52, No(31, No(17), No(40)), No(74))
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+O lugar vazio mais próximo da raiz está abaixo do 74, em um caminho com dois nós. O caminho pelo 31 tem três. Há dois jeitos:
+
+```python
+jeito_1 = preto(52, vermelho(31, preto(17), preto(40)), preto(74))
+jeito_2 = preto(52, preto(31, vermelho(17), vermelho(40)), preto(74))
+print(conferir_rn(jeito_1), conferir_rn(jeito_2))
+```
+
+```
+2 2
+```
+
+Se o 74 fosse vermelho, o caminho por ele teria um só preto. Então o 31 também seria vermelho, e os filhos dele, pretos demais.
+
+Na lista, o lugar vazio à esquerda do 17 tem um só preto no caminho, o próprio 17. O 31 e o 40 teriam que ser vermelhos, e a regra 2 proíbe. Em qualquer lista com três nós ou mais acontece o mesmo.
+:::
+
+4. Que árvore você escolheria em cada situação: AVL, rubro-negra ou nenhuma das duas? Justifique.
+    - Um dicionário de termos é montado uma vez e consultado milhões de vezes, inclusive por faixa alfabética.
+    - Um servidor guarda milhares de temporizadores. Eles são criados e cancelados o tempo todo, e o programa precisa saber qual vence primeiro.
+    - Um programa conta quantas vezes cada palavra aparece em um texto.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+- **Dicionário:** nenhuma das duas é necessária. Os dados não mudam, e um array ordenado responde às buscas e às faixas em O(log n), sem referências. Se algumas palavras fossem incluídas de vez em quando, a AVL seria uma boa escolha, porque há muito mais buscas.
+- **Temporizadores:** a rubro-negra. Há muitas inserções e remoções, e a ordem importa. É um dos usos no Linux. Se bastasse saber qual é o primeiro, sem cancelar os outros, um [heap](4-1-heap.qmd) seria mais simples.
+- **Contar palavras:** uma tabela hash, o `dict`. Só há buscas pela chave, e a ordem não importa.
+:::
+
+5. Escreva `altura_maxima_rn(n)`, que devolve a maior altura possível de uma rubro-negra com n nós. Comece por `minimo_de_nos_rn(h)`, como na seção 3.1. Dica: monte o caminho mais longo a partir de baixo, com o máximo de vermelhos, e complete o outro lado de cada nó só com pretos.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Suba pelo caminho mais longo, a partir do nó mais fundo, que é vermelho. Se há *k* pretos abaixo de um nó, nesse caminho, o outro lado dele também precisa de *k* pretos. O menor jeito é uma árvore cheia de *k* níveis, com 2^*k*^ − 1 nós. Com o próprio nó, são 2^*k*^:
+
+```python
+def minimo_de_nos_rn(h):
+    total = 0
+    pretos = 0
+    for i in range(h + 1):
+        total += 2 ** pretos
+        if i % 2 == 1 or i == h:
+            pretos += 1
+    return total
+
+def altura_maxima_rn(n):
+    h = 0
+    while minimo_de_nos_rn(h + 1) <= n:
+        h += 1
+    return h
+
+print([minimo_de_nos_rn(h) for h in range(8)])
+for n in [7, 1000, 50000, 1000000]:
+    print(n, altura_maxima_avl(n), altura_maxima_rn(n))
+```
+
+```
+[1, 2, 4, 6, 10, 14, 22, 30]
+7 3 3
+1000 13 16
+50000 21 28
+1000000 27 36
+```
+
+As cores alternam de baixo para cima, e a raiz, que é o último nó do laço, é sempre preta. Quando h é par, os dois nós do alto são pretos.
+
+Na medição desta seção, com 50 mil códigos em ordem crescente, uma busca comparou 29 nós. A altura era 28, a maior possível. Aqui, a ordem crescente levou ao pior caso, e mesmo assim a árvore continuou baixa.
+:::
+
+6. **Desafio.** Toda árvore AVL pode ser pintada como rubro-negra. Escreva `pintar(no)`, que recebe um `NoAVL` e devolve a cópia colorida. A regra é: um nó é vermelho se a altura dele é **par** e a do pai é **ímpar**. Os outros são pretos. Teste com árvores sorteadas. O contrário também vale?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+def pintar(no, altura_do_pai=0):
+    if no is None:
+        return None
+    if no.altura % 2 == 0 and altura_do_pai % 2 == 1:
+        cor = "vermelho"
+    else:
+        cor = "preto"
+    return NoRN(no.dado, cor,
+                pintar(no.esquerda, no.altura),
+                pintar(no.direita, no.altura))
+
+for _ in range(1000):
+    avl = criar_avl(random.sample(range(100), random.randint(0, 60)))
+    conferir_rn(pintar(avl))
+print("1000 árvores AVL pintadas")
+```
+
+```
+1000 árvores AVL pintadas
+```
+
+O valor inicial 0 faz a raiz ser preta, qualquer que seja a altura dela.
+
+A regra funciona porque, em uma AVL, os filhos de um nó de altura *h* têm altura *h* − 1 ou *h* − 2. Abaixo de um nó de altura 2*k* ou 2*k* + 1, todo caminho tem *k* pretos. Um filho de altura 2*k* só tem um preto a mais do que devia se o pai tem altura 2*k* + 1, e nesse caso ele é vermelho.
+
+O contrário não vale. A árvore `inclinada` é rubro-negra e não é AVL. Toda **forma** de AVL serve para uma rubro-negra, mas nem toda rubro-negra serve como AVL. É o que significa ser mais tolerante.
+:::
+
+## Resumo
+
+- Em uma árvore rubro-negra, a raiz é preta, um vermelho não tem filho vermelho, e todo caminho da raiz até um lugar vazio tem a mesma quantidade de pretos.
+- Por causa dessas regras, nenhum caminho tem mais que o dobro de nós de outro, e a altura não passa de cerca de 2 · log₂ n.
+- O nó novo entra vermelho. Se o pai é preto, a inserção termina.
+- Se o pai e o tio são vermelhos, recolorir resolve ali, mas o problema pode subir dois níveis.
+- Se o tio é preto ou não existe, uma rotação simples ou dupla termina a inserção. O do meio sobe e fica preto.
+- A busca é a mesma de qualquer árvore de busca e não olha a cor.
+- A AVL é mais baixa no pior caso. A rubro-negra faz no máximo duas rotações por inserção e três por remoção. As duas são O(log n), e na média o desempenho é parecido.
