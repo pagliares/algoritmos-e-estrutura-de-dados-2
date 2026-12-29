@@ -32,7 +32,7 @@ exercicios/               página dos exercícios
 projeto/                  enunciado do projeto final
 simuladores/              simuladores interativos usados no livro (HTML, CSS e JavaScript, sem dependências)
 recursos/                 estilos do site e dos slides, capa e fundos
-scripts/                  geração da capa, dos fundos, das figuras do livro, dos slides em PDF e do livro em PDF; medição da seção 3.3
+scripts/                  geração da capa, dos fundos, das figuras do livro, dos slides em PDF e do livro em PDF; medições das seções 3.3 e 3.4
 DECISOES.md               registro das decisões da disciplina
 .github/workflows/        publicação automática do site
 ```
@@ -188,6 +188,20 @@ simuladores/rubro-negra.html?arvore=crescente&valor=95&previsao=passo
 ### Medição da AVL e da rubro-negra
 
 A tabela de comparação da seção 3.3 vem de `scripts/medir_rubro_negra.py`, que traz a rubro-negra completa, com remoção. O livro não implementa essa árvore. Para refazer a tabela, rode `python3 scripts/medir_rubro_negra.py`.
+
+### Simulador de árvore B
+
+O simulador é usado na seção 3.4. O aluno prevê para que filho a inserção desce, se o nó precisa ser dividido, quem sobe e o que acontece quando a raiz se divide. A página própria funciona como a de rotações:
+
+```
+simuladores/arvore-b.html?arvore=figura&valor=65&previsao=passo
+```
+
+- `arvore`: `cadastro`, `figura` (o 65 divide a folha e a raiz), `crescente`, `sorteada` ou `pequena` (até 2 códigos por nó)
+
+### Medição da AVL e da árvore B
+
+A tabela de comparação da seção 3.4 vem de `scripts/medir_arvore_b.py`, que traz a inserção completa em árvore B. O livro não implementa essa inserção. Para refazer a tabela, rode `python3 scripts/medir_arvore_b.py`.
 
 ### Criar outro simulador
 

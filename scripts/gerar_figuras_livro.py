@@ -679,10 +679,99 @@ def cascata_de_cores():
     f.salvar("3-3-cascata.svg")
 
 
+CELULA_B, NIVEL_B = 36, 84  # largura de um código e distância entre os níveis
+
+
+def arvore_b(f, x0, y0, modelo, vao=26, cores=None, legendas=None):
+    """Desenha uma árvore B, dada como (códigos, filhos). As folhas ficam lado a lado.
+
+    `cores` liga um código ao fundo da sua célula, e `legendas`, o primeiro código
+    de um nó ao texto que vai embaixo dele. Devolve a largura do desenho.
+    """
+    cores, legendas = cores or {}, legendas or {}
+    livre = x0
+
+    def desenhar(no, nivel):
+        """Desenha o nó e devolve o centro dele."""
+        nonlocal livre
+        dados, filhos = no
+        largura, y = CELULA_B * len(dados), y0 + NIVEL_B * nivel
+        if filhos:
+            centros = [desenhar(filho, nivel + 1) for filho in filhos]
+            x = (centros[0] + centros[-1] - largura) / 2
+            for k, centro in enumerate(centros):
+                f.linha(x + CELULA_B * k, y + 34, centro, y + NIVEL_B - 3)
+        else:
+            x = livre
+            livre += largura + vao
+        for k, dado in enumerate(dados):
+            f.celula(x + CELULA_B * k, y, dado, CELULA_B, 34, cores.get(dado, CELULA), 17)
+        if dados[0] in legendas:
+            f.texto(x + largura / 2, y + 56, legendas[dados[0]], 14, SUAVE)
+        return x + largura / 2
+
+    desenhar(modelo, 0)
+    return livre - vao - x0
+
+
+def folhas_b(*listas):
+    return [(list(dados), ()) for dados in listas]
+
+
+FOLHAS_INDICE = ((5, 12), (20, 25, 31), (40, 45), (56, 60, 63, 68), (80, 88))
+
+
+def regras_da_b():
+    f = Figura(860, 220, "Uma árvore B com quatro códigos na raiz e cinco folhas")
+    arvore_b(f, 90, 40, ([17, 36, 52, 74], folhas_b(*FOLHAS_INDICE)), 46,
+             legendas={5: "< 17", 20: "17 a 36", 40: "36 a 52", 56: "52 a 74", 80: "> 74"})
+    f.salvar("3-4-regras.svg")
+
+
+def paineis_b(nome, descricao, paineis, x0, vao):
+    """Uma árvore por linha, com o título e a legenda à esquerda."""
+    altura = sum(NIVEL_B * niveis + 50 for *_, niveis in paineis)
+    f = Figura(860, altura, descricao)
+    y = 0
+    for titulo, legenda, modelo, cores, niveis in paineis:
+        if y:
+            f.linha(20, y, 840, y, "#dccbd0", 1, seta=False)
+        f.texto(24, y + 34, titulo, 16, ancora="start", negrito=True)
+        f.texto(24, y + 56, legenda, 14, SUAVE, "start")
+        arvore_b(f, x0, y + 40, modelo, vao, cores)
+        y += NIVEL_B * niveis + 50
+    f.salvar(nome)
+
+
+def divisao_de_no():
+    esquerda = (17, 25, 31, 36)
+    paineis_b("3-4-divisao.svg", "A inserção do 95 divide a folha cheia, e o 74 sobe para a raiz", (
+        ("Antes", "as duas folhas estão cheias", ([40], folhas_b(esquerda, (52, 63, 74, 88))), {}, 2),
+        ("Chega o 95", "a folha tem 5 códigos", ([40], folhas_b(esquerda, (52, 63, 74, 88, 95))),
+         {74: DESTAQUE}, 2),
+        ("O 74 sobe", "a folha virou duas", ([40, 74], folhas_b(esquerda, (52, 63), (88, 95))),
+         {74: DESTAQUE}, 2),
+    ), 330, 40)
+
+
+def cascata_de_divisoes():
+    f1, f2, f3, _, f5 = FOLHAS_INDICE
+    paineis_b("3-4-cascata.svg", "A inserção do 65 divide a folha e depois a raiz", (
+        ("Chega o 65", "folha com 5", ([17, 36, 52, 74], folhas_b(f1, f2, f3, (56, 60, 63, 65, 68), f5)),
+         {63: DESTAQUE}, 2),
+        ("O 63 sobe", "raiz com 5", ([17, 36, 52, 63, 74], folhas_b(f1, f2, f3, (56, 60), (65, 68), f5)),
+         {52: DESTAQUE}, 2),
+        ("O 52 sobe", "nova raiz", ([52], [([17, 36], folhas_b(f1, f2, f3)),
+                                           ([63, 74], folhas_b((56, 60), (65, 68), f5))]),
+         {52: DESTAQUE}, 3),
+    ), 180, 26)
+
+
 if __name__ == "__main__":
     for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
                      regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos,
                      tres_ordens, do_meio, fatores, rotacao_simples, rotacao_dupla, quatro_casos,
-                     alturas_guardadas, cascata, regras_de_cor, cor_do_tio, cascata_de_cores):
+                     alturas_guardadas, cascata, regras_de_cor, cor_do_tio, cascata_de_cores,
+                     regras_da_b, divisao_de_no, cascata_de_divisoes):
         desenhar()
     print("Figuras em", SAIDA)
