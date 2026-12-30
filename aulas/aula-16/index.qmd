@@ -12,6 +12,7 @@ Construir em O(n); ordenar com o heap.
 ## Materiais
 
 - Livro: [seção 4.2, Construção do heap e heapsort](../../livro/4-2-heapsort.qmd)
+- [Simulador da construção do heap e do heapsort](../../simuladores/heapsort.html)
 - Slides: em breve
 - Notebook: em breve
 

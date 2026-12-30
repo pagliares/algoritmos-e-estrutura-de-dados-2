@@ -816,15 +816,16 @@ def heap_no_array():
 
 
 def paineis_heap(nome, descricao, paineis, lugares):
-    """Três painéis lado a lado, cada um com título, legenda, árvore e array."""
+    """Três painéis lado a lado, cada um com título, legenda, árvore e array.
+    Um painel pode trazer também o tamanho do heap, quando ele não ocupa o array inteiro."""
     f = Figura(860, 370, descricao)
-    for k, (titulo, legenda, dados, cores) in enumerate(paineis):
+    for k, (titulo, legenda, dados, cores, *tamanho) in enumerate(paineis):
         x0 = 22 + 286 * k
         if k:
             f.linha(x0 - 18, 20, x0 - 18, 350, "#dccbd0", 1, seta=False)
         f.texto(x0, 34, titulo, 16, ancora="start", negrito=True)
         f.texto(x0, 56, legenda, 13, SUAVE, "start")
-        arvore_heap(f, x0, 92, dados, 24.5, 60, 14.5, cores, lugares)
+        arvore_heap(f, x0, 92, dados[:tamanho[0]] if tamanho else dados, 24.5, 60, 14.5, cores, lugares)
         array_heap(f, x0, 322, dados, 25, 28, 13, cores)
     f.salvar(nome)
 
@@ -845,12 +846,50 @@ def descida_no_heap():
     ), 9)
 
 
+PRONTO = "#cfe8df"  # o que já é heap, na construção, ou o que já saiu dele, no heapsort
+
+
+def construcao_do_heap():
+    paineis_heap("4-2-construir.svg", "A construção do heap: das folhas até o topo", (
+        ("O array chega", "cada folha já é um heap", [52, 31, 74, 17, 40, 63, 88, 25, 36],
+         dict.fromkeys(range(4, 9), PRONTO)),
+        ("Do índice 3 ao 1", "os dois lados do topo são heaps", [52, 17, 63, 25, 40, 74, 88, 31, 36],
+         dict.fromkeys(range(1, 9), PRONTO)),
+        ("Índice 0", "o 52 desce, e tudo é um heap", HEAP,
+         {**dict.fromkeys(range(9), PRONTO), 7: DESTAQUE}),
+    ), 9)
+
+
+def rodadas_do_heapsort():
+    paineis_heap("4-2-heapsort.svg", "As duas primeiras rodadas do heapsort", (
+        ("O heap pronto", "ocupa o array inteiro", HEAP, {0: DESTAQUE}),
+        ("Depois da rodada 1", "o 17 saiu, e o heap tem 8", [25, 31, 63, 36, 40, 74, 88, 52, 17],
+         {0: DESTAQUE, 8: PRONTO}, 8),
+        ("Depois da rodada 2", "o 25 saiu, e o heap tem 7", [31, 36, 63, 52, 40, 74, 88, 25, 17],
+         {0: DESTAQUE, 7: PRONTO, 8: PRONTO}, 7),
+    ), 9)
+
+
+def descer_ou_subir():
+    f = Figura(860, 330, "Trocas possíveis em cada nó de um heap de 15, ao descer e ao subir")
+    nivel = [(i + 1).bit_length() - 1 for i in range(15)]
+    tons = ["#ffffff", "#ffefc9", "#ffd98a", DESTAQUE]
+    for x0, titulo, dados in ((22, "Construir: cada nó desce", [3 - k for k in nivel]),
+                              (452, "Inserir um a um: cada nó sobe", nivel)):
+        f.texto(x0, 34, titulo, 16, ancora="start", negrito=True)
+        f.texto(x0, 56, f"no máximo {sum(dados)} trocas", 14, SUAVE, "start")
+        arvore_heap(f, x0, 96, dados, 25.5, 66, 14.5, {i: tons[d] for i, d in enumerate(dados)})
+    f.linha(430, 20, 430, 310, "#dccbd0", 1, seta=False)
+    f.salvar("4-2-custo.svg")
+
+
 if __name__ == "__main__":
     for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
                      regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos,
                      tres_ordens, do_meio, fatores, rotacao_simples, rotacao_dupla, quatro_casos,
                      alturas_guardadas, cascata, regras_de_cor, cor_do_tio, cascata_de_cores,
                      regras_da_b, divisao_de_no, cascata_de_divisoes, heap_no_array,
-                     subida_no_heap, descida_no_heap):
+                     subida_no_heap, descida_no_heap, construcao_do_heap,
+                     rodadas_do_heapsort, descer_ou_subir):
         desenhar()
     print("Figuras em", SAIDA)

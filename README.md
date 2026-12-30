@@ -214,6 +214,17 @@ simuladores/heap.html?operacao=inserir&heap=figura&valor=20&previsao=passo
 - `operacao`: `inserir` ou `remover` (o topo; `valor` é ignorado)
 - `heap`: `figura`, `cheio` (o dado novo abre um nível), `repetidos` ou `sorteado`, que usa `semente`
 
+### Simulador da construção do heap e do heapsort
+
+O simulador é usado na seção 4.2. Mostra a árvore encolher e o array se dividir em dois trechos. O aluno prevê de que índice a construção começa, com quem o topo troca, se cada dado troca ou para e se a descida continua:
+
+```
+simuladores/heapsort.html?etapa=construir&dados=figura&previsao=passo
+```
+
+- `etapa`: `construir` ou `ordenar` (parte do heap já pronto)
+- `dados`: `figura`, `decrescente`, `repetidos` ou `sorteado`, que usa `semente`
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.
