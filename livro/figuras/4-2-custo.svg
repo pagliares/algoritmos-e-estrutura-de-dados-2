@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Trocas possíveis em cada nó de um heap de 15, ao descer e ao subir</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="330" rx="10" fill="#fcf6f8"/>
+<text x="22" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Construir: cada nó desce</text>
+<text x="22" y="56" font-size="14" fill="#62575a" text-anchor="start">no máximo 11 trocas</text>
+<line x1="202.8" y1="103.9" x2="126.9" y2="153.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="227.2" y1="103.9" x2="303.1" y2="153.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="104.1" y1="173.5" x2="72.1" y2="214.9" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="121.9" y1="173.5" x2="153.9" y2="214.9" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="308.1" y1="173.5" x2="276.1" y2="214.9" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="325.9" y1="173.5" x2="357.9" y2="214.9" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="56.8" y1="241.5" x2="42.4" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="67.2" y1="241.5" x2="81.6" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="158.8" y1="241.5" x2="144.4" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="169.2" y1="241.5" x2="183.6" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="260.8" y1="241.5" x2="246.4" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="271.2" y1="241.5" x2="285.6" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="362.8" y1="241.5" x2="348.4" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="373.2" y1="241.5" x2="387.6" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="215.0" cy="96" r="14.5" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="215.0" y="100.35" font-size="15" fill="#20090f" text-anchor="middle">3</text>
+<circle cx="113.0" cy="162" r="14.5" fill="#ffd98a" stroke="#20090f" stroke-width="1.5"/>
+<text x="113.0" y="166.35" font-size="15" fill="#20090f" text-anchor="middle">2</text>
+<circle cx="317.0" cy="162" r="14.5" fill="#ffd98a" stroke="#20090f" stroke-width="1.5"/>
+<text x="317.0" y="166.35" font-size="15" fill="#20090f" text-anchor="middle">2</text>
+<circle cx="62.0" cy="228" r="14.5" fill="#ffefc9" stroke="#20090f" stroke-width="1.5"/>
+<text x="62.0" y="232.35" font-size="15" fill="#20090f" text-anchor="middle">1</text>
+<circle cx="164.0" cy="228" r="14.5" fill="#ffefc9" stroke="#20090f" stroke-width="1.5"/>
+<text x="164.0" y="232.35" font-size="15" fill="#20090f" text-anchor="middle">1</text>
+<circle cx="266.0" cy="228" r="14.5" fill="#ffefc9" stroke="#20090f" stroke-width="1.5"/>
+<text x="266.0" y="232.35" font-size="15" fill="#20090f" text-anchor="middle">1</text>
+<circle cx="368.0" cy="228" r="14.5" fill="#ffefc9" stroke="#20090f" stroke-width="1.5"/>
+<text x="368.0" y="232.35" font-size="15" fill="#20090f" text-anchor="middle">1</text>
+<circle cx="36.5" cy="294" r="14.5" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="36.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">0</text>
+<circle cx="87.5" cy="294" r="14.5" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="87.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">0</text>
+<circle cx="138.5" cy="294" r="14.5" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="138.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">0</text>
+<circle cx="189.5" cy="294" r="14.5" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="189.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">0</text>
+<circle cx="240.5" cy="294" r="14.5" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="240.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">0</text>
+<circle cx="291.5" cy="294" r="14.5" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="291.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">0</text>
+<circle cx="342.5" cy="294" r="14.5" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="342.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">0</text>
+<circle cx="393.5" cy="294" r="14.5" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="393.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">0</text>
+<text x="452" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Inserir um a um: cada nó sobe</text>
+<text x="452" y="56" font-size="14" fill="#62575a" text-anchor="start">no máximo 34 trocas</text>
+<line x1="632.8" y1="103.9" x2="556.9" y2="153.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="657.2" y1="103.9" x2="733.1" y2="153.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="534.1" y1="173.5" x2="502.1" y2="214.9" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="551.9" y1="173.5" x2="583.9" y2="214.9" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="738.1" y1="173.5" x2="706.1" y2="214.9" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="755.9" y1="173.5" x2="787.9" y2="214.9" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="486.8" y1="241.5" x2="472.4" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="497.2" y1="241.5" x2="511.6" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="588.8" y1="241.5" x2="574.4" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="599.2" y1="241.5" x2="613.6" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="690.8" y1="241.5" x2="676.4" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="701.2" y1="241.5" x2="715.6" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="792.8" y1="241.5" x2="778.4" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="803.2" y1="241.5" x2="817.6" y2="278.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="645.0" cy="96" r="14.5" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="645.0" y="100.35" font-size="15" fill="#20090f" text-anchor="middle">0</text>
+<circle cx="543.0" cy="162" r="14.5" fill="#ffefc9" stroke="#20090f" stroke-width="1.5"/>
+<text x="543.0" y="166.35" font-size="15" fill="#20090f" text-anchor="middle">1</text>
+<circle cx="747.0" cy="162" r="14.5" fill="#ffefc9" stroke="#20090f" stroke-width="1.5"/>
+<text x="747.0" y="166.35" font-size="15" fill="#20090f" text-anchor="middle">1</text>
+<circle cx="492.0" cy="228" r="14.5" fill="#ffd98a" stroke="#20090f" stroke-width="1.5"/>
+<text x="492.0" y="232.35" font-size="15" fill="#20090f" text-anchor="middle">2</text>
+<circle cx="594.0" cy="228" r="14.5" fill="#ffd98a" stroke="#20090f" stroke-width="1.5"/>
+<text x="594.0" y="232.35" font-size="15" fill="#20090f" text-anchor="middle">2</text>
+<circle cx="696.0" cy="228" r="14.5" fill="#ffd98a" stroke="#20090f" stroke-width="1.5"/>
+<text x="696.0" y="232.35" font-size="15" fill="#20090f" text-anchor="middle">2</text>
+<circle cx="798.0" cy="228" r="14.5" fill="#ffd98a" stroke="#20090f" stroke-width="1.5"/>
+<text x="798.0" y="232.35" font-size="15" fill="#20090f" text-anchor="middle">2</text>
+<circle cx="466.5" cy="294" r="14.5" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="466.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">3</text>
+<circle cx="517.5" cy="294" r="14.5" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="517.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">3</text>
+<circle cx="568.5" cy="294" r="14.5" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="568.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">3</text>
+<circle cx="619.5" cy="294" r="14.5" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="619.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">3</text>
+<circle cx="670.5" cy="294" r="14.5" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="670.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">3</text>
+<circle cx="721.5" cy="294" r="14.5" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="721.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">3</text>
+<circle cx="772.5" cy="294" r="14.5" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="772.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">3</text>
+<circle cx="823.5" cy="294" r="14.5" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="823.5" y="298.35" font-size="15" fill="#20090f" text-anchor="middle">3</text>
+<line x1="430" y1="20" x2="430" y2="310" stroke="#dccbd0" stroke-width="1"/>
+</svg>
