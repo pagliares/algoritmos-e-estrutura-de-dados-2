@@ -56,7 +56,7 @@ Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **
 |---|:-:|:-:|
 | [4.1 Heap](4-1-heap.qmd) | 15 | [Em construção]{.selo .selo-construcao} |
 | [4.2 Construção do heap e heapsort](4-2-heapsort.qmd) | 16 | [Em construção]{.selo .selo-construcao} |
-| [4.3 Filas de prioridade](4-3-filas-de-prioridade.qmd) | 17 | [Em breve]{.selo .selo-breve} |
+| [4.3 Filas de prioridade](4-3-filas-de-prioridade.qmd) | 17 | [Em construção]{.selo .selo-construcao} |
 
 : {tbl-colwidths="[62,16,22]"}
 
@@ -100,5 +100,6 @@ Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **
 | 29/12/2026 | Rascunho da seção 3.4, Árvores B, com simulador |
 | 30/12/2026 | Rascunho da seção 4.1, Heap, com simulador |
 | 30/12/2026 | Rascunho da seção 4.2, Construção do heap e heapsort, com simulador |
+| 30/12/2026 | Rascunho da seção 4.3, Filas de prioridade, com simulador |
 
 : {tbl-colwidths="[22,78]"}

@@ -883,6 +883,55 @@ def descer_ou_subir():
     f.salvar("4-2-custo.svg")
 
 
+def fila_de_prioridade():
+    f = Figura(860, 330, "A fila de prioridade como heap, antes e depois de chamar a Eva")
+    nomes = {"3.1": "Rui", "4.2": "Ana", "2.3": "Davi", "3.4": "Bia", "2.5": "Caio", "1.6": "Eva"}
+    lugares = [(250, 0), (140, 1), (330, 1), (75, 2), (205, 2), (290, 2)]
+    for x0, titulo, legenda, dados in (
+            (22, "Seis pacientes esperam", "Eva chegou por último e está no topo",
+             ["1.6", "2.5", "2.3", "4.2", "3.4", "3.1"]),
+            (452, "Eva foi chamada", "Davi e Caio empatam, e Davi chegou antes",
+             ["2.3", "2.5", "3.1", "4.2", "3.4"])):
+        f.texto(x0, 34, titulo, 16, ancora="start", negrito=True)
+        f.texto(x0, 56, legenda, 13, SUAVE, "start")
+        centro = [(x0 + x - 45, 100 + 82 * nivel) for x, nivel in lugares]
+        for i in range(1, len(dados)):
+            ligar_circulos(f, *centro[(i - 1) // 2], *centro[i], 22)
+        for i, dado in enumerate(dados):
+            x, y = centro[i]
+            f.circulo(x, y, dado, CELULA if i else DESTAQUE, 22)
+            # O nome fica do lado de fora, longe das setas que descem.
+            if i < 3:
+                lado = -1 if i == 1 else 1
+                f.texto(x + 30 * lado, y + 5, nomes[dado], 15, ancora="end" if lado < 0 else "start")
+            else:
+                f.texto(x, y + 42, nomes[dado], 15)
+    f.linha(430, 20, 430, 310, "#dccbd0", 1, seta=False)
+    f.salvar("4-3-fila.svg")
+
+
+def k_maiores():
+    """Em cima, os valores que chegam; embaixo, o heap de quatro lugares."""
+    f = Figura(860, 330, "Os quatro maiores de nove valores, com um heap de mínimo de quatro lugares")
+    chegam = [52, 31, 74, 17, 40, 63, 88, 25, 36]
+    for k, (titulo, legenda, vistos, heap) in enumerate((
+            ("Os quatro primeiros", "todos entram; o corte é 17", 4, [17, 31, 74, 52]),
+            ("Chega o 40", "o 17 sai; o corte é 31", 5, [31, 40, 74, 52]),
+            ("Depois do último", "o corte é 52", 9, [52, 63, 74, 88]))):
+        x0 = 22 + 286 * k
+        if k:
+            f.linha(x0 - 18, 20, x0 - 18, 310, "#dccbd0", 1, seta=False)
+        f.texto(x0, 34, titulo, 16, ancora="start", negrito=True)
+        f.texto(x0, 56, legenda, 13, SUAVE, "start")
+        for i, dado in enumerate(chegam[:vistos]):
+            cor = DESTAQUE if dado == heap[0] else CELULA if dado in heap else VAZIA
+            f.celula(x0 + 26 * i, 76, dado, 26, 28, cor, 13)
+        for i in range(vistos, 9):  # os que ainda não chegaram
+            f.caixa(x0 + 26 * i, 76, 26, 28, FUNDO, tracejado=True)
+        arvore_heap(f, x0 + 28, 152, heap, 52, 66, 20, {0: DESTAQUE})
+    f.salvar("4-3-k-maiores.svg")
+
+
 if __name__ == "__main__":
     for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
                      regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos,
@@ -890,6 +939,7 @@ if __name__ == "__main__":
                      alturas_guardadas, cascata, regras_de_cor, cor_do_tio, cascata_de_cores,
                      regras_da_b, divisao_de_no, cascata_de_divisoes, heap_no_array,
                      subida_no_heap, descida_no_heap, construcao_do_heap,
-                     rodadas_do_heapsort, descer_ou_subir):
+                     rodadas_do_heapsort, descer_ou_subir, fila_de_prioridade,
+                     k_maiores):
         desenhar()
     print("Figuras em", SAIDA)
