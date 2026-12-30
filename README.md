@@ -203,6 +203,17 @@ simuladores/arvore-b.html?arvore=figura&valor=65&previsao=passo
 
 A tabela de comparação da seção 3.4 vem de `scripts/medir_arvore_b.py`, que traz a inserção completa em árvore B. O livro não implementa essa inserção. Para refazer a tabela, rode `python3 scripts/medir_arvore_b.py`.
 
+### Simulador de heap
+
+O simulador é usado na seção 4.1. Mostra a árvore e o array lado a lado. O aluno prevê em que índice o dado entra, em que índices estão o pai e os filhos, quem ocupa o topo depois da remoção e se o dado troca ou para:
+
+```
+simuladores/heap.html?operacao=inserir&heap=figura&valor=20&previsao=passo
+```
+
+- `operacao`: `inserir` ou `remover` (o topo; `valor` é ignorado)
+- `heap`: `figura`, `cheio` (o dado novo abre um nível), `repetidos` ou `sorteado`, que usa `semente`
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.
