@@ -1,0 +1,259 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 19 · Revisão para a Prova 1"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Revisão para a Prova 1 {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 19
+:::
+
+::: {.secao-livro}
+Livro · capítulos 1 a 4
+:::
+
+## Roteiro da aula
+
+- O seu autodiagnóstico e as convenções da disciplina
+- Aquecimento: verdadeiro ou falso
+- Árvores binárias e de busca: questões 1 a 4
+- Árvores balanceadas: questões 5 a 7
+- Heaps e escolha da estrutura: questões 8 e 9
+- Dúvidas e como estudar até a prova
+
+Resolva no papel, sem executar nada. Anote o que discutirmos: em casa, você vai resolver as questões de novo.
+
+::: {.notes}
+Sugestão de tempo: autodiagnóstico, 5 min; aquecimento, 10 min; questões 1 a 4, 33 min (7, 9, 9 e 8); questões 5 a 7, 29 min (8, 9 e 12); questões 8 e 9, 17 min (8 e 9); dúvidas e encerramento, 6 min. Em cada questão: alguns minutos sozinho, a comparação em dupla e a discussão com a turma. Se o tempo apertar, deixe para casa as questões 4 e 5 ou as da linha em que a turma está mais segura.
+:::
+
+## Por onde começar
+
+Pegue as notas de 1 a 3 que você se deu na oficina. Onde está o seu número 1?
+
+| Você consegue, sem consulta... | Questões | Livro |
+|---|:-:|:-:|
+| escrever os percursos e a altura; seguir as chamadas | 1 e 2 | [1.2](../../livro/1-2-percursos.qmd) e [1.3](../../livro/1-3-algoritmos-recursivos.qmd) |
+| inserir e remover em uma árvore de busca | 3 e 4 | [2.1](../../livro/2-1-arvore-de-busca.qmd) e [2.2](../../livro/2-2-remocao.qmd) |
+| dar o caso e a rotação, e refazer a árvore | 5 e 6 | [3.1](../../livro/3-1-avl-rotacoes.qmd) e [3.2](../../livro/3-2-avl-insercao-e-remocao.qmd) |
+| inserir na rubro-negra e na árvore B, no papel | 7 | [3.3](../../livro/3-3-rubro-negras.qmd) e [3.4](../../livro/3-4-arvores-b.qmd) |
+| inserir e remover em um heap; construir e ordenar | 8 | [4.1](../../livro/4-1-heap.qmd) e [4.2](../../livro/4-2-heapsort.qmd) |
+| escolher a estrutura e justificar com o custo | 9 | [2.3](../../livro/2-3-custo-e-altura.qmd) e [4.3](../../livro/4-3-filas-de-prioridade.qmd) |
+
+: {tbl-colwidths="[56,18,26]"}
+
+::: {.notes}
+Peça que levantem a mão para cada nota 1 e anote a contagem no quadro. As linhas com mais mãos merecem mais tempo. Quem não fez o autodiagnóstico pode dar as notas agora, em um minuto.
+:::
+
+## As convenções da disciplina
+
+Outros livros fazem algumas destas escolhas de outro jeito. Use as nossas:
+
+| | Convenção |
+|---|---|
+| Altura | contada em arestas: um só nó tem altura 0, e a árvore vazia, −1 |
+| Remoção com dois filhos | o sucessor, menor da subárvore direita, ocupa o lugar |
+| Fator de balanceamento | altura da direita menos a da esquerda |
+| Rubro-negra | o nó novo entra vermelho; um lugar vazio conta como preto |
+| Árvore B | até 4 códigos por nó; com 5, ele se divide, e o do meio sobe |
+| Heap | de mínimo, a partir do índice 0 |
+
+: {tbl-colwidths="[32,68]"}
+
+::: {.notes}
+A convenção da árvore B vale também na prova. Quem estudou por outro livro costuma errar no sinal do fator e no índice inicial do heap.
+:::
+
+## Aquecimento: verdadeiro ou falso?
+
+Justifique em uma frase ou com um exemplo pequeno.
+
+1. Em toda árvore binária, o percurso em ordem é crescente.
+2. Uma AVL e uma árvore de busca comum têm os mesmos dados. A AVL nunca é a mais alta das duas.
+3. Em uma AVL, a folha mais funda pode estar no dobro do nível da folha mais rasa.
+4. Em uma rubro-negra, pelo menos metade dos nós é preta.
+5. A altura de uma árvore B só aumenta quando a raiz se divide.
+6. Construir um heap pede até cerca de n log₂ n trocas.
+
+::: {.notes}
+Peça que levantem a mão antes de discutir cada item. Os itens que dividirem a turma mostram onde gastar mais tempo hoje. Para mostrar que uma frase é falsa, basta um exemplo. Para mostrar que é verdadeira, não.
+:::
+
+## Questão 1 · Duas listas, uma árvore
+
+Uma árvore binária tem estes percursos: `AOTMERL`, **em ordem**, e `MARTELO`, **por nível**.
+
+a. Desenhe a árvore.
+b. Escreva a pré-ordem e a pós-ordem.
+c. Na pós-ordem recursiva, quais chamadas estão abertas quando o O é visitado?
+d. No percurso por nível, o que há na fila logo depois da visita ao R, já com os filhos dele?
+e. Esta é uma árvore de busca, na ordem alfabética?
+
+## Questão 2 · A folha mais próxima {.codigo-compacto}
+
+A função deveria devolver o nível da folha mais próxima da raiz.
+
+```python
+def mais_rasa(no):
+    if no is None:
+        return -1
+    return 1 + min(mais_rasa(no.esquerda), mais_rasa(no.direita))
+
+t = No("K",
+       No("B", None, No("F")),
+       No("R", No("N"), No("T", No("X"))))
+```
+
+a. Desenhe `t` e escreva, ao lado de cada nó, o que a chamada dele devolve.
+b. Qual é a resposta certa para `t`? Em que tipo de nó a função erra?
+c. Corrija a função.
+d. Qual é o custo de tempo? E o de memória na pilha, no pior caso?
+
+::: {.notes}
+Se a turma travar no item b, peça que comparem com a altura, que troca o min por max e não tem esse problema. Por que não tem?
+:::
+
+## Questão 3 · Só a pré-ordem
+
+A pré-ordem de uma árvore binária **de busca** é:
+
+`50, 30, 20, 40, 35, 45, 80, 60, 70`
+
+a. Desenhe a árvore. Por que, desta vez, um só percurso basta?
+b. Remova o 30 e, depois, o 50. Desenhe a árvore após cada remoção.
+c. Volte à árvore do item a. Quais códigos podem ter sido o **último** a chegar? Por quê?
+
+## Questão 4 · Encontre o erro {.codigo-compacto}
+
+Deveria contar os dados menores que `x` em uma árvore de busca.
+
+```python
+def menores(no, x):
+    if no is None:
+        return 0
+    if no.dado >= x:
+        return menores(no.esquerda, x)
+    return 1 + menores(no.direita, x)
+
+c = criar_arvore([40, 20, 60, 10, 30, 50, 70])
+```
+
+a. O que `menores(c, 55)` devolve? E o que deveria devolver?
+b. Para quais valores de `x` a resposta está certa nesta árvore?
+c. Corrija a função. Quando `no.dado >= x`, é preciso olhar a direita?
+d. Se cada nó guardar o tamanho da subárvore, dá para contar em O(h)?
+
+## Questão 5 · Uma AVL do zero
+
+Insira em uma AVL vazia, nesta ordem:
+
+`60, 50, 35, 80, 75, 15, 30`
+
+a. A cada correção, anote o nó desequilibrado, o fator dele, o caso e quem sobe.
+b. Desenhe a árvore final.
+c. Qual seria a altura sem as correções?
+d. Agora chega mais um código, que você escolhe. Ele pode causar uma correção?
+
+::: {.notes}
+Peça um desenho por correção, e não só o final: na prova, o desenho intermediário mostra onde o raciocínio se perdeu.
+:::
+
+## Questão 6 · O que sai e o que sobe
+
+:::: {.columns}
+::: {.column width="46%"}
+![](../../livro/figuras/aula-19-avl.svg){.nostretch fig-alt="Árvore AVL com raiz 50. À esquerda está o 30, com os filhos 20 e 40; o 40 tem os filhos 35 e 45. À direita está o 80, com os filhos 60 e 90; o 60 tem só o filho direito, 70." width="100%"}
+:::
+::: {.column width="54%"}
+a. Escreva o fator de cada nó.
+
+b. Comece sempre da árvore da figura e remova **uma** folha. Quais das cinco pedem correção?
+
+c. Em cada uma dessas, a rotação é simples ou dupla? A subárvore corrigida fica mais baixa?
+
+d. Agora remova 90, 60 e 80, nessa ordem, sem voltar à figura. Quem termina na raiz?
+:::
+::::
+
+::: {.notes}
+Lembre que, na remoção, o lado que pesa é o oposto ao do nó que saiu, e que o filho desse lado pode ter fator 0.
+:::
+
+## Questão 7 · Uma ordem, duas árvores
+
+Ordem de chegada: `65, 80, 50, 85, 90, 10, 20, 30`
+
+a. Insira todos em uma **árvore B** vazia. Desenhe a árvore depois de cada divisão e no fim.
+b. Insira todos em uma **rubro-negra** vazia. A cada correção, diga a cor do tio e se você recoloriu ou girou.
+c. Quantos nós a busca do 30 visita em cada árvore?
+d. Por que essa diferença importa muito mais em disco do que na memória?
+
+::: {.notes}
+Sem lápis vermelho, vale o círculo simples para o vermelho e o duplo para o preto. É a questão mais longa: reserve 12 min. Para ganhar tempo, metade da turma faz o item a, e a outra metade, o b. Depois, cada dupla explica a sua árvore a uma dupla do outro lado.
+:::
+
+## Questão 8 · O heapsort parou no meio
+
+O heapsort com heap de **mínimo** foi interrompido entre duas rodadas. O array está assim:
+
+`[25, 33, 40, 60, 47, 52, 21, 18, 14]`
+
+a. Quantas rodadas já terminaram? Que trecho ainda é um heap? Justifique.
+b. Faça a próxima rodada e escreva o array.
+c. Falta alguma coisa depois da última rodada? O quê?
+d. Volte ao array acima e copie só o trecho que ainda é um heap. Insira o 16 nessa cópia. Como ela fica? Quantas trocas foram feitas?
+
+::: {.notes}
+Peça que desenhem a árvore do trecho que ainda é heap antes do item b. O erro comum é descer além do fim dele.
+:::
+
+## Questão 9 · Os mais próximos {.codigo-compacto}
+
+A função devolve os k valores mais próximos de `alvo`, com 1 ≤ k ≤ n.
+
+```python
+def mais_proximos(dados, alvo, k):
+    heap = []
+    for dado in dados:
+        distancia = abs(dado - alvo)
+        if len(heap) < k:
+            heapq.heappush(heap, ______)
+        elif ______:
+            heapq.heapreplace(heap, ______)
+    return [dado for _, dado in heap]
+```
+
+a. Qual dos k guardados deve ficar no topo? Como fazer isso?
+b. Complete as três lacunas.
+c. Quais são os custos de tempo e memória? E os de ordenar tudo?
+d. A lista é fixa, e chegam milhares de alvos. Que estrutura você usaria? Quanto custaria cada consulta?
+
+::: {.notes}
+No item a, lembre que o `heapq` é de mínimo: o que guardar para que o pior dos k fique no topo? Quem travar no item d deve voltar às três perguntas da oficina: que operação se repete, se os dados mudam e onde eles estão.
+:::
+
+## Até a prova
+
+- **Dúvidas:** qual questão você ainda não saberia resolver sozinho?
+- **Refaça as nove questões sem consulta.** Confira os desenhos com `eh_avl`, `conferir_rn`, `conferir_b` e `conferir_heap`, do livro.
+- **Escreva de memória:** `altura`, `inserir`, `remover` e `descer`.
+- **Uma página de resumo:** o que cada estrutura garante e quanto custa.
+- **Para praticar mais:** os simuladores e os exercícios do [livro](../../livro/index.qmd).
+
+Na próxima aula: a **Prova 1**, sobre as aulas 2 a 18 ([cronograma](../../cronograma.qmd)).

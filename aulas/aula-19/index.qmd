@@ -11,7 +11,9 @@ Resolução de questões e dúvidas sobre as aulas 2 a 18.
 
 ## Materiais
 
-Em breve.
+- Livro: [capítulos 1 a 4](../../livro/index.qmd)
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-19-slides.pdf"}
+- Autodiagnóstico: [último slide de estudo da aula 18](../aula-18/slides.qmd#/o-que-levar-para-amanhã)
 
 ## Entregas
 

@@ -957,6 +957,20 @@ def quatro_arvores():
     f.salvar("aula-18-quatro-arvores.svg")
 
 
+def avl_da_revisao():
+    """Para a questão 6 da aula 19, sem os fatores, que o aluno calcula."""
+    f = Figura(560, 330, "Árvore AVL com dez códigos e altura 3")
+    posicoes = {50: (300, 0), 30: (150, 1), 80: (450, 1), 20: (70, 2), 40: (230, 2),
+                60: (380, 2), 90: (520, 2), 35: (180, 3), 45: (280, 3), 70: (430, 3)}
+    centro = {dado: (x, 40 + 82 * nivel) for dado, (x, nivel) in posicoes.items()}
+    for pai, filho in ((50, 30), (50, 80), (30, 20), (30, 40), (80, 60), (80, 90),
+                       (40, 35), (40, 45), (60, 70)):
+        ligar_circulos(f, *centro[pai], *centro[filho])
+    for dado, (x, y) in centro.items():
+        f.circulo(x, y, dado)
+    f.salvar("aula-19-avl.svg")
+
+
 if __name__ == "__main__":
     for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
                      regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos,
@@ -965,6 +979,6 @@ if __name__ == "__main__":
                      regras_da_b, divisao_de_no, cascata_de_divisoes, heap_no_array,
                      subida_no_heap, descida_no_heap, construcao_do_heap,
                      rodadas_do_heapsort, descer_ou_subir, fila_de_prioridade,
-                     k_maiores, quatro_arvores):
+                     k_maiores, quatro_arvores, avl_da_revisao):
         desenhar()
     print("Figuras em", SAIDA)
