@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Os quatro maiores de nove valores, com um heap de mínimo de quatro lugares</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="330" rx="10" fill="#fcf6f8"/>
+<text x="22" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Os quatro primeiros</text>
+<text x="22" y="56" font-size="13" fill="#62575a" text-anchor="start">todos entram; o corte é 17</text>
+<rect x="22" y="76" width="26" height="28" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="35.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">52</text>
+<rect x="48" y="76" width="26" height="28" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="61.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">31</text>
+<rect x="74" y="76" width="26" height="28" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="87.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">74</text>
+<rect x="100" y="76" width="26" height="28" rx="0" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="113.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">17</text>
+<rect x="126" y="76" width="26" height="28" rx="0" fill="#fcf6f8" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="152" y="76" width="26" height="28" rx="0" fill="#fcf6f8" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="178" y="76" width="26" height="28" rx="0" fill="#fcf6f8" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="204" y="76" width="26" height="28" rx="0" fill="#fcf6f8" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="230" y="76" width="26" height="28" rx="0" fill="#fcf6f8" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="161.6" y1="167.7" x2="135.6" y2="200.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="186.4" y1="167.7" x2="212.4" y2="200.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="109.6" y1="233.7" x2="83.6" y2="266.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="174" cy="152" r="20" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="174" y="158.0" font-size="15" fill="#20090f" text-anchor="middle">17</text>
+<circle cx="122" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="122" y="224.0" font-size="15" fill="#20090f" text-anchor="middle">31</text>
+<circle cx="226" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="226" y="224.0" font-size="15" fill="#20090f" text-anchor="middle">74</text>
+<circle cx="70" cy="284" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="70" y="290.0" font-size="15" fill="#20090f" text-anchor="middle">52</text>
+<line x1="290" y1="20" x2="290" y2="310" stroke="#dccbd0" stroke-width="1"/>
+<text x="308" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Chega o 40</text>
+<text x="308" y="56" font-size="13" fill="#62575a" text-anchor="start">o 17 sai; o corte é 31</text>
+<rect x="308" y="76" width="26" height="28" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="321.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">52</text>
+<rect x="334" y="76" width="26" height="28" rx="0" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="347.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">31</text>
+<rect x="360" y="76" width="26" height="28" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="373.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">74</text>
+<rect x="386" y="76" width="26" height="28" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="399.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">17</text>
+<rect x="412" y="76" width="26" height="28" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="425.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">40</text>
+<rect x="438" y="76" width="26" height="28" rx="0" fill="#fcf6f8" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="464" y="76" width="26" height="28" rx="0" fill="#fcf6f8" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="490" y="76" width="26" height="28" rx="0" fill="#fcf6f8" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="516" y="76" width="26" height="28" rx="0" fill="#fcf6f8" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="447.6" y1="167.7" x2="421.6" y2="200.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="472.4" y1="167.7" x2="498.4" y2="200.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="395.6" y1="233.7" x2="369.6" y2="266.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="460" cy="152" r="20" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="460" y="158.0" font-size="15" fill="#20090f" text-anchor="middle">31</text>
+<circle cx="408" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="408" y="224.0" font-size="15" fill="#20090f" text-anchor="middle">40</text>
+<circle cx="512" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="512" y="224.0" font-size="15" fill="#20090f" text-anchor="middle">74</text>
+<circle cx="356" cy="284" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="356" y="290.0" font-size="15" fill="#20090f" text-anchor="middle">52</text>
+<line x1="576" y1="20" x2="576" y2="310" stroke="#dccbd0" stroke-width="1"/>
+<text x="594" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Depois do último</text>
+<text x="594" y="56" font-size="13" fill="#62575a" text-anchor="start">o corte é 52</text>
+<rect x="594" y="76" width="26" height="28" rx="0" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="607.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">52</text>
+<rect x="620" y="76" width="26" height="28" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="633.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">31</text>
+<rect x="646" y="76" width="26" height="28" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="659.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">74</text>
+<rect x="672" y="76" width="26" height="28" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="685.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">17</text>
+<rect x="698" y="76" width="26" height="28" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="711.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">40</text>
+<rect x="724" y="76" width="26" height="28" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="737.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">63</text>
+<rect x="750" y="76" width="26" height="28" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="763.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">88</text>
+<rect x="776" y="76" width="26" height="28" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="789.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">25</text>
+<rect x="802" y="76" width="26" height="28" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="815.0" y="94.68" font-size="13" fill="#20090f" text-anchor="middle">36</text>
+<line x1="733.6" y1="167.7" x2="707.6" y2="200.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="758.4" y1="167.7" x2="784.4" y2="200.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="681.6" y1="233.7" x2="655.6" y2="266.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="746" cy="152" r="20" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="746" y="158.0" font-size="15" fill="#20090f" text-anchor="middle">52</text>
+<circle cx="694" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="694" y="224.0" font-size="15" fill="#20090f" text-anchor="middle">63</text>
+<circle cx="798" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="798" y="224.0" font-size="15" fill="#20090f" text-anchor="middle">74</text>
+<circle cx="642" cy="284" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="642" y="290.0" font-size="15" fill="#20090f" text-anchor="middle">88</text>
+</svg>

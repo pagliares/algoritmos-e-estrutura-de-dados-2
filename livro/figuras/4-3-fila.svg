@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>A fila de prioridade como heap, antes e depois de chamar a Eva</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="330" rx="10" fill="#fcf6f8"/>
+<text x="22" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Seis pacientes esperam</text>
+<text x="22" y="56" font-size="13" fill="#62575a" text-anchor="start">Eva chegou por último e está no topo</text>
+<line x1="209.4" y1="113.1" x2="136.2" y2="167.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="242.4" y1="115.7" x2="290.2" y2="164.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="103.3" y1="199.2" x2="66.9" y2="245.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="130.7" y1="199.2" x2="167.1" y2="245.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="297.4" y1="201.8" x2="277.5" y2="242.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="227" cy="100" r="22" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="227" y="106.5" font-size="18" fill="#20090f" text-anchor="middle">1.6</text>
+<text x="257" y="105" font-size="15" fill="#20090f" text-anchor="start">Eva</text>
+<circle cx="117" cy="182" r="22" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="117" y="188.5" font-size="18" fill="#20090f" text-anchor="middle">2.5</text>
+<text x="87" y="187" font-size="15" fill="#20090f" text-anchor="end">Caio</text>
+<circle cx="307" cy="182" r="22" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="307" y="188.5" font-size="18" fill="#20090f" text-anchor="middle">2.3</text>
+<text x="337" y="187" font-size="15" fill="#20090f" text-anchor="start">Davi</text>
+<circle cx="52" cy="264" r="22" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="52" y="270.5" font-size="18" fill="#20090f" text-anchor="middle">4.2</text>
+<text x="52" y="306" font-size="15" fill="#20090f" text-anchor="middle">Ana</text>
+<circle cx="182" cy="264" r="22" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="182" y="270.5" font-size="18" fill="#20090f" text-anchor="middle">3.4</text>
+<text x="182" y="306" font-size="15" fill="#20090f" text-anchor="middle">Bia</text>
+<circle cx="267" cy="264" r="22" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="267" y="270.5" font-size="18" fill="#20090f" text-anchor="middle">3.1</text>
+<text x="267" y="306" font-size="15" fill="#20090f" text-anchor="middle">Rui</text>
+<text x="452" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Eva foi chamada</text>
+<text x="452" y="56" font-size="13" fill="#62575a" text-anchor="start">Davi e Caio empatam, e Davi chegou antes</text>
+<line x1="639.4" y1="113.1" x2="566.2" y2="167.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="672.4" y1="115.7" x2="720.2" y2="164.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="533.3" y1="199.2" x2="496.9" y2="245.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="560.7" y1="199.2" x2="597.1" y2="245.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="657" cy="100" r="22" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="657" y="106.5" font-size="18" fill="#20090f" text-anchor="middle">2.3</text>
+<text x="687" y="105" font-size="15" fill="#20090f" text-anchor="start">Davi</text>
+<circle cx="547" cy="182" r="22" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="547" y="188.5" font-size="18" fill="#20090f" text-anchor="middle">2.5</text>
+<text x="517" y="187" font-size="15" fill="#20090f" text-anchor="end">Caio</text>
+<circle cx="737" cy="182" r="22" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="737" y="188.5" font-size="18" fill="#20090f" text-anchor="middle">3.1</text>
+<text x="767" y="187" font-size="15" fill="#20090f" text-anchor="start">Rui</text>
+<circle cx="482" cy="264" r="22" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="482" y="270.5" font-size="18" fill="#20090f" text-anchor="middle">4.2</text>
+<text x="482" y="306" font-size="15" fill="#20090f" text-anchor="middle">Ana</text>
+<circle cx="612" cy="264" r="22" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="612" y="270.5" font-size="18" fill="#20090f" text-anchor="middle">3.4</text>
+<text x="612" y="306" font-size="15" fill="#20090f" text-anchor="middle">Bia</text>
+<line x1="430" y1="20" x2="430" y2="310" stroke="#dccbd0" stroke-width="1"/>
+</svg>

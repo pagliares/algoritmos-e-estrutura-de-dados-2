@@ -1,11 +1,739 @@
 ---
 title: "4.3 Filas de prioridade"
 subtitle: "Capítulo 4 · Heaps e filas de prioridade"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [17](../aulas/aula-17/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha a aula [17](../aulas/aula-17/index.qmd).
 
-## Temas previstos
+Dois problemas, que parecem não ter nada em comum:
 
-- O módulo `heapq`
-- Os k maiores valores de um conjunto de dados
+- Um **pronto atendimento** chama sempre o paciente mais urgente. Entre dois com a mesma urgência, chama quem chegou antes. Chegam pacientes o tempo todo.
+- A rede de supermercados quer as **10 maiores compras** do ano. São milhões de compras, em um arquivo que nem cabe na memória.
+
+Os dois se resolvem com um heap. No primeiro, falta cuidar dos empates. No segundo, a surpresa é que, para achar os **maiores**, usamos um heap de **mínimo**, com só 10 lugares.
+
+Também é hora de aposentar as nossas funções. O Python já traz um heap pronto, o módulo `heapq`, que segue as mesmas convenções que adotamos desde a seção 4.1.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 4.1](4-1-heap.qmd), as duas regras do heap, inserir e remover o topo. Da [seção 4.2](4-2-heapsort.qmd), que construir custa O(n) e que o heapsort não é estável. De AED I, a [fila](https://pagliares.github.io/algoritmos-e-estrutura-de-dados-1/livro/5-2-filas.html), em que o primeiro a chegar é o primeiro a sair, e a ideia de [tipo abstrato de dados](https://pagliares.github.io/algoritmos-e-estrutura-de-dados-1/livro/5-1-pilhas.html): o que a estrutura faz, sem dizer como.
+:::
+
+## 1. O conceito
+
+### A fila em que nem sempre o primeiro sai primeiro
+
+Na fila comum, a ordem de saída é a de chegada. Na **fila de prioridade**, cada dado entra com uma prioridade, e sai primeiro o de maior prioridade. As operações têm os mesmos nomes:
+
+| Operação | O que faz |
+|---|---|
+| `enfileirar(dado, prioridade)` | guarda o dado com a sua prioridade |
+| `primeiro()` | mostra quem é o próximo, sem retirar |
+| `desenfileirar()` | retira e devolve o próximo |
+
+: {tbl-colwidths="[42,58]"}
+
+Isso é um tipo abstrato: diz o que a fila faz. Ela poderia ser feita com uma lista sem ordem, um array ordenado ou uma AVL, e a [tabela da seção 4.1](4-1-heap.qmd) compara os custos. O heap é a escolha mais comum, e por isso os dois nomes se misturam. Vale separar: **fila de prioridade é o serviço, e heap é um jeito de prestá-lo**.
+
+Neste livro, **o menor número sai primeiro**: a urgência 1 passa na frente da 2. É como no "primeiro lugar" de um campeonato e é o que o heap de mínimo faz.
+
+### O empate
+
+Rui e Ana têm urgência 3, e Rui chegou antes. Quem é chamado?
+
+O heap não sabe. Ele só compara prioridades, e para ele os dois são iguais. Como o heapsort, ele não é estável: a ordem de saída entre iguais depende das trocas, e não da chegada.
+
+A solução é a mesma do exercício 3 da seção 4.2: **não deixar que haja empate**. Cada paciente recebe um número de chegada, e o heap guarda os três dados juntos:
+
+> (urgência, chegada, paciente)
+
+O Python compara tuplas da esquerda para a direita. Primeiro, a urgência. Se ela empata, decide a chegada, que nunca se repete. O nome vem por último e nunca chega a ser comparado.
+
+![A fila com seis pacientes. Em cada nó, 3.1 quer dizer urgência 3, primeiro a chegar. À direita, Eva já foi chamada.](figuras/4-3-fila.svg){fig-alt="Dois heaps. No da esquerda, com seis nós, o topo é Eva, com 1 e 6. Os filhos dela são Caio, com 2 e 5, e Davi, com 2 e 3. Abaixo de Caio estão Ana, com 4 e 2, e Bia, com 3 e 4. Abaixo de Davi está Rui, com 3 e 1. No da direita, com cinco nós, o topo é Davi. Os filhos dele são Caio e Rui. Abaixo de Caio estão Ana e Bia." width="100%"}
+
+Eva foi a última a chegar e é a primeira a sair. Depois dela, Davi passa na frente de Caio: os dois têm urgência 2, e Davi chegou antes.
+
+### Os k maiores: um pódio com k lugares
+
+Agora, as compras. Chegam nove, uma a uma, e queremos as **quatro** maiores. Não é preciso guardar todas. Basta um pódio com quatro lugares:
+
+1. Enquanto há lugar, a compra entra.
+2. Com o pódio cheio, quem chega disputa com **a menor do pódio**. Se for maior que ela, toma o lugar. Se não for, é descartada.
+
+Quem precisa estar à mão, então, não é a maior do pódio. É a **menor**, porque só ela corre o risco de sair. Vamos chamá-la de **corte**. E a estrutura que mantém o menor à mão é o heap de mínimo.
+
+![Os quatro maiores de nove valores. No array de cima, em branco, os que ficaram fora do pódio.](figuras/4-3-k-maiores.svg){fig-alt="Três painéis, cada um com os nove valores que chegam, 52, 31, 74, 17, 40, 63, 88, 25 e 36, e um heap de quatro nós. No primeiro, chegaram quatro valores, e o heap tem 17 no topo, com os filhos 31 e 74, e o 52 abaixo do 31. No segundo, chegou o 40, o 17 saiu, e o heap tem 31 no topo, com os filhos 40 e 74, e o 52 abaixo do 40. No terceiro, chegaram todos, e o heap tem 52 no topo, com os filhos 63 e 74, e o 88 abaixo do 63." width="100%"}
+
+> Para os k **maiores**, um heap de **mínimo** com k lugares. No topo fica o corte.
+
+Por que funciona? Um valor descartado perde para o corte, e então já há k valores no pódio que são maiores ou iguais a ele. O corte só sobe. Quem ficou de fora uma vez não voltaria mais.
+
+Para os k menores, tudo se inverte: um heap de máximo, com o maior dos escolhidos no topo.
+
+### No papel, passo a passo
+
+**Fila de prioridade:** ao lado de cada nome, escreva a prioridade e o número de chegada. Insira e remova como na seção 4.1. Para comparar, olhe a prioridade e, só no empate, a chegada.
+
+**Os k maiores:**
+
+1. Insira os k primeiros valores em um heap de mínimo.
+2. Compare cada valor seguinte com o topo. Se não for maior, risque-o.
+3. Se for maior, escreva-o **no lugar do topo** e desça. A quantidade não muda, e uma descida basta.
+
+## 2. Visualização
+
+### Uma tarde no pronto atendimento
+
+Refaça a tabela no papel. O número depois do ponto é o da chegada: 3.1 é urgência 3, primeiro a chegar.
+
+| Chega | Entra como | Array depois |
+|---|:-:|---|
+| Rui, urgência 3 | 3.1 | 3.1 |
+| Ana, urgência 4 | 4.2 | 3.1 · 4.2 |
+| Davi, urgência 2 | 2.3 | 2.3 · 4.2 · 3.1 |
+| Bia, urgência 3 | 3.4 | 2.3 · 3.4 · 3.1 · 4.2 |
+| Caio, urgência 2 | 2.5 | 2.3 · 2.5 · 3.1 · 4.2 · 3.4 |
+| Eva, urgência 1 | 1.6 | 1.6 · 2.5 · 2.3 · 4.2 · 3.4 · 3.1 |
+
+: {tbl-colwidths="[30,18,52]"}
+
+As chamadas seguem esta ordem: **Eva, Davi, Caio, Rui, Bia, Ana**. A urgência manda. Dentro de cada urgência, vale a fila comum.
+
+### O pódio, valor por valor
+
+::: {.content-visible when-format="html"}
+O simulador procura os quatro maiores dos valores da figura. Use **Avançar** e acompanhe o topo do heap, que é o corte:
+
+```{=html}
+<div class="sim" data-sim="k-maiores" data-dados="figura" data-k="4" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Depois, troque os dados para **Em ordem crescente** e para **Em ordem decrescente**. Em qual deles o heap trabalha mais?
+:::
+
+::: {.content-visible when-format="typst"}
+O pódio tem quatro lugares. Depois dos quatro primeiros valores, 52, 31, 74 e 17, o heap é 17 31 74 52.
+
+| Chega | Corte | O que acontece | Heap depois |
+|:-:|:-:|---|---|
+| 40 | 17 | entra, e o 17 sai | 31 40 74 52 |
+| 63 | 31 | entra, e o 31 sai | 40 52 74 63 |
+| 88 | 40 | entra, e o 40 sai | 52 63 74 88 |
+| 25 | 52 | é descartado | o mesmo |
+| 36 | 52 | é descartado | o mesmo |
+
+: {tbl-colwidths="[14,14,36,36]"}
+
+Para ver o pódio mudar, abra o [simulador no site](../simuladores/k-maiores.html?dados=figura&k=4&previsao=nao).
+:::
+
+Os quatro maiores são 88, 74, 63 e 52. No heap, eles não estão em ordem. Se ela importa, ordene os k escolhidos no fim.
+
+## 3. Previsão do próximo passo
+
+### Primeiro, no papel {#sec-anote-4-3}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Chegam, nesta ordem, Léo (2), Mia (3), Noé (2), Pia (1) e Téo (3). Em que ordem são chamados?
+2. Um colega guarda só `(urgência, paciente)`, sem a chegada. Chega Rui (3) e depois Ana (3). Quem é chamado primeiro? E se o paciente for um dicionário, como `{"nome": "Rui"}`?
+3. Quais são os três maiores de `[20, 45, 12, 60, 33, 45, 18, 50]`? Escreva o heap depois de cada valor. Quantos valores são descartados sem entrar?
+4. São 1000 valores diferentes, e queremos os 10 maiores. Quantos valores entram no heap se eles chegam em ordem crescente? E em ordem decrescente?
+5. Sem olhar o texto: para os 10 **menores**, que heap você usa, e quando um valor novo entra?
+6. A função dos k maiores recebe uma lista com 5 valores e k = 8. O que ela deve devolver? E com k = 0?
+7. O que este programa imprime? A lista não é um heap.
+
+```python
+import heapq
+
+v = [5, 1, 3]
+print(heapq.heappop(v), v)
+```
+
+### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+Os valores são sorteados. Diga se cada um entra ou é descartado, quem sai e qual passa a ser o corte. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="k-maiores" data-dados="sorteado" data-semente="3" data-k="4" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/k-maiores.js"></script>
+```
+
+Use **Sortear outros** até acertar uma sequência inteira. Depois, escolha **Com repetidos** e veja o que acontece com um valor igual ao corte.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/k-maiores.html?dados=sorteado&semente=3&k=4&previsao=passo). Ele só avança depois que você disser se o valor entra ou é descartado, quem sai e qual passa a ser o corte.
+
+Sem internet, escreva dez números fora de ordem e ache os quatro maiores com o heap. Confira ordenando a lista inteira.
+:::
+
+## 4. Implementação em Python
+
+### O módulo `heapq`
+
+O `heapq` não cria um tipo novo. Como as nossas funções, ele trabalha sobre uma **lista comum**, com o menor no índice 0:
+
+| O que fazer | Nossa função | No `heapq` |
+|---|---|---|
+| Inserir | `inserir_heap(h, x)` | `heappush(h, x)` |
+| Remover o topo | `remover_topo(h)` | `heappop(h)` |
+| Construir | `construir_heap(v)` | `heapify(v)` |
+| Ver o menor | `h[0]` | `h[0]` |
+| Remover o topo e pôr outro dado no lugar | | `heapreplace(h, x)` |
+
+: {tbl-colwidths="[36,32,32]"}
+
+```python
+import heapq
+
+lotes = [52, 31, 74, 17, 40, 63, 88, 25, 36]
+heapq.heapify(lotes)
+print(lotes)
+heapq.heappush(lotes, 20)
+print(heapq.heappop(lotes), lotes[0])
+```
+
+```
+[17, 25, 63, 31, 40, 74, 88, 52, 36]
+17 20
+```
+
+O `heapify` chegou ao mesmo heap da seção 4.2. Você pode trocar as nossas funções pelas do módulo sem mudar mais nada no programa.
+
+`heapreplace` é novo, mas a ideia você já conhece: o dado novo entra direto no topo e desce. É **uma** descida, em vez da descida de `heappop` seguida da subida de `heappush`. Vamos usá-lo nos k maiores.
+
+::: {.callout-warning}
+## O `heapq` confia em você
+As funções não conferem se a lista é mesmo um heap. Se ela não for, `heappop` devolve o primeiro elemento, seja ele qual for, sem nenhum aviso. Comece com uma lista vazia ou chame `heapify`, e depois só mude a lista pelas funções do módulo.
+:::
+
+O módulo é de mínimo. Para um heap de máximo com números, troque o sinal ao guardar e ao retirar, como no exercício 2 da seção 4.1. A partir do Python 3.14, há também versões de máximo, como `heappush_max` e `heappop_max`. Se o seu Python for anterior, use o sinal trocado.
+
+### A fila de prioridade
+
+O número de chegada precisa ser guardado em algum lugar entre uma chamada e outra. Por isso, aqui uma classe ajuda: ela reúne o heap e o contador, e quem a usa não vê nenhum dos dois.
+
+```python
+class FilaDePrioridade:
+    def __init__(self):
+        self.heap = []
+        self.chegadas = 0
+
+    def __len__(self):
+        return len(self.heap)
+
+    def enfileirar(self, dado, prioridade):
+        self.chegadas += 1
+        heapq.heappush(self.heap, (prioridade, self.chegadas, dado))
+
+    def primeiro(self):
+        return self.heap[0][2]
+
+    def desenfileirar(self):
+        return heapq.heappop(self.heap)[2]
+
+fila = FilaDePrioridade()
+for paciente, urgencia in [("Rui", 3), ("Ana", 4), ("Davi", 2),
+                           ("Bia", 3), ("Caio", 2), ("Eva", 1)]:
+    fila.enfileirar(paciente, urgencia)
+print("Próximo:", fila.primeiro())
+while len(fila) > 0:
+    print(fila.desenfileirar(), end=" ")
+print()
+```
+
+```
+Próximo: Eva
+Eva Davi Caio Rui Bia Ana 
+```
+
+- **O contador só cresce.** Ele não diminui quando alguém sai. Se diminuísse, dois pacientes poderiam ter o mesmo número.
+- **O `[2]` tira o dado da tupla.** Quem usa a fila recebe de volta só o que guardou.
+- **Com a fila vazia**, `primeiro` e `desenfileirar` causam um `IndexError`, como nas funções da seção 4.1.
+
+Sem o número de chegada, o programa pode falhar de dois jeitos. O primeiro é silencioso:
+
+```python
+errada = []
+heapq.heappush(errada, (3, "Rui"))
+heapq.heappush(errada, (3, "Ana"))
+print(heapq.heappop(errada))
+```
+
+```
+(3, 'Ana')
+```
+
+Rui chegou antes, mas a urgência empatou, e o Python foi comparar os **nomes**. A ordem alfabética decidiu quem é atendido. O segundo jeito aparece quando o dado não pode ser comparado:
+
+```python
+errada = []
+heapq.heappush(errada, (3, {"nome": "Rui"}))
+try:
+    heapq.heappush(errada, (3, {"nome": "Ana"}))
+except TypeError as erro:
+    print(erro)
+```
+
+```
+'<' not supported between instances of 'dict' and 'dict'
+```
+
+Este erro é traiçoeiro: ele só acontece quando há empate. O programa pode funcionar por meses e parar em uma tarde movimentada.
+
+### Os k maiores
+
+```python
+def k_maiores(dados, k):
+    podio = []
+    for dado in dados:
+        if len(podio) < k:
+            heapq.heappush(podio, dado)
+        elif podio and dado > podio[0]:
+            heapq.heapreplace(podio, dado)
+    podio.sort(reverse=True)
+    return podio
+
+print(k_maiores([52, 31, 74, 17, 40, 63, 88, 25, 36], 4))
+```
+
+```
+[88, 74, 63, 52]
+```
+
+- **`dado > podio[0]`** é a disputa com o corte. Com um valor igual a ele, nada muda, e a descida seria inútil.
+- **O teste `podio and`** cuida de k = 0. O pódio fica sempre vazio, e `podio[0]` causaria um erro.
+- **O `sort` do fim** só ordena k valores.
+
+A função percorre os dados com um `for` e nunca olha para trás. Então ela não precisa de uma lista: serve qualquer coisa que o `for` percorra, como um arquivo aberto, lido linha a linha. É assim que as compras do ano cabem na memória. Só as k escolhidas ficam guardadas:
+
+```python
+import io
+
+# io.StringIO faz um texto se comportar como um arquivo aberto.
+arquivo = io.StringIO("18.90\n250.00\n77.35\n412.10\n9.99\n130.00\n")
+print(k_maiores((float(linha) for linha in arquivo), 3))
+```
+
+```
+[412.1, 250.0, 130.0]
+```
+
+Os parênteses em volta do `for` criam um **gerador**. Ele parece uma lista por compreensão, mas produz um valor de cada vez, sem guardar os anteriores.
+
+### Já vem pronto
+
+O módulo tem as duas funções, `nlargest` e `nsmallest`. Elas aceitam `key`, como a `sorted`:
+
+```python
+compras = [("Lia", 250), ("Otto", 77), ("Nina", 412), ("Ivo", 130), ("Sara", 250)]
+print(heapq.nlargest(3, compras, key=lambda compra: compra[1]))
+print(heapq.nsmallest(2, compras, key=lambda compra: compra[1]))
+```
+
+```
+[('Nina', 412), ('Lia', 250), ('Sara', 250)]
+[('Otto', 77), ('Ivo', 130)]
+```
+
+Nos empates, vale a ordem de chegada: Lia vem antes de Sara. O módulo usa o mesmo truque de numerar os dados.
+
+## 5. Testes e análise de complexidade
+
+### Testes
+
+Para a fila, o gabarito é uma lista comum, em que procuramos o próximo do jeito mais direto. A função `min` devolve o primeiro dos menores, e a lista está em ordem de chegada. Por isso, ela acerta os empates sem precisar do contador:
+
+```python
+import random
+
+random.seed(4)
+for _ in range(300):
+    fila, gabarito = FilaDePrioridade(), []
+    for numero in range(100):
+        if gabarito and random.random() < 0.4:
+            proximo = min(gabarito, key=lambda par: par[0])
+            gabarito.remove(proximo)
+            assert fila.primeiro() == proximo[1]
+            assert fila.desenfileirar() == proximo[1]
+        else:
+            urgencia = random.randint(1, 5)
+            fila.enfileirar(numero, urgencia)
+            gabarito.append((urgencia, numero))
+        assert len(fila) == len(gabarito)
+print("30 mil operações conferidas")
+
+for _ in range(3000):
+    dados = [random.randint(1, 50) for _ in range(random.randint(0, 40))]
+    k = random.randint(0, 45)
+    certo = sorted(dados, reverse=True)[:k]
+    assert k_maiores(dados, k) == certo == heapq.nlargest(k, dados)
+print("3000 listas conferidas")
+```
+
+```
+30 mil operações conferidas
+3000 listas conferidas
+```
+
+Com só cinco urgências, quase toda retirada tem empate. É o caso que mais interessa. No segundo teste, k pode ser 0 ou maior que a lista.
+
+### Quanto custa
+
+Na fila com n pacientes, `enfileirar` e `desenfileirar` custam O(log n), e `primeiro`, O(1). O número de chegada não muda nada nessa conta.
+
+Para os k maiores de n valores, já conhecemos três caminhos:
+
+| Caminho | Tempo | Memória extra |
+|---|:-:|:-:|
+| Ordenar tudo e pegar os k primeiros | O(n log n) | O(n) |
+| Heap com os n valores e k remoções | O(n + k log n) | O(n) |
+| **Heap com k lugares** | **O(n log k)** | **O(k)** |
+
+: {tbl-colwidths="[50,26,24]"}
+
+No terceiro, cada valor faz no máximo uma inserção ou uma troca de topo, em um heap de k lugares: O(log k). Com k = 10, o heap nunca passa de altura 3, sejam mil ou um bilhão de valores.
+
+O segundo caminho é a função `primeiros`, do exercício 5 da seção 4.2. Os tempos dos dois são parecidos quando k é pequeno. A diferença está na **memória**: só o terceiro funciona com dados que não cabem nela.
+
+### Na prática
+
+Quantos valores chegam a entrar no pódio? Vamos contar as entradas e as comparações. `Contado` e `comparacoes` são da [seção 4.2](4-2-heapsort.qmd).
+
+```python
+def entradas(dados, k):
+    podio, quantas = [], 0
+    for dado in dados:
+        if len(podio) < k:
+            heapq.heappush(podio, dado)
+            quantas += 1
+        elif dado > podio[0]:
+            heapq.heapreplace(podio, dado)
+            quantas += 1
+    return quantas
+
+random.seed(1)
+n = 50000
+embaralhados = list(range(n))
+random.shuffle(embaralhados)
+print("sorted:", comparacoes(sorted, embaralhados))
+for k in [10, 1000, 25000]:
+    for dados in [embaralhados, range(n)]:
+        print(k, entradas(dados, k),
+              comparacoes(lambda v: k_maiores(v, k), dados))
+```
+
+A tabela organiza a saída, para 50 mil valores:
+
+| k | Ordem | Entradas no heap | Comparações |
+|--:|---|--:|--:|
+| 10 | embaralhada | 102 | 50 407 |
+| 10 | crescente | 50 000 | 219 988 |
+| 1000 | embaralhada | 4871 | 101 869 |
+| 1000 | crescente | 50 000 | 546 474 |
+| 25 000 | embaralhada | 42 298 | 671 422 |
+| 25 000 | crescente | 50 000 | 595 589 |
+
+: {tbl-colwidths="[16,28,28,28]"}
+
+Ordenar tudo com a `sorted`, nos dados embaralhados, pede 715 868 comparações.
+
+- **Com k pequeno, quase ninguém entra.** São só 102 de 50 mil valores embaralhados. O corte sobe depressa, e daí em diante cada valor é descartado com **uma** comparação. O total fica perto de n.
+- **A ordem crescente é o pior caso.** Cada valor é maior que todos os anteriores e entra. Mesmo assim, são poucas comparações por valor.
+- **Com k perto de n, a vantagem some.** Para a metade dos dados, o heap quase empata com a `sorted`, que ainda entrega tudo em ordem.
+
+| Situação | O que usar |
+|---|---|
+| Só o maior ou o menor | `max` ou `min` |
+| Os k maiores ou menores, com k bem menor que n | `heapq.nlargest` ou `heapq.nsmallest` |
+| k perto de n, ou a lista inteira em ordem | `sorted` |
+| Chegam e saem dados o tempo todo | `heappush` e `heappop` |
+
+: {tbl-colwidths="[55,45]"}
+
+### Por que o `heapq` é mais rápido que as nossas funções
+
+Encher um heap com 50 mil dados e retirar todos:
+
+```python
+def esvaziar_nosso(v):
+    construir_heap(v)
+    while v:
+        remover_topo(v)
+
+def esvaziar_heapq(v):
+    heapq.heapify(v)
+    while v:
+        heapq.heappop(v)
+
+print(comparacoes(esvaziar_nosso, embaralhados),
+      comparacoes(esvaziar_heapq, embaralhados))
+```
+
+```
+1409638 800000
+```
+
+O `heappop` usa a descida do desafio da seção 4.2: leva o lugar vazio até uma folha e só depois sobe o dado. São cerca de 40% menos comparações. O número exato pode mudar um pouco com a versão do Python.
+
+O outro motivo pesa ainda mais: as funções do módulo são escritas em C, como a `sorted`, sem o custo de interpretar cada linha. No exercício 5, você mede o tempo.
+
+### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-4-3).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. Pia, Léo, Noé, Mia, Téo. Léo e Noé têm urgência 2, e Léo chegou antes. O mesmo vale para Mia e Téo, com urgência 3.
+2. Ana, pela ordem alfabética, embora Rui tenha chegado antes. Com dicionários, o segundo `heappush` causa um `TypeError`, porque eles não têm ordem.
+3. São 60, 50 e 45. Só o 18 é descartado sem entrar.
+
+    | Chega | Heap depois |
+    |:-:|---|
+    | 20, 45 e 12 | 12 45 20 |
+    | 60 | 20 45 60 |
+    | 33 | 33 45 60 |
+    | 45 | 45 45 60 |
+    | 18 | o mesmo |
+    | 50 | 45 50 60 |
+
+4. Em ordem crescente, entram todos os **1000**, porque cada um é maior que o corte. Em ordem decrescente, só os **10** primeiros: eles já são os maiores.
+5. Um heap de **máximo**, com 10 lugares. No topo fica o maior dos escolhidos, e um valor novo entra quando é **menor** que ele.
+6. Com k = 8, os 5 valores, em ordem decrescente: não há 8 para devolver. Com k = 0, uma lista vazia. É o que a nossa função e a `nlargest` fazem.
+7. `5 [1, 3]`. O `heappop` devolve o que está no índice 0, sem conferir. O 5 não é o menor.
+:::
+
+## Pratique
+
+1. Uma gráfica imprime primeiro os trabalhos de menor prioridade numérica. Acompanhe a fila no papel e escreva o que sai em cada retirada, no lugar de cada ponto de interrogação: entram cartaz (2), convite (1) e apostila (3); sai ?; entram crachá (2) e folheto (1); saem ?, ? e ?; entra banner (3); saem ? e ?.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+fila = FilaDePrioridade()
+
+def entram(*trabalhos):
+    for nome, prioridade in trabalhos:
+        fila.enfileirar(nome, prioridade)
+
+def saem(quantos):
+    print([fila.desenfileirar() for _ in range(quantos)])
+
+entram(("cartaz", 2), ("convite", 1), ("apostila", 3))
+saem(1)
+entram(("crachá", 2), ("folheto", 1))
+saem(3)
+entram(("banner", 3))
+saem(2)
+```
+
+```
+['convite']
+['folheto', 'cartaz', 'crachá']
+['apostila', 'banner']
+```
+
+O folheto chegou depois do cartaz e passou na frente, porque tem prioridade 1. A apostila esperou quase o tempo todo. Se chegassem sempre trabalhos mais urgentes, ela **nunca** seria impressa. Em sistemas reais, é comum melhorar aos poucos a prioridade de quem espera há muito tempo.
+:::
+
+2. Escreva `mais_vendidos(vendas, k)`, que recebe uma lista com o nome do produto de cada venda e devolve os k produtos mais vendidos, com as quantidades. Em caso de empate, vem antes o que apareceu primeiro na lista. Quanto custa, com n vendas e p produtos diferentes?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Primeiro, conte com um dicionário. Depois, escolha entre os **produtos**, e não entre as vendas:
+
+```python
+def mais_vendidos(vendas, k):
+    quantidades = {}
+    for produto in vendas:
+        quantidades[produto] = quantidades.get(produto, 0) + 1
+    return heapq.nlargest(k, quantidades.items(), key=lambda par: par[1])
+
+vendas = ["pão", "leite", "café", "pão", "queijo", "leite", "pão", "café", "suco"]
+print(mais_vendidos(vendas, 3))
+```
+
+```
+[('pão', 3), ('leite', 2), ('café', 2)]
+```
+
+São O(n), em média, para contar e O(p log k) para escolher. O dicionário guarda a ordem em que os produtos apareceram, e a `nlargest` respeita essa ordem nos empates.
+
+O Python tem isso pronto: `collections.Counter(vendas).most_common(3)` dá a mesma resposta e, por dentro, usa a `nlargest`.
+:::
+
+3. O estado de um paciente piorou, e a urgência dele mudou de 4 para 1 enquanto esperava. Procurá-lo no meio do heap custa O(n). Uma saída é **não procurar**: insira o paciente de novo, com a urgência nova, e ignore a entrada antiga quando ela chegar ao topo. Escreva a classe `FilaComMudanca`, em que `enfileirar` também serve para mudar a prioridade.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Um dicionário guarda, para cada paciente, o número da sua entrada que vale:
+
+```python
+class FilaComMudanca:
+    def __init__(self):
+        self.heap = []
+        self.chegadas = 0
+        self.valida = {}
+
+    def __len__(self):
+        return len(self.valida)
+
+    def enfileirar(self, dado, prioridade):
+        self.chegadas += 1
+        self.valida[dado] = self.chegadas
+        heapq.heappush(self.heap, (prioridade, self.chegadas, dado))
+
+    def desenfileirar(self):
+        while True:
+            _, chegada, dado = heapq.heappop(self.heap)
+            if self.valida.get(dado) == chegada:
+                del self.valida[dado]
+                return dado
+
+fila = FilaComMudanca()
+for paciente, urgencia in [("Rui", 3), ("Ana", 4), ("Davi", 2)]:
+    fila.enfileirar(paciente, urgencia)
+fila.enfileirar("Ana", 1)
+print(len(fila), len(fila.heap))
+print([fila.desenfileirar() for _ in range(3)], len(fila.heap))
+```
+
+```
+3 4
+['Ana', 'Davi', 'Rui'] 1
+```
+
+São três pacientes, mas quatro entradas no heap. A antiga de Ana continua lá e seria jogada fora em uma próxima retirada. Cada entrada é inserida uma vez e retirada no máximo uma vez, e então o custo se mantém: com m entradas, O(log m) amortizado por operação.
+
+Quem muda de urgência recebe um novo número de chegada e vai para o fim do seu grupo. Se o serviço preferir manter a chegada original, guarde-a na tupla, além do número da entrada.
+
+Lembre-se desta ideia, de deixar a entrada velha no heap e ignorá-la na saída. Ela volta no [algoritmo de Dijkstra](6-1-dijkstra.qmd).
+:::
+
+4. Cada uma das m filiais envia a sua lista de compras, já em ordem crescente. Escreva `juntar_ordenadas(listas)`, que devolve uma só lista em ordem. Não vale juntar tudo e ordenar. Com N compras no total, quanto custa?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+É a intercalação do merge sort, com m listas em vez de duas. O próximo valor é sempre o menor entre os **primeiros ainda não usados** de cada lista, e um heap com m lugares os mantém à mão:
+
+```python
+def juntar_ordenadas(listas):
+    heap = [(lista[0], i, 0) for i, lista in enumerate(listas) if lista]
+    heapq.heapify(heap)
+    saida = []
+    while heap:
+        valor, i, j = heap[0]
+        saida.append(valor)
+        if j + 1 < len(listas[i]):
+            heapq.heapreplace(heap, (listas[i][j + 1], i, j + 1))
+        else:
+            heapq.heappop(heap)
+    return saida
+
+filiais = [[12, 40, 95], [7, 40, 41, 80], [], [55]]
+print(juntar_ordenadas(filiais))
+print(list(heapq.merge(*filiais)))
+```
+
+```
+[7, 12, 40, 40, 41, 55, 80, 95]
+[7, 12, 40, 40, 41, 55, 80, 95]
+```
+
+O `i` diz de que lista o valor veio, e o `j`, a posição dele. O `i` também desfaz os empates. Cada valor entra e sai de um heap com no máximo m dados: O(N log m).
+
+A `heapq.merge` faz o mesmo, um valor de cada vez. É assim que se ordena um arquivo maior que a memória: ordenam-se pedaços que cabem nela, e depois os pedaços são intercalados.
+:::
+
+5. Meça o **tempo** de três caminhos para os k maiores de 1 milhão de números sorteados: `sorted(dados, reverse=True)[:k]`, `k_maiores` e `heapq.nlargest`. Use k igual a 10, 1000, 100 mil e 500 mil. A partir de quando vale mais a pena ordenar?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+import time
+
+def cronometrar(funcao):
+    inicio = time.perf_counter()
+    funcao()
+    return round((time.perf_counter() - inicio) * 1000)
+
+def comparar_tempos(n):
+    dados = [random.random() for _ in range(n)]
+    for k in [10, 1000, 100000, 500000]:
+        print(k, cronometrar(lambda: sorted(dados, reverse=True)[:k]),
+              cronometrar(lambda: k_maiores(dados, k)),
+              cronometrar(lambda: heapq.nlargest(k, dados)))
+```
+
+Chame `comparar_tempos(1000000)`:
+
+| k | `sorted` | `k_maiores` | `nlargest` |
+|--:|--:|--:|--:|
+| 10 | 248 ms | 47 ms | 17 ms |
+| 1000 | 245 ms | 53 ms | 21 ms |
+| 100 000 | 249 ms | 201 ms | 399 ms |
+| 500 000 | 244 ms | 459 ms | 1234 ms |
+
+: {tbl-colwidths="[25,25,25,25]"}
+
+Os tempos são de uma execução de exemplo, e os seus serão outros. Com k pequeno, o heap ganha com folga. Neste computador, com 100 mil, um décimo dos dados, a `sorted` já passou à frente da `nlargest`, que ainda numera os valores para desfazer os empates.
+
+Na dúvida, use `nlargest` quando k é uma fração pequena de n, e `sorted` nos outros casos.
+:::
+
+6. **Desafio.** A **mediana** é o valor do meio dos dados em ordem. Com uma quantidade par, é a média dos dois do meio. Escreva `medianas(valores)`, que devolve a mediana depois de **cada** valor que chega, sem ordenar tudo de novo. Use dois heaps: um com a metade menor e outro com a metade maior. Que heap é cada um?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+A mediana está na fronteira entre as metades. É preciso ter à mão o **maior dos menores** e o **menor dos maiores**: um heap de máximo e um de mínimo.
+
+```python
+def medianas(valores):
+    menores, maiores, saida = [], [], []
+    for valor in valores:
+        # Passa pelos menores, e o maior deles vai para os maiores.
+        heapq.heappush(menores, -valor)
+        heapq.heappush(maiores, -heapq.heappop(menores))
+        if len(maiores) > len(menores):
+            heapq.heappush(menores, -heapq.heappop(maiores))
+        if len(menores) > len(maiores):
+            saida.append(-menores[0])
+        else:
+            saida.append((maiores[0] - menores[0]) / 2)
+    return saida
+
+print(medianas([52, 31, 74, 17, 40]))
+
+import statistics
+for _ in range(300):
+    dados = [random.randint(1, 50) for _ in range(30)]
+    certo = [statistics.median(dados[:i + 1]) for i in range(30)]
+    assert medianas(dados) == certo
+```
+
+```
+[52, 41.5, 52, 41.5, 40]
+```
+
+O heap `menores` guarda os números com o sinal trocado, porque o `heapq` é de mínimo. Por isso, `maiores[0] - menores[0]` é uma **soma** dos dois do meio.
+
+Todo valor passa pelos dois heaps, e assim nenhum dos menores fica maior que algum dos maiores. A última correção mantém os tamanhos iguais ou `menores` com um a mais. São, no máximo, quatro operações por valor: O(log n) cada mediana, e não O(n log n).
+:::
+
+## Resumo
+
+- A fila de prioridade é um tipo abstrato: sai primeiro o dado de maior prioridade. O heap é o jeito mais comum de implementá-la.
+- O heap não respeita a ordem de chegada nos empates. Guarde `(prioridade, chegada, dado)`, com um contador que nunca se repete.
+- Sem o contador, o Python compara os dados. A ordem sai errada ou o programa para com um `TypeError`, só quando há empate.
+- O `heapq` trabalha sobre uma lista comum, com o menor no índice 0. Ele não confere se a lista é um heap.
+- Para os k maiores, use um heap de **mínimo** com k lugares. O topo é o corte: só entra quem é maior que ele.
+- Esse caminho custa O(n log k) de tempo e O(k) de memória, e lê os dados uma só vez. Ele serve até para dados que não cabem na memória.
+- Em Python, use `nlargest` e `nsmallest` quando k é bem menor que n. Quando k está perto de n, use `sorted`.
