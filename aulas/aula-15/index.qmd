@@ -13,7 +13,7 @@ A data desta aula está no [cronograma](../../cronograma.qmd).
 
 - Livro: [seção 4.1, Heap](../../livro/4-1-heap.qmd)
 - [Simulador de heap](../../simuladores/heap.html)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-15-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas

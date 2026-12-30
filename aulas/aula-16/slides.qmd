@@ -1,0 +1,346 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 16 · Construção do heap e heapsort"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Construção do heap e heapsort {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 16
+:::
+
+::: {.secao-livro}
+Livro · seção 4.2
+:::
+
+## Roteiro da aula
+
+- Um array qualquer, a um passo de ser um heap
+- Construir de baixo para cima
+- O heapsort: um selection sort com um heap
+- Laboratório: construir, ordenar e contar comparações
+- Por que construir custa O(n)
+
+::: {.notes}
+Sugestão de tempo: problema e construção, 20 min; heapsort, 15 min; previsão no papel e no simulador, 25 min; implementação, 5 min; laboratório, 20 min; custo e resumo, 15 min. A conta do O(n) merece o quadro. Se o tempo apertar, deixe os itens 3 a 5 do laboratório para casa.
+:::
+
+## Cinquenta mil lotes de uma vez
+
+O sistema do supermercado será instalado em outra loja, que já tem 50 mil lotes em uma lista fora de ordem. A loja precisa de:
+
+- um **heap**, para saber o que vence primeiro;
+- um **relatório** com todos os lotes, em ordem de validade.
+
+Com as funções da aula 15, como você faria as duas coisas? O que dá para melhorar?
+
+::: {.fragment}
+- **Construir** o heap em O(n), em vez de O(n log n).
+- **Ordenar** no próprio array, sem uma segunda lista.
+:::
+
+::: {.notes}
+Deixe a turma responder antes do clique. Inserir um a um custa O(n log n) no pior caso. No laboratório da aula 15, os lotes saíram em ordem crescente ao esvaziar o heap: é a ideia do relatório. As duas melhorias usam só a descida. No PDF, a resposta já está visível.
+:::
+
+## O array já tem a forma
+
+Qualquer array, lido por nível, é uma árvore completa. Falta corrigir a **ordem**.
+
+A descida corrige um nó, com uma condição: **os dois lados dele já precisam ser heaps**. Em um array qualquer, onde isso já é verdade?
+
+::: {.fragment}
+Perto das **folhas**. Uma folha é um heap de um só dado.
+
+1. Com as folhas, não há nada a fazer.
+2. O **último pai** só tem folhas abaixo dele e já pode descer.
+3. O pai anterior também só tem heaps abaixo dele. Ele desce, e assim por diante, até o topo.
+:::
+
+::: {.notes}
+Na remoção da aula 15, só o topo estava errado, e por isso uma descida bastava. No PDF, a resposta já está visível.
+:::
+
+## De baixo para cima
+
+![](../../livro/figuras/4-2-construir.svg){.nostretch fig-alt="Três desenhos da mesma árvore de nove nós, cada um com o array embaixo. No primeiro, o array é 52, 31, 74, 17, 40, 63, 88, 25, 36, e as folhas, dos índices 4 a 8, estão em verde. No segundo, o array é 52, 17, 63, 25, 40, 74, 88, 31, 36, e só o topo, 52, não está em verde. No terceiro, o array é 17, 25, 63, 31, 40, 74, 88, 52, 36, todo em verde, com o 52 em destaque no índice 7." width="68%" fig-align="center"}
+
+Em verde, o que já é um heap. O último pai está no índice ***n* // 2 − 1**.
+
+> Para construir, desça cada pai, do último até o topo.
+
+::: {.notes}
+A conta: o último índice é n − 1, e o pai dele é (n − 1 − 1) // 2, o mesmo que n // 2 − 1. Com nove dados, é o 3. Do 4 em diante, só há folhas.
+:::
+
+## Visualização: a construção
+
+| Índice | Dado | Trocas | Array depois |
+|:-:|:-:|---|---|
+| | | | 52 31 74 17 40 63 88 25 36 |
+| 3 | 17 | | 52 31 74 17 40 63 88 25 36 |
+| 2 | 74 | com o 63 | 52 31 63 17 40 74 88 25 36 |
+| 1 | 31 | com o 17 e o 25 | 52 17 63 25 40 74 88 31 36 |
+| 0 | 52 | com o 17, o 25 e o 31 | 17 25 63 31 40 74 88 52 36 |
+
+No índice 1, o 31 trocou com o 17. Por que ele não parou ali?
+
+Acompanhe [no simulador](../../simuladores/heapsort.html?etapa=construir&dados=figura&previsao=nao).
+
+::: {.notes}
+Ainda era maior que o 25. O erro comum é fazer uma troca só em cada nó. O resultado é o mesmo heap da aula 15, montado por inserções, mas é coincidência: em geral, os dois caminhos levam a heaps diferentes, ambos certos. O item 3 do laboratório mostra um caso.
+:::
+
+## Do heap à ordenação
+
+O **selection sort** procura o menor dos que faltam, em O(n), e repete. No **heapsort**, o heap entrega o menor em O(log n).
+
+Onde guardar quem sai? A cada remoção, o heap perde o **último lugar** do array. Em cada rodada:
+
+1. o topo **troca** com o último dado do heap;
+2. o heap diminui, e quem saiu já está no lugar definitivo;
+3. o novo topo **desce**, só até onde o heap termina.
+
+Quem ocupa o último lugar do array depois da primeira rodada?
+
+::: {.notes}
+O menor de todos. Deixe a turma perceber o que isso significa para a ordem final: decrescente. O próximo slide mostra.
+:::
+
+## Duas rodadas do heapsort
+
+![](../../livro/figuras/4-2-heapsort.svg){.nostretch fig-alt="Três desenhos de um heap, cada um com o array embaixo. No primeiro, o heap tem nove dados, com o 17 no topo. No segundo, o 17 está no índice 8 do array, em verde, e o heap tem oito dados, com o 25 no topo. No terceiro, o 25 está no índice 7 e o 17 no índice 8, os dois em verde, e o heap tem sete dados, com o 31 no topo." width="62%" fig-align="center"}
+
+O array tem dois trechos: o **heap**, à esquerda, e os dados que **já saíram**, em verde. A divisa anda uma posição por rodada.
+
+No fim, a ordem é **decrescente**. Basta inverter, em O(n).
+
+::: {.notes}
+Na árvore, quem saiu desaparece. No array, continua lá, depois da divisa. Desenhe a divisa como um traço vertical, porque ela é o fim que vai aparecer no código.
+:::
+
+## Visualização: as rodadas
+
+| Rodada | Sai | Vai para o topo | Array depois da descida |
+|:-:|:-:|:-:|---|
+| | | | 17 25 63 31 40 74 88 52 36 |
+| 1 | 17 | 36 | 25 31 63 36 40 74 88 52 \| 17 |
+| 2 | 25 | 52 | 31 36 63 52 40 74 88 \| 25 17 |
+| 3 | 31 | 88 | 36 40 63 52 88 74 \| 31 25 17 |
+| 4 | 36 | 74 | 40 52 63 74 88 \| 36 31 25 17 |
+| 5 | 40 | 88 | 52 74 63 88 \| 40 36 31 25 17 |
+
+Faltam três rodadas. Complete no caderno.
+
+No livro de Cormen, o heap é de **máximo**: o maior vai para o último lugar, e não é preciso inverter.
+
+::: {.notes}
+Rodada 6: sai o 52, e fica 63 74 88 | 52 40 36 31 25 17. Rodada 7: sai o 63, e fica 74 88 | 63 52 40 36 31 25 17. Rodada 8: sai o 74, e fica 88 | 74 63 52 40 36 31 25 17. São n − 1 rodadas, porque o último que sobra já está no lugar. Mantivemos o heap de mínimo para usar a mesma descida e a mesma convenção do heapq.
+:::
+
+## Previsão: a construção, no papel
+
+1. De que índice começa a construção com 12 dados? E com 13? E com 1?
+2. Construa o heap de `[48, 35, 20, 27, 12, 41]`. Como fica o array? Quantas trocas foram feitas?
+3. Um colega desce os índices na ordem **contrária**, do topo para as folhas. O que acontece com `[2, 3, 4, 1]`?
+4. Quantas trocas faz a construção se o array já está em ordem crescente? E se todos os dados são iguais?
+
+## Conferindo: a construção
+
+1. Com 12 e com 13, do **5**. O índice 12 é só mais um filho dele. Com 1, a conta dá −1: não há pais, e nada é feito.
+2. `[12, 27, 20, 48, 35, 41]`, com **três** trocas:
+    - o 20 não sai do lugar;
+    - o 35 troca com o 12;
+    - o 48 troca com o 12 e depois com o 27.
+3. Fica `[2, 1, 4, 3]`, que **não é um heap**. O 1 precisava subir mais, e o topo já tinha sido visitado.
+4. **Nenhuma**, nos dois casos.
+
+::: {.notes}
+Item 3: o 2 não troca, porque os filhos são 3 e 4; depois, o 3 troca com o 1. É o que acontece quando os dois lados do nó ainda não são heaps. Item 4: um array em ordem crescente já é um heap, e, com iguais, a comparação <= para a descida.
+:::
+
+## Previsão: o heapsort e os programas
+
+1. Depois de três rodadas em um array de 100 dados, o que se sabe sobre os três últimos lugares?
+2. O 17 trocou com o 36, mas o programa **esqueceu de diminuir** o heap. Onde o 36 para? E o 17?
+3. O array já está em ordem crescente. O heapsort percebe e termina logo?
+4. O que cada programa imprime?
+
+:::: {.columns}
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+# Programa A
+v = [3, 1, 2]
+print(construir_heap(v), v)
+```
+:::
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+# Programa B
+v = [3, 1, 2]
+heapsort(v[:])
+print(v)
+```
+:::
+::::
+
+::: {.notes}
+As duas funções modificam a lista recebida e não devolvem nada. O item 2 parte do heap da figura, com nove dados.
+:::
+
+## Conferindo: heapsort e programas
+
+1. São os **três menores**, com o menor de todos no índice 99.
+2. O 36 desce pelo 25 e pelo 31 e encontra o 17 abaixo dele. Troca de novo e para no **índice 8**. O 17 volta para o heap, no **índice 3**, abaixo do 31.
+3. **Não.** A construção não faz trocas, mas todas as rodadas acontecem.
+4. Os programas:
+    - **A:** `None [1, 3, 2]`. A lista mudou, e não há o que devolver.
+    - **B:** `[3, 1, 2]`. A função ordenou uma **cópia**, que se perdeu.
+
+::: {.notes}
+Item 1: eles já estão no lugar definitivo, antes da inversão. Item 2: o array perdeu o que já estava pronto, e o heap ficou errado, porque o 17 está abaixo do 31. É para isso que a descida vai receber um limite. No programa A, repare que o resultado é um heap, e não a lista em ordem.
+:::
+
+## Previsão: no simulador
+
+1. [Construa um heap, com perguntas](../../simuladores/heapsort.html?etapa=construir&dados=sorteado&semente=7&previsao=passo). De que índice começar? O dado troca ou para? A descida continua?
+2. Use **Sortear outro** até acertar uma construção inteira.
+3. [Ordene com o heap](../../simuladores/heapsort.html?etapa=ordenar&dados=sorteado&semente=7&previsao=chave). As perguntas são só sobre o que há de novo em cada rodada.
+4. Escolha o array [Em ordem decrescente](../../simuladores/heapsort.html?etapa=construir&dados=decrescente&previsao=nao) e conte as trocas da construção.
+
+::: {.notes}
+Em duplas. Item 4: são quatro trocas para sete dados, o máximo possível com esse tamanho. Guarde esse número para o slide do custo: menos de n trocas, no pior caso.
+:::
+
+## Implementação: a descida, com um limite
+
+```python
+def descer_ate(v, i, fim):
+    while 2 * i + 1 < fim:
+        menor = 2 * i + 1
+        if menor + 1 < fim and v[menor + 1] < v[menor]:
+            menor += 1
+        if v[i] <= v[menor]:
+            return
+        v[i], v[menor] = v[menor], v[i]
+        i = menor
+
+def construir_heap(v):
+    for i in range(len(v) // 2 - 1, -1, -1):
+        descer_ate(v, i, len(v))
+```
+
+`fim` é o primeiro índice **fora** do heap. O que mudou desde a `descer`?
+
+::: {.notes}
+Mudaram só o nome da lista e os dois len(heap), que viraram fim. O range vai do último pai até o 0, e o segundo −1 é o limite, que fica de fora. Com zero ou um dado, o laço não roda. Depois de construir, inserir_heap e remover_topo funcionam na lista.
+:::
+
+## Implementação: o heapsort
+
+```python
+def heapsort(v):
+    construir_heap(v)
+    for fim in range(len(v) - 1, 0, -1):
+        v[0], v[fim] = v[fim], v[0]
+        descer_ate(v, 0, fim)
+    v.reverse()
+```
+
+O mesmo `fim` tem dois papéis. Quais?
+
+E se a última linha fosse `v = v[::-1]`?
+
+> Construir não é ordenar: depois de `construir_heap`, só o índice 0 é garantido.
+
+::: {.notes}
+Na troca, fim é o último índice do heap. Na descida, já está fora: quem acabou de sair não pode voltar. Com v = v[::-1], o nome v passaria a apontar para outra lista, conhecida só dentro da função, e quem chamou ficaria com a ordem decrescente.
+:::
+
+## No laboratório
+
+1. Programe `descer_ate`, `construir_heap` e `heapsort`. Teste arrays sorteados de 0 a 60 dados, com repetidos, e compare com `sorted`.
+2. Copie do livro a classe `Contado` e compare, com 50 mil dados, inserir um a um e construir. E em ordem decrescente?
+3. Construa o heap de TROCAS a partir do array e depois inserindo letra por letra. Os heaps são iguais?
+4. Escreva `heapsort_max`, com um heap de **máximo**, que não precisa inverter.
+5. **Desafio:** escreva `primeiros(dados, k)`, com os k lotes que vencem primeiro, sem ordenar tudo e sem mudar a lista recebida.
+
+::: {.notes}
+Item 1: etapas 4 e 5 da seção 4.2. Item 2: os números estão no slide "Na prática"; peça que anotem os seus antes. Rode também subir e inserir_heap, da aula 15. Item 3: não são iguais; A C O T R S, com 3 trocas, e A C R T O S, com 6. Soluções dos itens 3, 4 e 5 nos exercícios 1, 2 e 5. Os itens 3 a 5 podem ir para casa.
+:::
+
+## Por que construir custa O(n)
+
+![](../../livro/figuras/4-2-custo.svg){.nostretch fig-alt="Duas árvores completas de 15 nós, com o máximo de trocas em cada um. Na da esquerda, em que cada nó desce, a raiz tem 3, os dois nós do nível 1 têm 2, os quatro do nível 2 têm 1 e as oito folhas têm 0. O total é 11. Na da direita, em que cada nó sobe, a raiz tem 0, os nós do nível 1 têm 1, os do nível 2 têm 2 e as oito folhas têm 3. O total é 34." width="54%" fig-align="center"}
+
+Quase todos os nós estão **perto do fundo**. Na descida, eles quase não se movem. Na subida, são eles que mais se movem.
+
+As trocas da construção, somadas por nível, não passam de
+
+> n/2 + n/4 + n/8 + … < **n**
+
+::: {.notes}
+A conta rápida, n/2 descidas de até O(log n), dá O(n log n). Ela não está errada, mas é pessimista. No quadro: n/4 + n/8 + … nós podem descer um primeiro nível, o que dá n/2 trocas; n/8 + n/16 + … podem descer um segundo, o que dá n/4; e assim por diante.
+:::
+
+## O heapsort entre as ordenações
+
+| Algoritmo | Médio | Pior | Memória auxiliar | Estável |
+|---|:-:|:-:|:-:|:-:|
+| Selection | O(n²) | O(n²) | O(1) | não |
+| Merge | O(n log n) | O(n log n) | O(n) | sim |
+| Quick | O(n log n) | O(n²) | pilha: O(log n) em média | não |
+| **Heapsort** | O(n log n) | **O(n log n)** | **O(1)** | não |
+
+Construir custa O(n), e as n − 1 rodadas, O(n log n).
+
+Por que o truque da construção não vale para as rodadas?
+
+::: {.notes}
+Nas rodadas, a descida parte sempre do topo, e quem chega lá veio do fundo: quase sempre volta para perto dele. O heapsort junta o melhor pior caso com a menor memória. O preço é a estabilidade: [5, 7, 7.0] vira [5, 7.0, 7], como no exercício 3.
+:::
+
+## Na prática
+
+Comparações com 50 mil dados:
+
+| Ordem | Inserir um a um | Construir | Heapsort | `sorted` |
+|---|--:|--:|--:|--:|
+| embaralhada | 113 752 | 93 771 | 1 409 832 | 715 984 |
+| crescente | 49 999 | 49 999 | 1 366 047 | 49 999 |
+| decrescente | 684 481 | 99 980 | 1 455 438 | 49 999 |
+
+- **Construir** nunca passa de 2n comparações.
+- O **heapsort** quase não liga para a ordem de entrada. Isso é bom ou ruim?
+
+Em Python, use `sorted`. Em muitas bibliotecas de C++, o heapsort é a **garantia** contra o pior caso do quick sort.
+
+::: {.notes}
+As duas coisas: não há pior caso escondido, mas ele não aproveita um array já ordenado. Com dados embaralhados, faz cerca do dobro das comparações da sorted, porque cada nível da descida pede duas. O desafio da seção 4.2 corta cerca de 40% delas. As medidas são da etapa 5 do livro, com a semente 1.
+:::
+
+## Resumo
+
+- Para construir, desça cada pai, do índice *n* // 2 − 1 até o 0.
+- Isso custa **O(n)**: quase todos os nós estão perto do fundo.
+- No heapsort, o topo troca com o último do heap, o heap diminui, e o novo topo desce.
+- Com o heap de mínimo, é preciso inverter o array no fim.
+- O heapsort custa O(n log n) em qualquer caso, com O(1) de memória extra. Ele não é estável.
+
+Na próxima aula: **filas de prioridade** e o heap do Python.
+
+**Para estudar:** [seção 4.2 do livro](../../livro/4-2-heapsort.qmd).
