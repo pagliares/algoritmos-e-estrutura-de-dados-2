@@ -932,6 +932,31 @@ def k_maiores():
     f.salvar("4-3-k-maiores.svg")
 
 
+def quatro_arvores():
+    """Para classificar na oficina da aula 18, sem fatores nem índices."""
+    f = Figura(860, 330, "Quatro árvores com os códigos 10, 20, 30, 40 e 60, para classificar")
+    paineis = (
+        ("A", {40: (110, 0), 20: (62, 1), 60: (158, 1), 10: (30, 2), 30: (94, 2)},
+         ((40, 20), (40, 60), (20, 10), (20, 30))),
+        ("B", {10: (110, 0), 20: (62, 1), 60: (158, 1), 40: (30, 2), 30: (94, 2)},
+         ((10, 20), (10, 60), (20, 40), (20, 30))),
+        ("C", {10: (100, 0), 20: (52, 1), 30: (148, 1), 60: (24, 2), 40: (176, 2)},
+         ((10, 20), (10, 30), (20, 60), (30, 40))),
+        ("D", {20: (62, 0), 10: (24, 1), 30: (100, 1), 40: (138, 2), 60: (176, 3)},
+         ((20, 10), (20, 30), (30, 40), (40, 60))))
+    for k, (titulo, posicoes, ligacoes) in enumerate(paineis):
+        x0 = 8 + 213 * k
+        if k:
+            f.linha(x0, 20, x0, 310, "#dccbd0", 1, seta=False)
+        f.texto(x0 + 14, 36, titulo, 18, ancora="start", negrito=True)
+        centro = {dado: (x0 + x, 66 + 76 * nivel) for dado, (x, nivel) in posicoes.items()}
+        for pai, filho in ligacoes:
+            ligar_circulos(f, *centro[pai], *centro[filho], 20)
+        for dado, (x, y) in centro.items():
+            f.circulo(x, y, dado, raio=20)
+    f.salvar("aula-18-quatro-arvores.svg")
+
+
 if __name__ == "__main__":
     for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
                      regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos,
@@ -940,6 +965,6 @@ if __name__ == "__main__":
                      regras_da_b, divisao_de_no, cascata_de_divisoes, heap_no_array,
                      subida_no_heap, descida_no_heap, construcao_do_heap,
                      rodadas_do_heapsort, descer_ou_subir, fila_de_prioridade,
-                     k_maiores):
+                     k_maiores, quatro_arvores):
         desenhar()
     print("Figuras em", SAIDA)

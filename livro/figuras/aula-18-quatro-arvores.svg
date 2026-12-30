@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Quatro árvores com os códigos 10, 20, 30, 40 e 60, para classificar</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="330" rx="10" fill="#fcf6f8"/>
+<text x="22" y="36" font-size="18" fill="#20090f" text-anchor="start" font-weight="bold">A</text>
+<line x1="107.3" y1="82.9" x2="81.7" y2="123.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="128.7" y1="82.9" x2="154.3" y2="123.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="62.2" y1="160.4" x2="46.5" y2="197.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="77.8" y1="160.4" x2="93.5" y2="197.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="118" cy="66" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="118" y="72.5" font-size="18" fill="#20090f" text-anchor="middle">40</text>
+<circle cx="70" cy="142" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="70" y="148.5" font-size="18" fill="#20090f" text-anchor="middle">20</text>
+<circle cx="166" cy="142" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="166" y="148.5" font-size="18" fill="#20090f" text-anchor="middle">60</text>
+<circle cx="38" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="38" y="224.5" font-size="18" fill="#20090f" text-anchor="middle">10</text>
+<circle cx="102" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="102" y="224.5" font-size="18" fill="#20090f" text-anchor="middle">30</text>
+<line x1="221" y1="20" x2="221" y2="310" stroke="#dccbd0" stroke-width="1"/>
+<text x="235" y="36" font-size="18" fill="#20090f" text-anchor="start" font-weight="bold">B</text>
+<line x1="320.3" y1="82.9" x2="294.7" y2="123.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="341.7" y1="82.9" x2="367.3" y2="123.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="275.2" y1="160.4" x2="259.5" y2="197.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="290.8" y1="160.4" x2="306.5" y2="197.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="331" cy="66" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="331" y="72.5" font-size="18" fill="#20090f" text-anchor="middle">10</text>
+<circle cx="283" cy="142" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="283" y="148.5" font-size="18" fill="#20090f" text-anchor="middle">20</text>
+<circle cx="379" cy="142" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="379" y="148.5" font-size="18" fill="#20090f" text-anchor="middle">60</text>
+<circle cx="251" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="251" y="224.5" font-size="18" fill="#20090f" text-anchor="middle">40</text>
+<circle cx="315" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="315" y="224.5" font-size="18" fill="#20090f" text-anchor="middle">30</text>
+<line x1="434" y1="20" x2="434" y2="310" stroke="#dccbd0" stroke-width="1"/>
+<text x="448" y="36" font-size="18" fill="#20090f" text-anchor="start" font-weight="bold">C</text>
+<line x1="523.3" y1="82.9" x2="497.7" y2="123.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="544.7" y1="82.9" x2="570.3" y2="123.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="479.1" y1="160.8" x2="465.6" y2="197.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="588.9" y1="160.8" x2="602.4" y2="197.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="534" cy="66" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="534" y="72.5" font-size="18" fill="#20090f" text-anchor="middle">10</text>
+<circle cx="486" cy="142" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="486" y="148.5" font-size="18" fill="#20090f" text-anchor="middle">20</text>
+<circle cx="582" cy="142" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="582" y="148.5" font-size="18" fill="#20090f" text-anchor="middle">30</text>
+<circle cx="458" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="458" y="224.5" font-size="18" fill="#20090f" text-anchor="middle">60</text>
+<circle cx="610" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="610" y="224.5" font-size="18" fill="#20090f" text-anchor="middle">40</text>
+<line x1="647" y1="20" x2="647" y2="310" stroke="#dccbd0" stroke-width="1"/>
+<text x="661" y="36" font-size="18" fill="#20090f" text-anchor="start" font-weight="bold">D</text>
+<line x1="700.1" y1="83.9" x2="680.8" y2="122.3" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="717.9" y1="83.9" x2="737.2" y2="122.3" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="755.9" y1="159.9" x2="775.2" y2="198.3" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="793.9" y1="235.9" x2="813.2" y2="274.3" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="709" cy="66" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="709" y="72.5" font-size="18" fill="#20090f" text-anchor="middle">20</text>
+<circle cx="671" cy="142" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="671" y="148.5" font-size="18" fill="#20090f" text-anchor="middle">10</text>
+<circle cx="747" cy="142" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="747" y="148.5" font-size="18" fill="#20090f" text-anchor="middle">30</text>
+<circle cx="785" cy="218" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="785" y="224.5" font-size="18" fill="#20090f" text-anchor="middle">40</text>
+<circle cx="823" cy="294" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="823" y="300.5" font-size="18" fill="#20090f" text-anchor="middle">60</text>
+</svg>

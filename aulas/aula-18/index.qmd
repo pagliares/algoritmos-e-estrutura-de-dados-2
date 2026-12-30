@@ -11,7 +11,9 @@ Escolher a estrutura para cada problema; exercícios; folga para atrasos.
 
 ## Materiais
 
-Em breve.
+- Livro: [capítulos 1 a 4](../../livro/index.qmd)
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-18-slides.pdf"}
+- Notebook: em breve
 
 ## Entregas
 
