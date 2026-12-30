@@ -45,6 +45,10 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 37 | 29/12/2026 | Os exemplos usam até 4 códigos por nó, e o nó se divide depois de passar do limite. O texto avisa que o livro de Cormen usa o grau mínimo e divide na descida. | Com 5 códigos, há um só do meio, e as metades ficam iguais, como na regra "o do meio sobe" das rotações |
 | 38 | 29/12/2026 | A seção 3.4 tem simulador, de inserção: o aluno diz para que filho desce, se o nó se divide, quem sobe e o que acontece quando a raiz se divide. | Sem código da inserção, ele é o meio de conferir o papel. A divisão que sobe muda vários nós, e a figura mostra um só exemplo |
 | 39 | 29/12/2026 | A comparação entre AVL e árvore B conta nós lidos, medidos por `scripts/medir_arvore_b.py`, fora do livro. | Em disco, o custo é a quantidade de leituras. A contagem se repete em qualquer computador |
+| 40 | 30/12/2026 | Nas provas e nos exercícios de árvore B, vale a convenção da decisão 37: até 4 códigos por nó, e a divisão depois de passar do limite. Não vale a do livro de Cormen. | Confirmado pelo professor. As duas convenções podem dar árvores finais diferentes, e a correção precisa de uma só. O slide da aula 14 já avisa a turma |
+| 41 | 30/12/2026 | O heap do livro é de mínimo e começa no índice 0. É uma lista comum, com as funções `subir`, `descer`, `inserir_heap` e `remover_topo`, sem classe. O heap de máximo fica para um exercício, e o texto avisa que o livro de Cormen usa o de máximo, a partir do índice 1. | É a convenção do `heapq`, usado nas seções 4.3 e 6.1. O aluno pode trocar as nossas funções pelas do módulo sem mudar os dados |
+| 42 | 30/12/2026 | A seção 4.1 tem simulador, de inserção e de remoção do topo: o aluno diz em que índice o dado entra, onde estão o pai e os filhos, quem ocupa o topo e se o dado troca ou para. | A dificuldade é ver a árvore e o array como a mesma coisa. O simulador muda os dois juntos |
+| 43 | 30/12/2026 | A seção 4.1 mede o custo em trocas, com código do próprio texto. A construção em O(n) fica para a 4.2. | A contagem se repete em qualquer computador e mostra que inserir custa, em média, pouco mais de uma troca |
 
 O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 
@@ -58,5 +62,5 @@ O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.m
 - **Estudo em casa:** o site traz a regra de AED I, de no mínimo 3h20 por semana. Falta confirmar a regra e montar o plano semanal, que depende das datas oficiais.
 - **Roteiro das seções:** o rascunho da seção 1.1 segue as cinco etapas do livro de AED I (conceito, visualização, previsão, implementação, testes e análise de complexidade). Falta confirmar se vale para as demais.
 - **Nomes no código de árvores:** o rascunho da seção 1.1 chama a classe de `No`, com `dado`, `esquerda` e `direita`. As próximas seções devem reaproveitar esses nomes.
-- **Próximos simuladores:** os candidatos são heap (4.1), buscas em grafos (5.2 e 5.3) e Dijkstra (6.1). A decisão sai com cada seção, pelo critério 15.
+- **Próximos simuladores:** os candidatos são buscas em grafos (5.2 e 5.3) e Dijkstra (6.1). A decisão sai com cada seção, pelo critério 15.
 - **Programa de ensino em PDF:** ainda não existe para esta disciplina.

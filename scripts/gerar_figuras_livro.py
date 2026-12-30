@@ -767,11 +767,90 @@ def cascata_de_divisoes():
     ), 180, 26)
 
 
+# O heap da seção 4.1: os nove dados do capítulo 2, inseridos na ordem de chegada.
+HEAP = [17, 25, 63, 31, 40, 74, 88, 52, 36]
+
+
+def arvore_heap(f, x0, y0, dados, passo_x, passo_y, raio, cores=None, lugares=None, indices=False):
+    """Desenha a árvore de um array. `lugares` reserva colunas para mais nós, e desenhos
+    vizinhos ficam com os nós nas mesmas posições. `indices` põe o índice ao lado de cada nó."""
+    lugares = lugares or len(dados)
+    ordem = []
+
+    def em_ordem(i):
+        if i < lugares:
+            em_ordem(2 * i + 1)
+            ordem.append(i)
+            em_ordem(2 * i + 2)
+
+    em_ordem(0)
+    centro = {i: (x0 + raio + passo_x * ordem.index(i), y0 + passo_y * ((i + 1).bit_length() - 1))
+              for i in range(len(dados))}
+    for i in range(1, len(dados)):
+        ligar_circulos(f, *centro[(i - 1) // 2], *centro[i], raio)
+    for i, (x, y) in centro.items():
+        f.partes.append(f'<circle cx="{x}" cy="{y}" r="{raio}" fill="{(cores or {}).get(i, CELULA)}" '
+                        f'stroke="{TINTA}" stroke-width="1.5"/>')
+        f.texto(x, y + raio * 0.3, dados[i], 18 if raio > 20 else 15)
+        if not indices:
+            continue
+        # O índice se afasta da seta que chega do pai.
+        lado = -1 if i % 2 else 1
+        f.texto(x + (raio + 1) * lado, y - raio * 0.6, i, 13, SUAVE, "end" if lado < 0 else "start")
+
+
+def array_heap(f, x0, y0, dados, largura, altura, tamanho, cores=None):
+    """Desenha o array, com o índice acima de cada célula."""
+    for i, dado in enumerate(dados):
+        f.celula(x0 + largura * i, y0, dado, largura, altura, (cores or {}).get(i, CELULA), tamanho)
+        f.texto(x0 + largura * (i + 0.5), y0 - 7, i, 13, SUAVE)
+
+
+def heap_no_array():
+    f = Figura(860, 470, "O mesmo heap como árvore e como array de nove posições")
+    # O nó do índice 1, os filhos dele e o pai têm as mesmas cores nos dois desenhos.
+    cores = {1: DESTAQUE, 3: "#cfe8df", 4: "#cfe8df", 0: "#dfbcc8"}
+    arvore_heap(f, 66, 44, HEAP, 88, 92, 24, cores, indices=True)
+    array_heap(f, 133, 396, HEAP, 66, 46, 18, cores)
+    f.salvar("4-1-array.svg")
+
+
+def paineis_heap(nome, descricao, paineis, lugares):
+    """Três painéis lado a lado, cada um com título, legenda, árvore e array."""
+    f = Figura(860, 370, descricao)
+    for k, (titulo, legenda, dados, cores) in enumerate(paineis):
+        x0 = 22 + 286 * k
+        if k:
+            f.linha(x0 - 18, 20, x0 - 18, 350, "#dccbd0", 1, seta=False)
+        f.texto(x0, 34, titulo, 16, ancora="start", negrito=True)
+        f.texto(x0, 56, legenda, 13, SUAVE, "start")
+        arvore_heap(f, x0, 92, dados, 24.5, 60, 14.5, cores, lugares)
+        array_heap(f, x0, 322, dados, 25, 28, 13, cores)
+    f.salvar(nome)
+
+
+def subida_no_heap():
+    paineis_heap("4-1-inserir.svg", "A inserção do 20: ele entra no fim e sobe dois níveis", (
+        ("Chega o 20", "entra no fim, no índice 9", [*HEAP, 20], {9: DESTAQUE}),
+        ("20 < 40", "troca com o pai", [17, 25, 63, 31, 20, 74, 88, 52, 36, 40], {4: DESTAQUE}),
+        ("20 < 25", "troca com o pai e para", [17, 20, 63, 31, 25, 74, 88, 52, 36, 40], {1: DESTAQUE}),
+    ), 10)
+
+
+def descida_no_heap():
+    paineis_heap("4-1-remover.svg", "A remoção do 17: o 36 vai para o topo e desce dois níveis", (
+        ("Sai o 17", "o 36, último, vai para o topo", [36, 25, 63, 31, 40, 74, 88, 52], {0: DESTAQUE}),
+        ("36 > 25", "troca com o menor filho", [25, 36, 63, 31, 40, 74, 88, 52], {1: DESTAQUE}),
+        ("36 > 31", "troca com o filho e para", [25, 31, 63, 36, 40, 74, 88, 52], {3: DESTAQUE}),
+    ), 9)
+
+
 if __name__ == "__main__":
     for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
                      regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos,
                      tres_ordens, do_meio, fatores, rotacao_simples, rotacao_dupla, quatro_casos,
                      alturas_guardadas, cascata, regras_de_cor, cor_do_tio, cascata_de_cores,
-                     regras_da_b, divisao_de_no, cascata_de_divisoes):
+                     regras_da_b, divisao_de_no, cascata_de_divisoes, heap_no_array,
+                     subida_no_heap, descida_no_heap):
         desenhar()
     print("Figuras em", SAIDA)

@@ -12,6 +12,7 @@ A data desta aula está no [cronograma](../../cronograma.qmd).
 ## Materiais
 
 - Livro: [seção 4.1, Heap](../../livro/4-1-heap.qmd)
+- [Simulador de heap](../../simuladores/heap.html)
 - Slides: em breve
 - Notebook: em breve
 
