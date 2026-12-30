@@ -1,0 +1,436 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 18 · Oficina de árvores"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Oficina de árvores {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 18
+:::
+
+::: {.secao-livro}
+Livro · capítulos 1 a 4
+:::
+
+## Roteiro da aula
+
+- Escolher a estrutura: três perguntas e sete situações
+- Que árvore é esta? Quatro desenhos para classificar
+- Oficina: quatro problemas novos, em duplas, no computador
+- Conferir as soluções
+- O que levar para a revisão de amanhã
+
+Hoje a maior parte do tempo é sua. Você vai usar papel, lápis, o computador e o livro.
+
+::: {.notes}
+Sugestão de tempo: escolher a estrutura, 25 min; que árvore é esta, 10 min; oficina, 45 min; conferir, 15 min; autodiagnóstico, 5 min. Esta aula também é a folga do cronograma. Com 30 min de atraso, deixe para casa a classificação das árvores e os problemas 3 e 4. Com uma aula inteira de atraso, faça só as sete situações e o problema 2. Os itens de laboratório que sobraram da aula 17 podem entrar no lugar do desafio.
+:::
+
+## Três perguntas antes de escolher
+
+1. **Que operação se repete?** Buscar pela chave, achar o menor, listar uma faixa ou mostrar uma hierarquia?
+2. **Os dados mudam?** Tudo chega de uma vez, ou entram e saem dados o tempo todo?
+3. **Onde eles estão?** Cabem na memória ou ficam em disco?
+
+> A melhor estrutura é a que faz bem o que se repete, e **nada além** do que foi pedido.
+
+O heap ganha da AVL em uma fila de prioridade. O que ele deixa de fazer?
+
+::: {.notes}
+O heap não mantém os dados todos em ordem e não busca um dado qualquer sem olhar os outros. Como ninguém pediu isso na fila de prioridade, ele trabalha menos.
+:::
+
+## Quanto custa? Complete de memória
+
+| Operação | Array ordenado | Hash, em média | AVL | Heap de mínimo |
+|---|:-:|:-:|:-:|:-:|
+| Buscar um dado | O(log n) | ? | O(log n) | ? |
+| Inserir | ? | O(1) | ? | O(log n) |
+| Remover um dado qualquer | O(n) | O(1) | O(log n) | ? |
+| Ver o menor | O(1) | ? | ? | O(1) |
+| Próximo dado depois de um valor | ? | ? | O(log n) | O(n) |
+| Listar em ordem | O(n) | ? | O(n) | ? |
+
+: {tbl-colwidths="[32,17,17,17,17]"}
+
+Copie só as interrogações. Você tem três minutos, sem consulta.
+
+Por que não há uma coluna para a árvore de busca comum?
+
+::: {.notes}
+Porque o custo dela depende da altura: vai de O(log n), se os dados chegam embaralhados, a O(n), se chegam em ordem. Sem garantia, a coluna teria duas respostas.
+:::
+
+## Conferindo: quanto custa
+
+| Operação | Array ordenado | Hash, em média | AVL | Heap de mínimo |
+|---|:-:|:-:|:-:|:-:|
+| Buscar um dado | O(log n) | **O(1)** | O(log n) | **O(n)** |
+| Inserir | **O(n)** | O(1) | **O(log n)** | O(log n) |
+| Remover um dado qualquer | O(n) | O(1) | O(log n) | **O(n)** |
+| Ver o menor | O(1) | **O(n)** | **O(log n)** | O(1) |
+| Próximo dado depois de um valor | **O(log n)** | **O(n)** | O(log n) | O(n) |
+| Listar em ordem | O(n) | **O(n log n)** | O(n) | **O(n log n)** |
+
+: {tbl-colwidths="[32,17,17,17,17]"}
+
+A AVL não ganha sozinha em nenhuma linha. Por que tanta gente a escolhe?
+
+::: {.notes}
+Tirando listar tudo, que custa O(n) para qualquer estrutura, ela é a única sem O(n). Serve quando o programa muda os dados e também pergunta pela ordem. No heap, remover um dado qualquer custa O(n) por causa da busca; com o índice em mãos, a remoção é O(log n). As tabelas completas estão no fim das seções 2.3 e 4.1.
+:::
+
+## Sete situações: anote no papel
+
+Que estrutura você usaria? Responda antes às três perguntas.
+
+| | O que o programa faz |
+|:-:|---|
+| a | Um aplicativo recebe o código de um ponto de ônibus e mostra o nome dele. |
+| b | Um sensor mede a temperatura a cada minuto. Pedem as medidas entre dois horários. |
+| c | Em um leilão, lances são feitos e **cancelados**. Pedem o maior lance e o que vem logo abaixo de um valor. |
+| d | São 200 milhões de vendas em disco. As consultas são por intervalo de datas. |
+| e | Um servidor recebe tarefas sem parar e executa sempre a de menor prazo. |
+| f | De 5 milhões de voos, pedem uma vez só os 20 mais atrasados. |
+| g | Um programa mostra as pastas do computador e o tamanho total de cada uma. |
+
+: {tbl-colwidths="[6,94]"}
+
+::: {.notes}
+Em duplas, 8 min. Peça que cada dupla escreva a operação que decidiu a escolha, e não só o nome da estrutura. Na correção, comece por b e c, que costumam dividir a turma.
+:::
+
+## Conferindo: as sete situações
+
+| | Estrutura | O que decide |
+|:-:|---|---|
+| a | Tabela hash (`dict`) | só há busca pela chave |
+| b | Array ordenado | as medidas já **chegam em ordem** e entram no fim |
+| c | AVL ou rubro-negra | os dados mudam, e a pergunta depende da ordem |
+| d | Árvore B, no índice do banco | em disco, custa caro ler cada nó |
+| e | Heap (`heapq`) | sai sempre o menor, e ninguém pede a lista |
+| f | Heap de mínimo com 20 lugares | basta passar uma vez pelos dados |
+| g | Árvore com vários filhos, em pós-ordem | a pasta precisa do total das de dentro |
+
+: {tbl-colwidths="[6,42,52]"}
+
+E se o leilão de **c** não permitisse cancelar e só pedisse o maior lance?
+
+::: {.notes}
+Bastaria uma variável com o maior até agora: nem heap é preciso. Em b, uma árvore de busca comum seria a pior escolha, porque os horários crescem e ela vira lista. O array ordenado ganha porque inserir no fim custa O(1) amortizado, e a pesquisa binária acha os dois extremos. Em f, também vale nlargest, do heapq. Outras respostas são aceitáveis quando a justificativa cita a operação que se repete.
+:::
+
+## Que árvore é esta?
+
+![](../../livro/figuras/aula-18-quatro-arvores.svg){.nostretch fig-alt="Quatro árvores com os códigos 10, 20, 30, 40 e 60. Árvore A: raiz 40, com os filhos 20 e 60; o 20 tem os filhos 10 e 30. Árvore B: raiz 10, com os filhos 20 e 60; o 20 tem os filhos 40 e 30. Árvore C: raiz 10, com os filhos 20 e 30; o 20 tem só o filho esquerdo, 60, e o 30 tem só o filho direito, 40. Árvore D: raiz 20, com os filhos 10 e 30; o 30 tem só o filho direito, 40, que tem só o filho direito, 60." width="66%" fig-align="center"}
+
+1. Quais são de busca? AVL? Completas? Heaps de mínimo?
+2. Que mudança faz da C um heap? E da D, uma AVL?
+3. Com dois nós ou mais, dá para ser de busca **e** heap?
+
+::: {.notes}
+Seis minutos, no papel. Peça que calculem o fator de cada nó antes de responder sobre a AVL. Quem terminar pode dizer qual delas tem uma pintura rubro-negra válida entre a A e a D: a A tem, com o 20 vermelho e os outros pretos; a D não.
+:::
+
+## Conferindo: que árvore é esta?
+
+| Árvore | De busca | AVL | Completa | Heap de mínimo |
+|:-:|:-:|:-:|:-:|:-:|
+| A | sim | sim | sim | não |
+| B | não | não | sim | sim |
+| C | não | não | **não** | **não** |
+| D | sim | **não** | não | não |
+
+2. Na **C**, passe o 40 para a direita do 20: a ordem já estava certa, e faltava a forma. Na **D**, uma rotação simples à esquerda no 30.
+3. **Não.** Uma árvore completa com dois nós tem filho esquerdo. Na de busca, ele é **menor** que o pai. No heap de mínimo, não pode ser.
+
+::: {.notes}
+Na C, todos os fatores são 0, +1 ou −1, e mesmo assim ela não é AVL: primeiro é preciso ser de busca. Na D, os nós 20 e 30 têm fator +2. Corrige-se o mais baixo, e o 20 passa a ter +1. Depois da rotação, o 40 tem os filhos 30 e 60.
+:::
+
+## Oficina: como trabalhar
+
+Em duplas, um digita e o outro confere. Troquem a cada problema.
+
+1. **Resolva um caso no papel** antes de programar.
+2. **Reaproveite** as funções do livro indicadas em cada problema.
+3. **Teste os extremos:** vazio, um só dado, repetidos.
+4. **Compare com um gabarito** lento e simples, em entradas sorteadas.
+
+Todos fazem os problemas **1** e **2**. Depois, escolham o **3** ou o **4**. O que sobrar é estudo para a prova.
+
+::: {.notes}
+Circule entre as duplas. Quem travar deve voltar ao papel: qual é o passo que se repete? Tempo por problema: 12 min para o 1, 10 min para o 2 e 20 min para o 3 ou o 4. As soluções estão nos slides seguintes aos enunciados; peça que só avancem depois de tentar.
+:::
+
+## Problema 1 · Heap feito de nós
+
+::: {.secao-livro}
+Livro · 1.2 e 4.2
+:::
+
+A classe `No` também pode guardar um heap. Escreva `eh_heap_de_nos(raiz)`, que confere as **duas** regras, a da forma e a da ordem.
+
+No papel: percorra as árvores B e C por nível e escreva, ao lado de cada nó, o índice que ele teria no array. O que acontece na C?
+
+Reaproveite: [`por_nivel`](../../livro/1-2-percursos.qmd) e [`eh_heap`](../../livro/4-2-heapsort.qmd). Para testar, crie árvores a partir de arrays:
+
+```python
+def de_array(v, i=0):
+    if i >= len(v):
+        return None
+    return No(v[i], de_array(v, 2 * i + 1), de_array(v, 2 * i + 2))
+```
+
+::: {.notes}
+Dica para quem travar: ponha na fila o par (nó, índice). Na C, os índices são 0, 1, 2, 3 e 6: falta o 4. O teste com de_array nunca gera um buraco; por isso, a árvore C precisa entrar nos testes.
+:::
+
+## Problema 2 · A separação
+
+::: {.secao-livro}
+Livro · 2.1 e 2.3
+:::
+
+As buscas de dois códigos começam juntas, na raiz, e em algum nó se separam. Escreva `separacao(raiz, a, b)`, que devolve esse nó em uma árvore de busca. Os dois códigos estão na árvore.
+
+No cadastro com 52, 31, 74, 17, 40, 63, 88, 25 e 36, nessa ordem de chegada, onde se separam o 25 e o 36? O 36 e o 63? E o 17 e o 25?
+
+Não guarde os caminhos. Depois, use `separacao` e [`comparados`](../../livro/2-3-custo-e-altura.qmd) para contar as **ligações** entre dois nós.
+
+::: {.notes}
+Respostas, na ordem: no 31, no 52 e no 17, que é um dos dois. Gabarito: liste os nós de cada caminho e pegue o último em comum. Se a busca dos dois vai para o mesmo lado, desça; se não, chegou.
+:::
+
+## Problema 3 · Duas lojas
+
+::: {.secao-livro}
+Livro · 1.2, 2.3 e 3.2
+:::
+
+Duas lojas vão se unir, com *n* e *m* produtos, e alguns códigos estão nas duas. Escreva `juntar_cadastros(a, b)`, que recebe as raízes de duas árvores de busca e devolve **uma** árvore:
+
+- sem repetidos;
+- com a menor altura possível;
+- em **O(n + m)**.
+
+Reaproveite: [`em_ordem`](../../livro/1-2-percursos.qmd) e [`montar`](../../livro/2-3-custo-e-altura.qmd). Falta uma função entre as duas. Qual?
+
+E se a loja tem 50 mil produtos e recebe só 10? O que você faria?
+
+::: {.notes}
+Falta intercalar duas listas ordenadas, como no merge sort de AED I. Quem inserir os m códigos de uma árvore na outra gasta O(m · altura) e, sem AVL, pode acabar com uma árvore alta. Com 10 códigos, compensa inserir na AVL: são dez descidas de no máximo 22 nós cada uma, em vez de refazer 50 mil.
+:::
+
+## Problema 4 · Quantos caixas?
+
+::: {.secao-livro}
+Livro · 4.3
+:::
+
+Cada atendimento de um supermercado tem um minuto de início e um de fim. Escreva `caixas_necessarios(atendimentos)`, com o **menor** número de caixas para que ninguém espere. Quem termina no minuto 5 libera o caixa para quem começa no 5.
+
+```{.python code-line-numbers="false"}
+atendimentos = [(0, 8), (2, 5), (4, 9), (5, 7), (8, 12), (9, 10)]
+```
+
+No papel: percorra os atendimentos em ordem de início e anote quando cada caixa fica livre. Qual deles você precisa ter sempre à mão?
+
+Reaproveite: `heappush` e `heapreplace`, do `heapq`.
+
+::: {.notes}
+A resposta é 3. É preciso ter à mão o caixa que fica livre primeiro: um heap de mínimo com os fins. Gabarito: para cada início, conte quantos atendimentos estão em andamento e fique com o maior valor.
+:::
+
+## Desafio · Uma estrutura não basta
+
+Uma farmácia guarda lotes, cada um com um código e uma validade. Ela precisa:
+
+- **registrar** um lote que chegou;
+- **vender** o que vence primeiro;
+- **recolher** um lote pelo código, quando o fabricante avisa.
+
+O heap acha o que vence primeiro, mas não acha um código. A tabela hash faz o contrário. Escreva a classe `Estoque`, que combina as duas.
+
+Dica: ao recolher, você precisa mesmo mexer no heap?
+
+::: {.notes}
+Só para quem terminar antes; os outros levam para casa. É a ideia do exercício de mudança de prioridade, da seção 4.3: a entrada antiga fica no heap e é ignorada na saída. Uma AVL ordenada por validade, com um dicionário de códigos, também resolve.
+:::
+
+## Conferindo: problema 1 {.codigo-compacto}
+
+```python
+def eh_heap_de_nos(raiz):
+    fila = deque()
+    if raiz is not None:
+        fila.append((raiz, 0))
+    vistos = 0
+    while fila:
+        no, i = fila.popleft()
+        if i != vistos:
+            return False                  # há um buraco antes deste nó
+        vistos += 1
+        for filho, j in [(no.esquerda, 2 * i + 1), (no.direita, 2 * i + 2)]:
+            if filho is not None:
+                if filho.dado < no.dado:
+                    return False          # filho menor que o pai
+                fila.append((filho, j))
+    return True
+```
+
+Sem buracos, o índice é a quantidade de nós já vistos. Custa O(n) no pior caso.
+
+::: {.notes}
+Na árvore C, o 40 tem índice 6, mas só quatro nós foram vistos. A árvore vazia é um heap. Teste: para arrays sorteados, eh_heap_de_nos(de_array(v)) deve ser igual a eh_heap(v). O deque vem de collections.
+:::
+
+## Conferindo: problema 2 {.codigo-compacto}
+
+```python
+def separacao(raiz, a, b):
+    no = raiz
+    while no is not None:
+        if a < no.dado and b < no.dado:
+            no = no.esquerda
+        elif a > no.dado and b > no.dado:
+            no = no.direita
+        else:
+            return no
+    return None
+
+def ligacoes(raiz, a, b):
+    no = separacao(raiz, a, b)
+    return comparados(no, a) + comparados(no, b) - 2
+```
+
+A função desce por **um** caminho só: O(h). Entre o 25 e o 36 há 4 ligações.
+
+Se a árvore não fosse de busca, quanto custaria?
+
+::: {.notes}
+O(n): sem a regra de ordem, não se sabe de que lado está cada dado, e é preciso percorrer a árvore. O else cobre dois casos: os códigos estão em lados diferentes, ou o nó é um deles. O menos 2 desconta o nó da separação, contado nas duas buscas.
+:::
+
+## Conferindo: problema 3 {.codigo-compacto}
+
+```python
+def intercalar(u, v):
+    juntos, i, j = [], 0, 0
+    while i < len(u) or j < len(v):
+        if j == len(v) or (i < len(u) and u[i] <= v[j]):
+            dado = u[i]
+            i += 1
+        else:
+            dado = v[j]
+            j += 1
+        if not juntos or juntos[-1] != dado:
+            juntos.append(dado)
+    return juntos
+
+def juntar_cadastros(a, b):
+    codigos = intercalar(listar(em_ordem, a), listar(em_ordem, b))
+    return montar(codigos, 0, len(codigos) - 1)
+```
+
+São três passos lineares: percorrer, intercalar e montar. O resultado atende à regra da AVL?
+
+::: {.notes}
+Sim: em cada nó, os dois lados diferem em no máximo um dado, e as alturas, em no máximo 1. Para continuar inserindo com inserir_avl, monte com NoAVL no lugar de No. A função listar é da seção 1.2. Os repetidos ficam vizinhos depois da intercalação, e basta comparar com o último.
+:::
+
+## Conferindo: problema 4
+
+```python
+def caixas_necessarios(atendimentos):
+    fins = []
+    for inicio, fim in sorted(atendimentos):
+        if fins and fins[0] <= inicio:
+            heapq.heapreplace(fins, fim)      # reaproveita o caixa
+        else:
+            heapq.heappush(fins, fim)         # abre mais um
+    return len(fins)
+```
+
+| Atendimento | 0 a 8 | 2 a 5 | 4 a 9 | 5 a 7 | 8 a 12 | 9 a 10 |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Heap depois | 8 | 5 8 | 5 8 9 | 7 8 9 | 8 12 9 | 9 12 10 |
+
+São **3** caixas, em O(n log n). Por que o heap nunca diminui?
+
+::: {.notes}
+Cada posição do heap é um caixa aberto, com o minuto em que fica livre. Um caixa aberto não se fecha: no máximo troca de cliente. Se o que fica livre primeiro ainda está ocupado, todos estão, e é preciso abrir outro. O custo é o da ordenação somado a n operações no heap.
+:::
+
+## Conferindo: o desafio {.codigo-compacto}
+
+```python
+class Estoque:
+    def __init__(self):
+        self.heap = []
+        self.validades = {}
+
+    def registrar(self, codigo, validade):
+        self.validades[codigo] = validade
+        heapq.heappush(self.heap, (validade, codigo))
+
+    def recolher(self, codigo):
+        del self.validades[codigo]
+
+    def vender(self):
+        while self.heap:
+            validade, codigo = heapq.heappop(self.heap)
+            if self.validades.get(codigo) == validade:
+                del self.validades[codigo]
+                return codigo
+        return None
+```
+
+O dicionário diz quais entradas do heap ainda valem. As outras são ignoradas na saída.
+
+::: {.notes}
+Recolher custa O(1) em média. Uma chamada a vender pode descartar várias entradas, mas cada uma sai uma só vez: o custo é O(log n) amortizado. O preço é a memória das entradas velhas. A mesma ideia volta no Dijkstra, no capítulo 6.
+:::
+
+## O que levar para amanhã
+
+Dê uma nota de 1 a 3 para cada linha. Comece o estudo pelos números 1.
+
+| Você consegue, sem consulta... | Livro | Para treinar |
+|---|:-:|---|
+| escrever os percursos e a altura; seguir as chamadas | [1.2](../../livro/1-2-percursos.qmd) e [1.3](../../livro/1-3-algoritmos-recursivos.qmd) | [percursos](../../simuladores/percursos.html) |
+| inserir e remover em uma árvore de busca | [2.1](../../livro/2-1-arvore-de-busca.qmd) e [2.2](../../livro/2-2-remocao.qmd) | [remoção](../../simuladores/remocao.html) |
+| dar o caso e a rotação, e refazer a árvore | [3.1](../../livro/3-1-avl-rotacoes.qmd) e [3.2](../../livro/3-2-avl-insercao-e-remocao.qmd) | [AVL](../../simuladores/avl.html) |
+| inserir na rubro-negra e na árvore B, no papel | [3.3](../../livro/3-3-rubro-negras.qmd) e [3.4](../../livro/3-4-arvores-b.qmd) | [rubro-negra](../../simuladores/rubro-negra.html) e [árvore B](../../simuladores/arvore-b.html) |
+| inserir e remover em um heap; construir e ordenar | [4.1](../../livro/4-1-heap.qmd) e [4.2](../../livro/4-2-heapsort.qmd) | [heap](../../simuladores/heap.html) e [heapsort](../../simuladores/heapsort.html) |
+| escolher a estrutura e justificar com o custo | [2.3](../../livro/2-3-custo-e-altura.qmd) e [4.3](../../livro/4-3-filas-de-prioridade.qmd) | as sete situações de hoje |
+
+::: {.notes}
+Peça que levantem a mão para cada nota 1. As linhas com mais mãos são as que merecem mais tempo na aula 19.
+:::
+
+## Fim da oficina
+
+- Antes da estrutura, vem a **operação que se repete**.
+- Uma árvore de busca ordena **esquerda e direita**. Um heap ordena **em cima e embaixo**.
+- Muitos problemas se resolvem com uma função que você já tem e um passo novo.
+- Quando uma estrutura não basta, combine duas.
+
+Na próxima aula: a **revisão para a Prova 1**. Termine os problemas que faltaram e traga o autodiagnóstico e as dúvidas.
+
+**Para estudar:** [capítulos 1 a 4 do livro](../../livro/index.qmd).

@@ -57,6 +57,7 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 49 | 30/12/2026 | A partir da seção 4.3, o livro usa o `heapq` no lugar das funções próprias. Os k maiores são achados com um heap de mínimo de k lugares, e `nlargest` aparece depois. | O aluno já escreveu o heap e pode usar o do Python. A versão própria mostra por que o heap é de mínimo |
 | 50 | 30/12/2026 | A seção 4.3 tem simulador, só dos k maiores: o aluno diz se cada valor entra ou é descartado, quem sai e qual passa a ser o corte. | O heap de mínimo para achar os maiores contraria a intuição. A fila de prioridade usa as operações da 4.1, que já têm simulador |
 | 51 | 30/12/2026 | Mudar a prioridade de um dado que está no heap é um exercício da seção 4.3: insere-se de novo, e a entrada antiga é ignorada na saída. | Confirmado pelo professor. É a forma prevista para o Dijkstra com `heapq`, na seção 6.1 |
+| 52 | 30/12/2026 | A oficina da aula 18 tem duas atividades no papel, escolher a estrutura e classificar árvores, e quatro problemas novos no computador, em duplas, com um desafio. As soluções ficam nos slides. As notas trazem versões mais curtas, para quando a aula servir de folga. | Os problemas misturam os capítulos e não repetem os exercícios do livro. As questões no papel, no estilo da prova, ficam para a revisão da aula 19, como em AED I |
 
 O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 
