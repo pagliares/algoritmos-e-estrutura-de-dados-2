@@ -1,0 +1,377 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 15 · Heap"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Heap {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 15
+:::
+
+::: {.secao-livro}
+Livro · seção 4.1
+:::
+
+## Roteiro da aula
+
+- Quando só interessa o menor
+- Duas regras, e uma árvore dentro de um array
+- Inserir no fim e subir; remover do topo e descer
+- Laboratório: o dia do supermercado e um teste com 50 mil operações
+- Por que inserir costuma sair quase de graça
+
+::: {.notes}
+Sugestão de tempo: problema, regras e índices, 20 min; inserir, remover e visualização, 20 min; previsão no papel e no simulador, 25 min; implementação, 10 min; laboratório, 25 min, com o custo e o resumo nos últimos 10. Se o tempo apertar, deixe os itens 4 e 5 do laboratório para casa.
+:::
+
+## O que vence primeiro?
+
+Cada lote de iogurte, queijo ou pão chega ao supermercado com uma data de validade. O sistema faz só duas coisas, o dia inteiro:
+
+- **registrar** um lote que chegou;
+- **retirar** o lote que vence primeiro, para a promoção.
+
+| | Array ordenado | AVL |
+|---|---|---|
+| Registrar | O(n): desloca os vizinhos | O(log n) |
+| Retirar o menor | O(1), se ele está no fim | O(log n) |
+| O que faz a mais | mantém **tudo** em ordem | mantém **tudo** em ordem |
+
+Ninguém pediu a lista em ordem. Dá para trabalhar menos?
+
+::: {.notes}
+A AVL resolve, mas guarda duas referências e uma altura por nó, precisa de rotações e ordena todos os lotes. O heap faz só o necessário. No array, a ordem é decrescente, para o menor sair do fim sem deslocar ninguém.
+:::
+
+## Duas regras
+
+![](../../livro/figuras/4-1-array.svg){.nostretch fig-alt="Em cima, uma árvore de nove nós, com o índice ao lado de cada um. A raiz é 17, no índice 0. Os filhos são 25, no índice 1, e 63, no índice 2. Os filhos do 25 são 31, no índice 3, e 40, no índice 4. Os filhos do 63 são 74, no índice 5, e 88, no índice 6. Os filhos do 31 são 52, no índice 7, e 36, no índice 8. Embaixo, um array com 17, 25, 63, 31, 40, 74, 88, 52 e 36, nos índices de 0 a 8." width="48%" fig-align="center"}
+
+1. **Forma:** a árvore é **completa**, com vagas só no fim do último nível.
+2. **Ordem:** nenhum nó é maior que os seus filhos.
+
+Onde está o menor de todos? E o maior?
+
+::: {.notes}
+Cada número é o dia do ano em que o lote vence: 36 é 5 de fevereiro. O menor está na raiz, que no heap se chama topo, porque os dados nunca diminuem na descida. O maior está em alguma folha, e não se sabe em qual.
+:::
+
+## O que o heap não promete
+
+A regra de ordem compara **pai e filho**, e mais ninguém:
+
+- **Irmãos não têm ordem.** O menor filho pode estar de qualquer lado.
+- **Níveis também não.** O 31 está abaixo do 63, em outro ramo.
+- **O array não está ordenado.** Só o primeiro tem lugar garantido.
+- **Repetidos são permitidos.** Dois lotes podem vencer no mesmo dia.
+
+Para achar o 40, quantos nós você precisa olhar?
+
+::: {.fragment}
+Talvez **todos**: em cada nó, não há como saber para que lado ir. O heap abre mão da busca, e manter as suas regras fica mais barato.
+:::
+
+::: {.notes}
+Compare com a árvore de busca, em que cada nó separa os menores dos maiores. O erro comum é tratar o heap como se fosse uma árvore de busca. A resposta aparece no próximo clique. No PDF, ela já está visível.
+:::
+
+## Uma árvore sem referências
+
+Lida por nível, a árvore é o array: 17, 25, 63, 31, 40, 74, 88, 52, 36. Sem buracos, a **posição** já diz onde o nó está:
+
+| Quem | Índice | Para o índice 3, do 31 |
+|---|:-:|---|
+| Filho esquerdo de *i* | 2*i* + 1 | 7, o 52 |
+| Filho direito de *i* | 2*i* + 2 | 8, o 36 |
+| Pai de *i* | (*i* − 1) // 2 | 1, o 25 |
+
+Um filho só existe se o índice dele é **menor que o tamanho** do array.
+
+O 40 está no índice 4. Ele tem filhos?
+
+::: {.notes}
+Não: estariam em 9 e 10, e o último índice é 8. De onde vem 2i + 1: antes do nó i há i nós, com 2i filhos. Esses filhos e a raiz, que não é filha de ninguém, ocupam 2i + 1 lugares, a partir do 0. O filho esquerdo de i é o próximo.
+:::
+
+## Inserir: entra no fim e sobe
+
+![](../../livro/figuras/4-1-inserir.svg){.nostretch fig-alt="Três desenhos do heap, cada um com o array embaixo. No primeiro, o 20 está no índice 9, como filho esquerdo do 40. No segundo, ele trocou com o 40 e está no índice 4, abaixo do 25. No terceiro, ele trocou com o 25 e está no índice 1, abaixo do 17. O array final é 17, 20, 63, 31, 25, 74, 88, 52, 36, 40." width="64%" fig-align="center"}
+
+O fim do array é o único lugar que mantém a árvore completa. Depois, o dado troca com o pai **enquanto for menor** que ele.
+
+O 20 ficou no lugar do 25. A regra ainda vale para o 31?
+
+::: {.notes}
+Sim. O 31 passa a ter um pai ainda menor que o anterior. Por isso, basta olhar para o caminho até o topo.
+:::
+
+## Remover o topo: o último desce
+
+![](../../livro/figuras/4-1-remover.svg){.nostretch fig-alt="Três desenhos do heap, cada um com o array embaixo. No primeiro, o 36 está no topo, com os filhos 25 e 63. No segundo, ele trocou com o 25 e está no índice 1, com os filhos 31 e 40. No terceiro, ele trocou com o 31 e está no índice 3, com um só filho, o 52. O array final é 25, 31, 63, 36, 40, 74, 88, 52." width="62%" fig-align="center"}
+
+O array vai perder o último lugar. O **último dado** ocupa o topo e desce, trocando com o **menor filho** enquanto for maior que ele.
+
+Por que o menor filho? E por que não subir logo o 25 para o topo?
+
+::: {.notes}
+Quem sobe vira pai do outro: se o 63 subisse, ficaria acima do 25. Subir o menor filho, depois o menor filho dele, leva o lugar vazio para baixo, e ele pode parar no meio do último nível. A árvore deixaria de ser completa.
+:::
+
+## Cada livro monta o heap de um jeito
+
+| | Nesta disciplina | No livro de Cormen |
+|---|:-:|:-:|
+| No topo | o **menor** (heap de mínimo) | o **maior** (heap de máximo) |
+| Primeiro índice | 0 | 1 |
+| Filhos de *i* | 2*i* + 1 e 2*i* + 2 | 2*i* e 2*i* + 1 |
+| Pai de *i* | (*i* − 1) // 2 | *i* // 2 |
+
+É a convenção do módulo `heapq`, do Python, que usaremos na aula 17.
+
+A palavra *heap* também dá nome a uma região da memória em que os programas criam objetos. Não tem relação com esta estrutura.
+
+> Inserir mexe no fim e sobe. Remover mexe no topo e desce.
+
+::: {.notes}
+Quem trouxer um vídeo ou outro material precisa olhar primeiro o que está no topo e em que índice o array começa. A ideia é a mesma, e só mudam a comparação e as contas. Um heap de máximo é o exercício 2 da seção 4.1.
+:::
+
+## Visualização: nove lotes chegam
+
+| Chega | Entra no índice | Trocas | Array depois |
+|:-:|:-:|---|---|
+| 52 | 0 | | 52 |
+| 31 | 1 | com o 52 | 31 52 |
+| 74 | 2 | | 31 52 74 |
+| 17 | 3 | com o 52 e o 31 | 17 31 74 52 |
+| 40 | 4 | | 17 31 74 52 40 |
+| 63 | 5 | com o 74 | 17 31 63 52 40 74 |
+| 88 | 6 | | 17 31 63 52 40 74 88 |
+| 25 | 7 | com o 52 e o 31 | 17 25 63 31 40 74 88 52 |
+| 36 | 8 | | 17 25 63 31 40 74 88 52 36 |
+
+Em outra ordem de chegada, o que poderia mudar: a forma ou os lugares?
+
+::: {.notes}
+Construa a tabela no quadro, com a árvore ao lado, e a turma diz as trocas. Só os lugares mudam. A forma depende apenas da quantidade, e por isso um heap nunca vira lista. São os números do cadastro do capítulo 2, agora como dias.
+:::
+
+## Previsão: as regras e os índices
+
+1. Quais são heaps de mínimo? Nos outros, que dado está fora do lugar?
+
+```{.python code-line-numbers="false"}
+a = [12, 20, 35, 48, 27, 59, 41]
+b = [17, 31, 25, 40, 36, 20]
+c = [15, 15, 30, 28, 15]
+d = [17, 25, 31, 36, 40, 52, 63]
+e = [88, 74, 63]
+```
+
+2. Um heap tem 20 dados. Quais são os índices do pai e dos filhos do índice 9? E do índice 10?
+3. Em um heap com nove dados diferentes, em que índices pode estar o segundo menor? E o maior?
+
+## Conferindo: as regras e os índices
+
+1. São heaps **`a`**, **`c`** e **`d`**.
+    - Em `b`, o 20 está no índice 5, abaixo do 25, que é maior.
+    - Em `e`, os dois filhos são menores que o topo: é um heap de máximo.
+2. O pai é o **4**, nos dois casos.
+    - O 9 só tem o filho esquerdo, no **19**.
+    - O 10 não tem filhos: eles estariam em 21 e 22.
+3. O segundo menor é filho do topo: índice **1 ou 2**. O maior é uma folha: índices de **4 a 8**.
+
+O `d` está em ordem crescente. Todo heap está?
+
+::: {.notes}
+Não: o a e o c são contraexemplos. O contrário vale: todo array em ordem crescente é um heap. Pergunta extra para a turma: onde pode estar o terceiro menor? Acima dele só podem estar o menor e o segundo, então ele está no nível 1 ou no nível 2, nos índices de 1 a 6.
+:::
+
+## Previsão: as operações e os programas
+
+1. No heap da figura, quantas trocas faz inserir o 60? E o 28? E o 10?
+2. O topo de `[12, 20, 35, 48, 27, 59, 41]` é removido. Como fica o array?
+3. O que cada programa imprime?
+
+:::: {.columns}
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+# Programa A
+h = []
+for dia in [3, 1, 2]:
+    inserir_heap(h, dia)
+print(h)
+h[0] = 9
+print(remover_topo(h))
+```
+:::
+::: {.column width="50%"}
+```{.python code-line-numbers="false"}
+# Programa B
+h = [31, 40, 63]
+h.append(17)
+print(remover_topo(h))
+print(remover_topo(h))
+```
+:::
+::::
+
+::: {.notes}
+As funções fazem o que os slides de inserir e de remover descrevem. O código delas vem logo depois.
+:::
+
+## Conferindo: operações e programas
+
+1. Todos entram no índice 9, abaixo do 40. O 60 **não troca**, o 28 faz **uma** troca, e o 10 faz **três** e chega ao topo.
+2. `[20, 27, 35, 48, 41, 59]`. O 41 vai para o topo, troca com o 20 e depois com o 27.
+3. Os programas:
+    - **A:** `[1, 3, 2]` e `9`, que não é o menor.
+    - **B:** `31` e `17`. O 17 já estava lá e saiu depois do 31.
+
+O Python deixa mexer na lista **por fora**, sem nenhum aviso.
+
+::: {.notes}
+Item 1: o 28 troca com o 40 e para abaixo do 25. No programa B, o append pôs o 17 abaixo do 40 sem subir. A função remover_topo devolve o que está no índice 0, sem conferir nada. A regra para a turma: só mude o heap pelas funções do heap.
+:::
+
+## Previsão: no simulador
+
+1. [Insira um valor, com perguntas](../../simuladores/heap.html?operacao=inserir&heap=sorteado&semente=5&previsao=passo). Em que índice ele entra? Onde está o pai? Ele troca ou para?
+2. [Remova o topo](../../simuladores/heap.html?operacao=remover&heap=sorteado&semente=5&previsao=passo). Quem ocupa o lugar? Onde estão os filhos? Ele troca ou para?
+3. Use **Sortear outro** até acertar uma operação inteira de cada tipo.
+4. No heap [Níveis cheios](../../simuladores/heap.html?operacao=inserir&heap=cheio&previsao=passo), encontre um valor que suba até o topo. Quantas trocas ele faz?
+
+::: {.notes}
+Em duplas: um diz os índices, e o outro diz se o dado troca ou para. Item 4: qualquer valor menor que 12 faz três trocas, porque o dado novo abre o nível 3. Quem errar deve ler a explicação antes de avançar.
+:::
+
+## Implementação: subir e inserir
+
+```python
+def subir(heap, i):
+    while i > 0:
+        pai = (i - 1) // 2
+        if heap[i] >= heap[pai]:
+            return
+        heap[i], heap[pai] = heap[pai], heap[i]
+        i = pai
+
+def inserir_heap(heap, dado):
+    heap.append(dado)
+    subir(heap, len(heap) - 1)
+```
+
+O heap é uma **lista comum**, que as funções modificam.
+
+- De que dois jeitos o laço termina?
+- Por que `>=`, e não `>`?
+
+::: {.notes}
+O laço termina quando o pai não é maior ou quando não há pai, porque i é 0. O i acompanha o dado que sobe. Com dois iguais, a regra já vale, e a troca seria inútil.
+:::
+
+## Implementação: descer e remover {.codigo-compacto}
+
+```python
+def descer(heap, i):
+    while 2 * i + 1 < len(heap):
+        menor = 2 * i + 1
+        if menor + 1 < len(heap) and heap[menor + 1] < heap[menor]:
+            menor += 1
+        if heap[i] <= heap[menor]:
+            return
+        heap[i], heap[menor] = heap[menor], heap[i]
+        i = menor
+
+def remover_topo(heap):
+    topo = heap[0]
+    ultimo = heap.pop()
+    if heap:
+        heap[0] = ultimo
+        descer(heap, 0)
+    return topo
+```
+
+- Por que o `while` só confere o filho **esquerdo**?
+- Para que serve o `if heap`?
+
+::: {.notes}
+Em uma árvore completa, quem não tem o filho esquerdo também não tem o direito. Com um só dado e sem o if, a lista já estaria vazia depois do pop, e heap[0] = ultimo causaria um IndexError. O teste menor + 1 < len(heap) vem primeiro para a segunda parte não ler fora da lista. Com o heap vazio, heap[0] causa um IndexError, como pop em uma lista vazia.
+:::
+
+## No laboratório
+
+1. Programe as quatro funções. Insira os nove lotes e retire todos, um a um. Em que ordem eles saem?
+2. Escreva `conferir_heap(heap)`, que compara cada dado com o pai. Teste 500 heaps com 100 operações sorteadas em cada um. Use uma lista comum como gabarito.
+3. Insira as letras de MERCADO **no papel** e confira com o programa.
+4. Escreva `vencem_ate(heap, limite)`, que lista os dados até o limite **sem** mudar o heap nem visitar nós à toa.
+5. **Desafio:** um lote foi vendido e sai do **meio** do heap. Escreva `remover_do_indice(heap, i)`, em O(log n).
+
+::: {.notes}
+Item 1: em ordem crescente. É um jeito de ordenar, e a aula 16 parte dele. Item 2: etapas 4 e 5 da seção 4.1. Item 3: o array final é A C D M E R O. Item 5: o último dado ocupa o lugar e pode precisar subir ou descer; teste com [10, 50, 20, 60, 70, 30, 25] e i = 3. Soluções dos itens 3, 4 e 5 nos exercícios 1, 3 e 4. Os itens 4 e 5 podem ir para casa.
+:::
+
+## Quanto custa
+
+| Operação | Lista sem ordem | Array ordenado | AVL | Heap |
+|---|:-:|:-:|:-:|:-:|
+| Ver o menor | O(n) | O(1) | O(log n) | **O(1)** |
+| Inserir | O(1) | O(n) | O(log n) | **O(log n)** |
+| Remover o menor | O(n) | O(1) | O(log n) | **O(log n)** |
+| Buscar um dado | O(n) | O(log n) | O(log n) | O(n) |
+| Listar em ordem | O(n log n) | O(n) | O(n) | O(n log n) |
+
+As trocas não passam da **altura**, que é a menor possível.
+
+- Com 1000 dados, quantas trocas faz uma inserção, no máximo?
+- Um site mostra os produtos por preço e filtra por faixa. Você usaria um heap?
+
+::: {.notes}
+São no máximo 9 trocas: com 1001 dados, a altura é 9. Para o site, não: o heap não lista em ordem nem busca por faixa. Uma árvore balanceada ou um índice em árvore B serve. Como o append às vezes copia a lista, o O(log n) da inserção é amortizado. O espaço extra é O(1).
+:::
+
+## Inserir quase de graça
+
+Trocas por operação, ao encher e esvaziar o heap:
+
+| Dados | Ordem | Inserir: média | Inserir: máximo | Remover: média | Remover: máximo |
+|--:|---|:-:|:-:|:-:|:-:|
+| 1000 | embaralhada | 1,3 | 8 | 7,4 | 9 |
+| 1000 | decrescente | 8,0 | 9 | 7,0 | 8 |
+| 50 000 | embaralhada | **1,3** | 14 | **13,0** | 15 |
+| 50 000 | decrescente | 13,7 | 15 | 12,7 | 14 |
+
+Com os dados embaralhados:
+
+- por que **inserir** custa tão pouco, em qualquer tamanho?
+- por que **remover** quase sempre desce tudo?
+
+::: {.notes}
+Três quartos dos nós estão nos dois últimos níveis, e é ali que ficam os dados grandes. Um dado novo, em geral, já entra perto do seu lugar. Na remoção, quem vai para o topo veio do último nível, costuma ser grande e volta para perto do fundo. Em ordem decrescente, cada dado que chega é o menor até então e sobe até o topo. A medição está na etapa 5 da seção 4.1.
+:::
+
+## Resumo
+
+- O heap é uma árvore **completa** em que nenhum nó é maior que os seus filhos. O menor está no topo.
+- Os filhos de *i* estão em 2*i* + 1 e 2*i* + 2, e o pai, em (*i* − 1) // 2.
+- O dado novo entra no fim e **sobe**. Na remoção, o último vai para o topo e **desce** pelo menor filho.
+- As duas custam O(log n). Ver o menor custa O(1), e buscar, O(n).
+
+E se os lotes já estiverem em uma lista? Na próxima aula: **construir** o heap em O(n) e **ordenar** com ele.
+
+**Para estudar:** [seção 4.1 do livro](../../livro/4-1-heap.qmd).

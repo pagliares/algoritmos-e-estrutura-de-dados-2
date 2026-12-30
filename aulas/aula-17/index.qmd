@@ -13,7 +13,7 @@ O módulo `heapq`; os k maiores valores de um conjunto de dados.
 
 - Livro: [seção 4.3, Filas de prioridade](../../livro/4-3-filas-de-prioridade.qmd)
 - [Simulador dos k maiores valores](../../simuladores/k-maiores.html)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-17-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas
