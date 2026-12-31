@@ -269,6 +269,16 @@ simuladores/busca-em-profundidade.html?grafo=lojas&origem=D&previsao=passo
 - `grafo`: `lojas`, `seguidores` (dirigido), `esparso` (dois componentes ou mais), `simples` ou `dirigido`; os três últimos são sorteados e usam `semente`
 - `origem`: o nome do vértice em que a busca começa; sem ele, o primeiro
 
+### Simulador de ordenação topológica
+
+O simulador é usado na seção 5.4. Faz a busca em profundidade seta por seta e mostra a pilha e a ordem, que cresce pela esquerda. O aluno prevê se o vértice de chegada é novo, está terminado ou está aberto, onde quem termina entra na ordem e, no fim, qual é a ordem ou qual é o ciclo:
+
+```
+simuladores/ordenacao-topologica.html?grafo=sorteado&semente=9&previsao=passo
+```
+
+- `grafo`: `rotina`, `ciclo` (a rotina com uma seta a mais) ou `sorteado`, que usa `semente` e tem ciclo em cerca de metade das vezes
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores e de grafos ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.

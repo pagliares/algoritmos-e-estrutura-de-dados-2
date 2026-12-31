@@ -12,6 +12,7 @@ Detectar ciclos em grafos dirigidos; ordenar tarefas com dependências.
 ## Materiais
 
 - Livro: [seção 5.4, Ciclos e ordenação topológica](../../livro/5-4-ordenacao-topologica.qmd)
+- [Simulador de ordenação topológica](../../simuladores/ordenacao-topologica.html)
 - Slides: em breve
 - Notebook: em breve
 

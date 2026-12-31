@@ -1,11 +1,758 @@
 ---
 title: "5.4 Ciclos e ordenação topológica"
 subtitle: "Capítulo 5 · Grafos: representação e percursos"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [24](../aulas/aula-24/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha a aula [24](../aulas/aula-24/index.qmd).
 
-## Temas previstos
+Toda madrugada, a rede de supermercados roda uma rotina de dados, para que os gerentes encontrem o relatório pronto de manhã. São sete tarefas:
 
-- Detectar ciclos em grafos dirigidos
-- Ordenar tarefas com dependências
+| Tarefa | O que faz | Só pode começar depois de |
+|---|---|---|
+| Baixar | traz as vendas do dia | – |
+| Copiar | traz o cadastro das lojas | – |
+| Enviar | manda o relatório aos gerentes | Prever e Somar |
+| Juntar | cruza as vendas com o cadastro | Copiar e Limpar |
+| Limpar | corrige os erros das vendas | Baixar |
+| Prever | estima as vendas de amanhã | Juntar |
+| Somar | calcula o total de cada loja | Juntar |
+
+: {tbl-colwidths="[16,46,38]"}
+
+O computador faz uma tarefa de cada vez. Em que ordem? Com sete tarefas, há 5040 filas possíveis, e quase todas quebram alguma dependência. Na ordem alfabética, por exemplo, o relatório seria enviado antes de existir.
+
+Há uma pergunta anterior a essa: **existe** alguma ordem que sirva? Se uma tarefa espera a outra, e a outra espera a primeira, nenhuma das duas começa.
+
+Nesta seção, respondemos às duas perguntas. A busca em profundidade já faz quase todo o trabalho.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 5.3](5-3-busca-em-profundidade.qmd), a ordem de término, os vértices abertos e terminados e a função `busca_completa`. Da [seção 5.2](5-2-busca-em-largura.qmd), `recuperar_caminho`. Da [seção 5.1](5-1-grafos.qmd), o grafo dirigido, `criar_grafo` e `graus_de_entrada`.
+:::
+
+## 1. O conceito
+
+### Dependências são setas
+
+Cada tarefa é um vértice. Se u precisa terminar para v começar, há uma seta de u para v:
+
+> A seta de u para v quer dizer: **u vem antes de v**.
+
+![A rotina da madrugada. Baixar e Copiar não esperam ninguém.](figuras/5-4-rotina.svg){fig-alt="Grafo dirigido com sete tarefas. As setas vão de Baixar para Limpar, de Limpar para Juntar, de Copiar para Juntar, de Juntar para Prever, de Juntar para Somar, de Prever para Enviar e de Somar para Enviar." width="100%"}
+
+Uma **ordem topológica** é uma fila com todos os vértices em que, para cada seta de u para v, u está antes de v. Escreva os vértices em linha, nessa ordem, e **todas as setas apontam para a direita**:
+
+![A mesma rotina, em uma ordem topológica. Nenhuma seta volta.](figuras/5-4-linha.svg){fig-alt="As sete tarefas em linha: Copiar, Baixar, Limpar, Juntar, Somar, Prever e Enviar. As sete setas apontam para a direita." width="100%"}
+
+Achar uma ordem dessas é fazer a **ordenação topológica** do grafo. Ela pode não ser única. Aqui, Baixar poderia vir antes de Copiar, e Prever, antes de Somar.
+
+O nome engana: não é uma ordenação como a do heapsort. Não comparamos valores, e duas tarefas podem não ter relação nenhuma entre si, como Copiar e Limpar.
+
+::: {.callout-warning}
+## Para que lado vai a seta?
+Na seção 5.3, falamos em uma seta que quer dizer "u **depende de** v". É a mesma informação, com a seta ao contrário. As duas leituras são usadas por aí, e trocar uma pela outra inverte a resposta. Daqui em diante, a seta quer dizer **"vem antes de"**. Diante de dados novos, a primeira pergunta é para que lado eles apontam.
+:::
+
+### Quando não há ordem
+
+A equipe teve uma ideia: usar a previsão para achar vendas estranhas durante a limpeza. Agora, Limpar também espera Prever, e o grafo ganha uma seta:
+
+![Com a seta nova, Limpar, Juntar e Prever esperam umas pelas outras. As linhas tracejadas são as setas que não fazem parte do ciclo.](figuras/5-4-ciclo.svg){fig-alt="A rotina com uma seta a mais, de Prever para Limpar. Limpar, Juntar e Prever estão em destaque e formam um ciclo." width="100%"}
+
+Limpar espera Prever, que espera Juntar, que espera Limpar. É um **ciclo**: Limpar, Juntar, Prever, Limpar. Em uma fila, Limpar teria de estar antes dela mesma.
+
+Um grafo dirigido sem ciclos se chama **acíclico**. A sigla em inglês, **DAG**, de *directed acyclic graph*, é comum em ferramentas que agendam rotinas de dados. E a regra vale nos dois sentidos:
+
+> Um grafo dirigido tem ordem topológica **se, e somente se,** não tem ciclos.
+
+A ida você acabou de ver: com ciclo, não há ordem. Falta a volta: sem ciclo, sempre há uma. A busca em profundidade mostra qual.
+
+### O que uma seta pode encontrar
+
+Durante a busca, u está no topo da pilha, e olhamos a seta de u para v. Só há três situações:
+
+| Como está v | O que a busca faz | Quem termina primeiro |
+|---|---|:-:|
+| **Novo**, ainda não visitado | avança para v | v |
+| **Terminado** | nada: segue para a próxima seta | v |
+| **Aberto**, ainda na pilha | achou um **ciclo** | u |
+
+: {tbl-colwidths="[36,40,24]"}
+
+**Por que um vértice aberto é um ciclo?** Porque a pilha, do fundo ao topo, é um caminho. Se v está nela, há caminho de v até u. A seta de u para v fecha a volta.
+
+**Um ciclo pode passar despercebido?** Não. Pense no primeiro vértice do ciclo que a busca abre. Os outros ainda são novos, e ele alcança todos. Então ele continua aberto até que todos terminem, inclusive o último, cuja seta aponta para ele.
+
+**Terminado não é ciclo.** A busca chega a Enviar por Prever. Mais tarde, a seta de Somar também leva a Enviar, que já terminou. São dois caminhos para o mesmo lugar, e não uma volta. É o engano mais comum nesta seção.
+
+Em um grafo **sem direção**, a conta é outra, a do exercício 5 da seção 5.3.
+
+### A ordem de término ao contrário
+
+Olhe a última coluna da tabela. Sem ciclos, só acontecem as duas primeiras situações, e nelas **v termina antes de u**. Isso vale para todas as setas do grafo.
+
+Queremos u antes de v. Então basta **inverter a ordem de término**:
+
+- a busca na rotina termina as tarefas nesta ordem: Enviar, Prever, Somar, Juntar, Limpar, Baixar, Copiar;
+- ao contrário, temos Copiar, Baixar, Limpar, Juntar, Somar, Prever, Enviar. É a fila da figura.
+
+Isso prova a volta que faltava: sem ciclo, a busca sempre dá uma ordem.
+
+::: {.callout-warning}
+## A ordem da visita não serve
+Ela é Baixar, Limpar, Juntar, Prever, Enviar, Somar, Copiar. Enviar está antes de Somar, e Juntar, antes de Copiar. Ao **abrir** uma tarefa, a busca não sabe se há outras que deveriam vir antes. Ao **terminar**, sabe que tudo o que vem depois dela já foi resolvido.
+:::
+
+### Outro jeito: quem está livre
+
+Há um modo mais parecido com o que faríamos sem computador. Quem não espera ninguém pode ir agora. Feita a tarefa, **riscamos** as setas que saem dela, e outras podem ficar livres.
+
+O número de esperas de uma tarefa é o **grau de entrada**. Estão livres as de grau zero. Se nenhuma estiver livre e ainda faltarem tarefas, há um ciclo.
+
+É o **algoritmo de Kahn**, publicado em 1962. Os dois métodos podem dar ordens diferentes, e as duas estão certas.
+
+| | Pela ordem de término | Pelo grau de entrada |
+|---|---|---|
+| Constrói a fila | do fim para o começo | do começo para o fim |
+| Usa | a pilha da busca em profundidade | uma fila com as tarefas livres |
+| Percebe um ciclo quando | uma seta leva a um vértice aberto | sobram vértices, e nenhum está livre |
+| Mostra qual é o ciclo? | sim | não, só quem ficou preso |
+
+: {tbl-colwidths="[28,36,36]"}
+
+### No papel, passo a passo
+
+**Pela ordem de término:**
+
+1. Faça a busca em profundidade do grafo inteiro, como na seção 5.3. Olhe **todas** as setas de cada vértice, mesmo as que levam a quem já foi visitado.
+2. Se uma seta leva a um vértice que está na pilha, pare. O ciclo vai desse vértice até o topo da pilha e volta a ele.
+3. Quando um vértice terminar, escreva-o **no início** da ordem, à esquerda dos outros.
+
+**Pelo grau de entrada:**
+
+1. Escreva, ao lado de cada vértice, quantas setas chegam a ele. Ponha na fila os que têm zero, em ordem alfabética.
+2. Retire o primeiro da fila e escreva-o no fim da ordem. Desconte 1 de cada vizinho dele. Quem chegar a zero entra na fila.
+3. Repita o passo 2 até a fila esvaziar. Se algum vértice ficou de fora, há um ciclo.
+
+Nos dois, confira no fim: percorra a lista de setas e veja se cada uma vai da esquerda para a direita.
+
+## 2. Visualização
+
+### Seta por seta
+
+::: {.content-visible when-format="html"}
+O simulador faz a busca na rotina. A cada seta, ele diz como está o vértice de chegada. A ordem cresce pela esquerda. Use **Avançar**:
+
+```{=html}
+<div class="sim" data-sim="ordenacao-topologica" data-grafo="rotina" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Depois, troque o grafo para **Rotina com ciclo**. Em que passo a busca para? Quem está na pilha nessa hora?
+:::
+
+::: {.content-visible when-format="typst"}
+Refaça esta tabela no papel. A ordem cresce pela esquerda:
+
+| Topo | Seta para | Como está | O que acontece | Ordem |
+|---|---|---|---|---|
+| Baixar | Limpar | novo | abre Limpar | |
+| Limpar | Juntar | novo | abre Juntar | |
+| Juntar | Prever | novo | abre Prever | |
+| Prever | Enviar | novo | abre Enviar | |
+| Enviar | – | | termina Enviar | Enviar |
+| Prever | – | | termina Prever | Prever, ... |
+| Juntar | Somar | novo | abre Somar | |
+| Somar | Enviar | terminado | nada | |
+| Somar | – | | termina Somar | Somar, ... |
+| Juntar | – | | termina Juntar | Juntar, ... |
+| Limpar | – | | termina Limpar | Limpar, ... |
+| Baixar | – | | termina Baixar | Baixar, ... |
+| Copiar | Juntar | terminado | nada | |
+| Copiar | – | | termina Copiar | Copiar, ... |
+
+: {tbl-colwidths="[16,18,18,26,22]"}
+
+As reticências são o que já estava escrito. No fim, a ordem é Copiar, Baixar, Limpar, Juntar, Somar, Prever, Enviar.
+
+Na rotina com ciclo, Prever tem mais uma seta, para Limpar. A pilha é Baixar, Limpar, Juntar, Prever, e Limpar está nela. A busca para, e o ciclo é Limpar, Juntar, Prever, Limpar. Baixar está na pilha, mas não no ciclo.
+
+Para ver a pilha e o desenho mudarem juntos, abra o [simulador no site](../simuladores/ordenacao-topologica.html?grafo=rotina&previsao=nao).
+:::
+
+### Tarefa livre por tarefa livre
+
+Agora, o outro método na mesma rotina. As colunas do meio mostram quantas esperas ainda faltam, e o traço marca quem já entrou na fila:
+
+| Sai | Enviar | Juntar | Limpar | Prever | Somar | Fila depois |
+|---|:-:|:-:|:-:|:-:|:-:|---|
+| (início) | 2 | 2 | 1 | 1 | 1 | Baixar, Copiar |
+| Baixar | 2 | 2 | – | 1 | 1 | Copiar, Limpar |
+| Copiar | 2 | 1 | – | 1 | 1 | Limpar |
+| Limpar | 2 | – | – | 1 | 1 | Juntar |
+| Juntar | 2 | – | – | – | – | Prever, Somar |
+| Prever | 1 | – | – | – | – | Somar |
+| Somar | – | – | – | – | – | Enviar |
+| Enviar | – | – | – | – | – | vazia |
+
+: {tbl-colwidths="[15,12,12,12,12,12,25]"}
+
+A primeira coluna, lida para baixo, é a ordem: Baixar, Copiar, Limpar, Juntar, Prever, Somar, Enviar. Ela é diferente da anterior e também está certa.
+
+Com a seta de Prever para Limpar, Limpar começaria com 2 esperas. Depois de Baixar e Copiar, a fila ficaria vazia, com cinco tarefas de fora. Entre elas estão Somar e Enviar, que não fazem parte do ciclo, mas dependem dele.
+
+## 3. Previsão do próximo passo
+
+### Primeiro, no papel {#sec-anote-5-4}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Faça a busca na rotina com Copiar como **primeira** origem. Depois, recomece na ordem alfabética. Que ordem topológica aparece?
+2. Quais destas filas são ordens topológicas da rotina?
+    a. Copiar, Baixar, Limpar, Juntar, Prever, Somar, Enviar
+    b. Baixar, Limpar, Juntar, Copiar, Prever, Somar, Enviar
+    c. Baixar, Copiar, Limpar, Juntar, Somar, Prever, Enviar
+3. Quantas ordens topológicas a rotina tem, ao todo?
+4. A equipe pensa em acrescentar uma destas setas à rotina original: de Copiar para Limpar, de Enviar para Copiar ou de Somar para Prever. Qual delas cria um ciclo?
+5. Um grafo dirigido sem ciclos tem 5 vértices. Quantas setas ele pode ter, no máximo?
+6. Em um grafo dirigido, todo vértice recebe pelo menos uma seta. Ele pode ser acíclico?
+7. O que este programa imprime?
+
+```python
+g = {"P": ["Q"], "Q": ["R"], "R": ["P"], "S": ["P", "T"], "T": []}
+faltam = {v: 0 for v in g}
+for u in g:
+    for v in g[u]:
+        faltam[v] += 1
+livres = [v for v in g if faltam[v] == 0]
+while livres:
+    u = livres.pop()
+    print(u, end=" ")
+    for v in g[u]:
+        faltam[v] -= 1
+        if faltam[v] == 0:
+            livres.append(v)
+print(faltam["P"])
+```
+
+### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+O grafo é sorteado e pode ter um ciclo ou não. A cada seta, diga como está o vértice de chegada. No fim, diga qual é a ordem ou qual é o ciclo. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="ordenacao-topologica" data-grafo="sorteado" data-semente="9" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/ordenacao-topologica.js"></script>
+```
+
+Use **Sortear outro** até acertar um grafo com ciclo e um sem ciclo.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/ordenacao-topologica.html?grafo=sorteado&semente=9&previsao=passo). Ele só avança depois que você disser como está o vértice de chegada de cada seta.
+
+Sem internet, desenhe seis vértices e sete setas, sem pensar em ciclos. Aplique os dois métodos. Eles precisam concordar sobre haver ou não um ciclo.
+:::
+
+## 4. Implementação em Python
+
+Os exemplos usam `criar_grafo` e `graus_de_entrada`, da seção 5.1, `recuperar_caminho` e `deque`, da 5.2, e `visitar`, `busca_em_profundidade` e `busca_completa`, da 5.3. Esta é a rotina:
+
+```python
+tarefas = ["Baixar", "Copiar", "Enviar", "Juntar", "Limpar", "Prever", "Somar"]
+setas = [("Baixar", "Limpar"), ("Copiar", "Juntar"), ("Juntar", "Prever"),
+         ("Juntar", "Somar"), ("Limpar", "Juntar"), ("Prever", "Enviar"),
+         ("Somar", "Enviar")]
+rotina = criar_grafo(setas, vertices=tarefas, dirigido=True)
+com_ciclo = criar_grafo(setas + [("Prever", "Limpar")], vertices=tarefas,
+                        dirigido=True)
+print(busca_completa(rotina)[1])
+```
+
+```
+['Enviar', 'Prever', 'Somar', 'Juntar', 'Limpar', 'Baixar', 'Copiar']
+```
+
+### Achar um ciclo
+
+No papel, você percebe o ciclo na hora em que a seta leva a um vértice aberto. No programa, podemos fazer a busca inteira e **conferir depois**. A tabela da etapa 1 diz como: só na situação do ciclo **v termina depois de u**. Basta comparar as posições na ordem de término:
+
+```python
+def achar_ciclo(grafo):
+    anterior, termino = busca_completa(grafo)
+    posicao = {v: i for i, v in enumerate(termino)}
+    for u in grafo:
+        for v in grafo[u]:
+            if posicao[v] > posicao[u]:
+                caminho = recuperar_caminho(anterior, u)
+                return caminho[caminho.index(v):] + [v]
+    return None
+
+print(achar_ciclo(rotina))
+print(achar_ciclo(com_ciclo))
+```
+
+```
+None
+['Limpar', 'Juntar', 'Prever', 'Limpar']
+```
+
+- **Os dois `for` olham cada seta uma vez.** A primeira que contraria a ordem denuncia o ciclo.
+- **`posicao` evita procurar na lista.** Com `termino.index(v)`, cada seta custaria O(n).
+- **O caminho até u é a pilha daquele momento.** Se u está no topo, seguir os anteriores leva da origem até ele. O ciclo começa em v, e por isso cortamos o que vem antes: Baixar fica de fora.
+- **A função devolve o ciclo, e não só `True`.** Quem recebe o aviso precisa saber quais dependências rever.
+
+Se houver vários ciclos, ela devolve um deles.
+
+### A ordem topológica
+
+Sem ciclo, a resposta é a ordem de término invertida:
+
+```python
+def ordem_topologica(grafo):
+    if achar_ciclo(grafo):
+        return None
+    _, termino = busca_completa(grafo)
+    return termino[::-1]
+
+print(ordem_topologica(rotina))
+print(ordem_topologica(com_ciclo))
+```
+
+```
+['Copiar', 'Baixar', 'Limpar', 'Juntar', 'Somar', 'Prever', 'Enviar']
+None
+```
+
+A busca é feita duas vezes, uma em cada função. Dobrar o trabalho não muda a ordem de crescimento, e o código fica mais simples.
+
+::: {.callout-important}
+## Não pule a verificação
+`busca_completa` sempre devolve uma lista, mesmo com ciclo, e a inversão dela parece uma resposta normal. O erro só apareceria de madrugada, quando uma tarefa rodasse antes da hora.
+:::
+
+### Pelo grau de entrada
+
+Aqui, `graus_de_entrada` conta as esperas, e uma fila guarda as tarefas livres:
+
+```python
+from collections import deque
+
+def ordem_por_graus(grafo):
+    faltam = graus_de_entrada(grafo)
+    livres = deque(v for v in grafo if faltam[v] == 0)
+    ordem = []
+    while livres:
+        u = livres.popleft()
+        ordem.append(u)
+        for v in grafo[u]:
+            faltam[v] -= 1
+            if faltam[v] == 0:
+                livres.append(v)
+    return ordem if len(ordem) == len(grafo) else None
+
+print(ordem_por_graus(rotina))
+print(ordem_por_graus(com_ciclo))
+```
+
+```
+['Baixar', 'Copiar', 'Limpar', 'Juntar', 'Prever', 'Somar', 'Enviar']
+None
+```
+
+- **Nenhuma seta é apagada.** Descontar 1 em `faltam` tem o mesmo efeito, e o grafo continua inteiro.
+- **Não há visitados.** Cada vértice chega a zero uma só vez, e só então entra na fila.
+- **A última linha é o teste de ciclo.** Quem está em um ciclo nunca chega a zero e fica de fora da ordem.
+- **A fila poderia ser uma pilha.** Qualquer tarefa livre serve, e só mudaria qual das ordens possíveis aparece.
+
+Esta versão não usa recursão. A outra usa, e em uma cadeia com milhares de tarefas a pilha de chamadas enche. A saída é a da seção 5.3: `visitar = visitar_com_pilha`.
+
+### No Python
+
+O módulo `graphlib`, que vem com o Python desde a versão 3.9, faz a ordenação topológica. Ele pede os dados com a **outra leitura**: cada tarefa leva às tarefas de que **depende**, como na tabela do começo da seção.
+
+```python
+from graphlib import CycleError, TopologicalSorter
+
+depende_de = {"Enviar": ["Prever", "Somar"], "Juntar": ["Copiar", "Limpar"],
+              "Limpar": ["Baixar"], "Prever": ["Juntar"], "Somar": ["Juntar"]}
+print(list(TopologicalSorter(depende_de).static_order()))
+
+depende_de["Limpar"].append("Prever")
+try:
+    list(TopologicalSorter(depende_de).static_order())
+except CycleError:
+    print("Há um ciclo")
+```
+
+```
+['Copiar', 'Baixar', 'Limpar', 'Juntar', 'Prever', 'Somar', 'Enviar']
+Há um ciclo
+```
+
+Se você passar o nosso `rotina`, não haverá erro nenhum. A ordem sairá ao contrário, com Enviar no começo.
+
+## 5. Testes e análise de complexidade
+
+### Testes
+
+Pode haver muitas respostas certas, e comparar com uma lista pronta não serve. Precisamos de uma função que diga se uma ordem **respeita** todas as setas. Para saber se existe alguma, o gabarito tenta todas as filas possíveis:
+
+```python
+from itertools import permutations
+
+def respeita(grafo, ordem):
+    posicao = {v: i for i, v in enumerate(ordem)}
+    return all(posicao[u] < posicao[v] for u in grafo for v in grafo[u])
+
+def existe_ordem(grafo):
+    return any(respeita(grafo, fila) for fila in permutations(grafo))
+```
+
+Agora, muitos grafos sorteados. São pequenos, porque o gabarito é muito lento:
+
+```python
+import random
+
+random.seed(5)
+com, sem = 0, 0
+for _ in range(1000):
+    n = random.randint(1, 6)
+    pares = [(u, v) for u in range(n) for v in range(n) if u != v]
+    m = random.randint(0, min(len(pares), 2 * n))
+    grafo = criar_grafo(random.sample(pares, m), vertices=range(n), dirigido=True)
+
+    ciclo = achar_ciclo(grafo)
+    if existe_ordem(grafo):
+        sem += 1
+        assert ciclo is None
+        for ordem in [ordem_topologica(grafo), ordem_por_graus(grafo)]:
+            assert sorted(ordem) == list(range(n))
+            assert respeita(grafo, ordem)
+    else:
+        com += 1
+        assert ordem_topologica(grafo) is None
+        assert ordem_por_graus(grafo) is None
+        assert ciclo[0] == ciclo[-1]
+        assert len(set(ciclo)) == len(ciclo) - 1
+        assert all(b in grafo[a] for a, b in zip(ciclo, ciclo[1:]))
+print(com, "com ciclo e", sem, "sem ciclo")
+```
+
+```
+428 com ciclo e 572 sem ciclo
+```
+
+Contar os dois casos também faz parte do teste. Se todos os sorteados tivessem ciclo, metade das verificações nunca rodaria.
+
+### Quanto custa
+
+| Função | Tempo | Memória extra |
+|---|:-:|:-:|
+| `achar_ciclo` | O(n + m) | O(n) |
+| `ordem_topologica` | O(n + m) | O(n) |
+| `ordem_por_graus` | O(n + m) | O(n) |
+| `respeita` | O(n + m) | O(n) |
+| Testar todas as filas | O(n! · (n + m)) | O(n) |
+
+: {tbl-colwidths="[46,32,22]"}
+
+Os tempos são em média, por causa dos dicionários.
+
+- **Na ordem de término**, cada função faz um número fixo de passagens pelo grafo: a busca, as posições e as setas.
+- **Nos graus**, cada vértice entra na fila no máximo uma vez, e cada seta é descontada no máximo uma vez.
+- **Testar todas as filas** só serve de gabarito. Com 20 tarefas, já são mais de 2 quintilhões de filas.
+
+O n log n do heapsort não aparece aqui, porque não comparamos valores: só seguimos setas.
+
+### Na prática
+
+Quantas dependências são necessárias para aparecer um ciclo? Sorteamos setas entre mil tarefas, sem nenhum cuidado, e contamos quantas rotinas, em 200, travam:
+
+```python
+random.seed(1)
+n = 1000
+for media in [0.25, 0.5, 0.75, 1, 1.5, 2]:
+    travadas = 0
+    for _ in range(200):
+        sorteadas = [random.sample(range(n), 2) for _ in range(int(media * n))]
+        grafo = criar_grafo(sorteadas, vertices=range(n), dirigido=True)
+        if ordem_por_graus(grafo) is None:
+            travadas += 1
+    print(media, travadas)
+```
+
+```
+0.25 12
+0.5 42
+0.75 84
+1 178
+1.5 200
+2 200
+```
+
+A primeira coluna é o número médio de setas que saem de cada tarefa. Com uma seta para cada quatro tarefas, algumas rotinas já travam. Com uma por tarefa, quase todas. Com 1,5, nenhuma escapa.
+
+Repita, agora com uma regra: a seta sempre vai da tarefa de **menor** número para a de maior, trocando a linha do sorteio por esta:
+
+```python
+sorteadas = [sorted(random.sample(range(n), 2)) for _ in range(int(media * n))]
+```
+
+A segunda coluna fica **toda em zero**, por maior que seja a média. A ordem dos números já é uma ordem topológica, e nenhuma seta pode voltar.
+
+Há dois modos de se proteger em um programa que agenda tarefas. Um é só deixar que uma tarefa dependa das que já foram cadastradas, e o ciclo fica impossível. O outro é aceitar qualquer seta e procurar ciclos **antes** de começar a rodar.
+
+| Situação | O que usar |
+|---|---|
+| Saber qual é o ciclo | `achar_ciclo` |
+| Fazer tarefas ao mesmo tempo | grau de entrada, como no exercício 3 |
+| Só o que depende de um vértice | busca a partir dele, como no exercício 5 |
+| Um programa de verdade, só com a ordem | `graphlib` |
+| Grafo com ciclos que são esperados, como o de seguidores | [componentes fortemente conexos](5-5-componentes-fortemente-conexos.qmd) |
+
+: {tbl-colwidths="[52,48]"}
+
+### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-5-4).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. **Baixar, Limpar, Copiar, Juntar, Somar, Prever, Enviar.** A busca a partir de Copiar termina Enviar, Prever, Somar, Juntar e Copiar. Depois, Baixar abre Limpar, que encontra Juntar terminado.
+2. **a** e **c**. Na **b**, Juntar está antes de Copiar.
+3. **Seis.** Baixar, Limpar e Juntar têm ordem fixa entre si, e Copiar cabe em 3 lugares antes de Juntar. Depois, Prever e Somar podem trocar: 3 × 2 = 6.
+4. **De Enviar para Copiar.** Uma seta de u para v fecha um ciclo quando já existe caminho de v até u, e Copiar chega a Enviar por Juntar. Nas outras duas, não há caminho de volta.
+5. **Dez**, ou n(n − 1)/2. Ponha os vértices em uma ordem topológica: cada um pode ter setas só para os que estão à direita, 4 + 3 + 2 + 1 + 0. É metade do que cabe em um grafo dirigido.
+6. **Não.** Em uma ordem topológica, ninguém aponta para o primeiro. Então um grafo acíclico tem sempre um vértice de grau de entrada zero.
+7. `S T 1`. P esperava R e S. S foi descontado, mas R nunca fica livre, porque espera Q, que espera P. T não faz parte do ciclo nem depende dele.
+:::
+
+## Pratique
+
+1. Um curso fictício tem estes pré-requisitos: Cálculo para Estatística; Lógica para Programação; Programação para Banco e para Estruturas; Estatística e Estruturas para Aprendizado; e Aprendizado e Banco para Projeto. No papel, ache uma ordem para cursar as oito disciplinas, uma de cada vez, por cada um dos dois métodos. Use a ordem alfabética nas escolhas.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+disciplinas = ["Aprendizado", "Banco", "Cálculo", "Estatística", "Estruturas",
+               "Lógica", "Programação", "Projeto"]
+curso = criar_grafo([("Aprendizado", "Projeto"), ("Banco", "Projeto"),
+                     ("Cálculo", "Estatística"), ("Estatística", "Aprendizado"),
+                     ("Estruturas", "Aprendizado"), ("Lógica", "Programação"),
+                     ("Programação", "Banco"), ("Programação", "Estruturas")],
+                    vertices=disciplinas, dirigido=True)
+print(*ordem_topologica(curso))
+print(*ordem_por_graus(curso))
+```
+
+```
+Lógica Programação Estruturas Cálculo Estatística Banco Aprendizado Projeto
+Cálculo Lógica Estatística Programação Banco Estruturas Aprendizado Projeto
+```
+
+Na busca, a primeira origem é Aprendizado, que está quase no fim do curso. Não há problema: ela termina cedo, e por isso vai para o fim da ordem.
+:::
+
+2. Um colega escreveu esta função para dizer se há um ciclo ao alcance de u. Com a rotina original, a partir de Baixar, ela devolve `True`. O que está errado? Corrija, sem usar a ordem de término.
+
+```python
+def acha_volta(grafo, u, visitados):
+    visitados.add(u)
+    for v in grafo[u]:
+        if v in visitados or acha_volta(grafo, v, visitados):
+            return True
+    return False
+
+print(acha_volta(rotina, "Baixar", set()))
+```
+
+```
+True
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Ela trata qualquer vértice já visitado como ciclo. Somar aponta para Enviar, que foi visitado e já **terminou**. Só interessam os que estão **abertos**. Um segundo conjunto os guarda, e o vértice sai dele ao terminar:
+
+```python
+def acha_ciclo_de(grafo, u, visitados, abertos):
+    visitados.add(u)
+    abertos.add(u)
+    for v in grafo[u]:
+        if v in abertos:
+            return True
+        if v not in visitados and acha_ciclo_de(grafo, v, visitados, abertos):
+            return True
+    abertos.remove(u)
+    return False
+
+print(acha_ciclo_de(rotina, "Baixar", set(), set()))
+print(acha_ciclo_de(com_ciclo, "Baixar", set(), set()))
+```
+
+```
+False
+True
+```
+
+Trocar `visitados` por `abertos` e ficar só com um conjunto também daria a resposta certa. Mas a busca repetiria o trabalho a cada caminho novo até o mesmo vértice, e o tempo poderia explodir.
+:::
+
+3. A rede comprou mais computadores, e tarefas livres podem rodar **ao mesmo tempo**. Escreva `rodadas(grafo)`, que devolve uma lista de rodadas, cada uma com todas as tarefas que já podem rodar. Por que não dá para terminar em menos rodadas?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+É a `ordem_por_graus`, com uma lista por rodada no lugar da fila:
+
+```python
+def rodadas(grafo):
+    faltam = graus_de_entrada(grafo)
+    atual = [v for v in grafo if faltam[v] == 0]
+    saida = []
+    while atual:
+        saida.append(atual)
+        proxima = []
+        for u in atual:
+            for v in grafo[u]:
+                faltam[v] -= 1
+                if faltam[v] == 0:
+                    proxima.append(v)
+        atual = proxima
+    return saida
+
+for rodada in rodadas(rotina):
+    print(rodada)
+```
+
+```
+['Baixar', 'Copiar']
+['Limpar']
+['Juntar']
+['Prever', 'Somar']
+['Enviar']
+```
+
+São 5. No caminho Baixar, Limpar, Juntar, Prever, Enviar, cada tarefa espera a anterior, e ele sozinho já pede 5 rodadas. Em geral, o número de rodadas é o de vértices do **caminho mais comprido** do grafo. Com ciclo, a função deixa de fora as tarefas presas.
+:::
+
+4. Escreva `ordem_unica(grafo)`, que diz se o grafo tem **uma só** ordem topológica. Não teste todas. Dica: quando dois vizinhos na fila podem trocar de lugar?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Dois vértices seguidos na fila podem trocar de lugar quando não há seta entre eles. Se há seta entre todos os pares seguidos, nada se move:
+
+```python
+def ordem_unica(grafo):
+    ordem = ordem_topologica(grafo)
+    if ordem is None:
+        return False
+    return all(b in grafo[a] for a, b in zip(ordem, ordem[1:]))
+
+fila_unica = criar_grafo([("A", "B"), ("A", "C"), ("B", "C")], dirigido=True)
+print(ordem_unica(rotina), ordem_unica(fila_unica))
+```
+
+```
+False True
+```
+
+Nesse caso, a ordem inteira é um caminho que passa por todos os vértices. Basta conferir uma ordem qualquer: se ela for a única, os dois métodos a encontram.
+:::
+
+5. Em uma planilha, cada fórmula depende de outras células. A3 é A1 × A2, o subtotal. A6 é 10% de A3, o imposto. A5 é A3 + A4 + A6, o total com o frete. Quando você muda uma célula, a planilha recalcula **só** o necessário, em uma ordem que funcione. Escreva `recalcular(grafo, celula)`, que devolve a lista. Por que a ordem da busca em largura não serve?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Uma busca só, a partir da célula que mudou, alcança exatamente o que depende dela. A ordem de término invertida continua válida entre os alcançados:
+
+```python
+planilha = criar_grafo([("A1", "A3"), ("A2", "A3"), ("A3", "A5"),
+                        ("A3", "A6"), ("A4", "A5"), ("A6", "A5")],
+                       dirigido=True)
+
+def recalcular(grafo, celula):
+    _, termino = busca_em_profundidade(grafo, celula)
+    return termino[::-1]
+
+print(recalcular(planilha, "A1"))
+print(recalcular(planilha, "A4"))
+print(list(busca_em_largura(planilha, "A1")[0]))
+```
+
+```
+['A1', 'A3', 'A6', 'A5']
+['A4', 'A5']
+['A1', 'A3', 'A5', 'A6']
+```
+
+A busca em largura, na última linha, calcularia o total com o imposto **antigo**, porque A5 está à mesma distância de A3 que A6. Quando uma fórmula depende dela mesma, a planilha avisa que há uma *referência circular*. É um ciclo.
+:::
+
+6. **Desafio.** As tarefas da rotina têm durações, em minutos: Baixar, 20; Copiar, 5; Enviar, 2; Juntar, 10; Limpar, 15; Prever, 40; e Somar, 5. Com computadores à vontade, em quanto tempo a rotina termina? Quais tarefas determinam esse tempo? Escreva `prazos(grafo, duracao)`, que devolve o minuto em que cada tarefa termina e um dicionário `anterior`, para usar com `recuperar_caminho`.
+
+::: {.callout-tip collapse="true"}
+## Os prazos
+Uma tarefa começa quando termina a **última** das que ela espera. Na ordem topológica, todas essas já foram calculadas quando chega a vez dela:
+
+```python
+def prazos(grafo, duracao):
+    inicio = {v: 0 for v in grafo}
+    anterior = {v: None for v in grafo}
+    fim = {}
+    for u in ordem_topologica(grafo):
+        fim[u] = inicio[u] + duracao[u]
+        for v in grafo[u]:
+            if fim[u] > inicio[v]:
+                inicio[v] = fim[u]
+                anterior[v] = u
+    return fim, anterior
+
+minutos = {"Baixar": 20, "Copiar": 5, "Enviar": 2, "Juntar": 10,
+           "Limpar": 15, "Prever": 40, "Somar": 5}
+fim, anterior = prazos(rotina, minutos)
+ultima = max(fim, key=fim.get)
+print(fim[ultima], "de", sum(minutos.values()), "minutos")
+print(recuperar_caminho(anterior, ultima))
+```
+
+```
+87 de 97 minutos
+['Baixar', 'Limpar', 'Juntar', 'Prever', 'Enviar']
+```
+
+O custo é O(n + m), em média.
+:::
+
+::: {.callout-tip collapse="true"}
+## Onde vale a pena melhorar
+Esse é o **caminho crítico**. Qualquer atraso nele atrasa tudo, e só nele adianta melhorar. Reduzir Somar a zero não muda nada. Fazer Prever na metade do tempo economiza 20 minutos:
+
+```python
+for tarefa, novo in [("Somar", 0), ("Prever", 20)]:
+    fim, _ = prazos(rotina, {**minutos, tarefa: novo})
+    print(tarefa, max(fim.values()))
+```
+
+```
+Somar 87
+Prever 67
+```
+
+É assim que se planejam obras e projetos. O que fizemos foi achar o caminho **mais longo** do grafo. Com ciclos permitidos, não se conhece um algoritmo rápido para isso. A ordem topológica é o que torna o problema fácil.
+:::
+
+## Resumo
+
+- Uma seta de u para v quer dizer que u vem antes de v. Alguns materiais e programas usam a seta ao contrário.
+- Uma ordem topológica põe todos os vértices em fila, com todas as setas para a direita. Pode haver várias.
+- Um grafo dirigido tem ordem topológica se, e somente se, não tem ciclos. Um grafo assim se chama DAG.
+- Na busca em profundidade, uma seta para um vértice **aberto** revela um ciclo. Para um vértice **terminado**, não.
+- Sem ciclos, v termina antes de u em toda seta de u para v. A ordem de término invertida é uma ordem topológica.
+- O outro método faz primeiro quem tem grau de entrada zero. Se sobrar alguém, há um ciclo.
+- Os dois custam O(n + m), em média.

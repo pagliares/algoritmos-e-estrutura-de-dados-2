@@ -273,8 +273,9 @@
   // devolvem { classe, nota, leitura } ou null, para não mostrar:
   // vertice(nome) e aresta(k), com k a posição em grafo.arestas.
   function desenharGrafo(quadro, grafo, aparencia) {
-    const longo = Math.max(...grafo.vertices.map(([nome]) => nome.length)) > 2;
-    const raio = longo ? 25 : 20;
+    const letras = Math.max(...grafo.vertices.map(([nome]) => nome.length));
+    const raio = letras > 4 ? 31 : letras > 2 ? 25 : 20;
+    const fonte = letras > 4 ? "font-size: 14px" : letras > 2 ? "font-size: 15px" : null;
     const lugar = Object.fromEntries(grafo.vertices.map(([nome, x, y]) => [nome, [x, y]]));
     const largura = Math.max(...grafo.vertices.map((v) => v[1])) + raio + 15;
     const altura = Math.max(...grafo.vertices.map((v) => v[2])) + raio + 20;
@@ -307,7 +308,7 @@
       const vista = aparencia.vertice(nome);
       return vista && svg("g", { class: `sim-no ${vista.classe || ""}` },
         svg("circle", { cx: x, cy: y, r: raio }),
-        svg("text", { x, y: y + 6, style: longo ? "font-size: 15px" : null }, nome),
+        svg("text", { x, y: y + 6, style: fonte }, nome),
         vista.nota ? svg("text", { class: "sim-nota-no", x, y: y + raio + 15 }, vista.nota) : null);
     });
     quadro.setAttribute("aria-label", `Grafo com os vértices ${grafo.vertices.map((v) => v[0]).join(", ")}. `
