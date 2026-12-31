@@ -1,0 +1,390 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 21 · O que é um grafo"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# O que é um grafo {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 21
+:::
+
+::: {.secao-livro}
+Livro · seção 5.1
+:::
+
+## Roteiro da aula
+
+- Quando os dados formam uma rede, e não uma hierarquia
+- Vértices, arestas, direção e peso
+- Dois jeitos de guardar um grafo: a matriz e a lista de adjacência
+- O grafo do livro: um dicionário de dicionários
+- Laboratório: um site, compras na mesma cesta e sugestões de amizade
+
+::: {.notes}
+Sugestão de tempo: problema e vocabulário, 20 min; matriz, lista e visualização, 15 min; previsão no papel e no simulador, 25 min; implementação, 10 min; laboratório, 20 min; custo e resumo, 10 min. É a primeira aula da unidade 5. O que for fixado aqui, os nomes e a forma do dicionário, vale até o fim do semestre. Os itens 4 e 5 do laboratório podem ir para casa.
+:::
+
+## Uma rede de lojas
+
+![](../../livro/figuras/5-1-lojas.svg){.nostretch fig-alt="Grafo com sete vértices, de A a G. As arestas são A com B, de peso 7, A com C, de peso 3, B com C, de peso 2, B com D, de peso 6, C com E, de peso 9, D com E, de peso 4, e D com F, de peso 5. O vértice G está sozinho." width="72%" fig-align="center"}
+
+O número é o tempo do caminhão, em minutos. A loja G ainda vai inaugurar.
+
+Tente desenhar a rede como uma árvore. Qual loja é a raiz? Quem é o pai da C?
+
+::: {.notes}
+Nenhuma loja está acima das outras, e a C tem três ligações. De A até D, há mais de um trajeto, quando em uma árvore haveria um só. Os dados não formam uma hierarquia, e sim uma rede. A posição dos pontos no papel não significa nada: o grafo é o mesmo se as ligações forem as mesmas. G faz parte do grafo, mesmo sem ligações.
+:::
+
+## Pontos e ligações
+
+Um **grafo** é um conjunto de **vértices** e um conjunto de **arestas**. Cada aresta liga dois vértices. O que importa são as **relações** entre os dados:
+
+| Vértices | Arestas | Pergunta típica |
+|---|---|---|
+| cruzamentos | ruas | qual é o trajeto mais rápido? |
+| pessoas | amizades | quem são os amigos em comum? |
+| páginas da web | links | qual página é a mais citada? |
+| disciplinas | pré-requisitos | em que ordem cursar? |
+| produtos | compras na mesma cesta | o que se vende junto? |
+
+Toda árvore é um grafo. O que ela exige a mais?
+
+::: {.notes}
+Tudo está ligado, e não há como dar uma volta. Peça à turma mais exemplos: aeroportos e voos, artigos e citações, contas e transferências.
+:::
+
+## O vocabulário
+
+| Termo | O que é | Na rede de lojas |
+|---|---|---|
+| Vizinhos | vértices ligados por uma aresta | A, C e D são vizinhos de B |
+| Grau | número de arestas de um vértice | B tem grau 3; G tem grau 0 |
+| Peso | número guardado na aresta | entre B e D, o peso é 6 |
+| Caminho | sequência em que cada um é vizinho do seguinte | A, B, D, F |
+| Ciclo | caminho que volta ao início sem repetir arestas | A, B, C, A |
+| Conexo | há caminho entre quaisquer dois vértices | não é, por causa de G |
+
+Um caminho tem duas medidas: o **comprimento** conta arestas, e o **custo** soma pesos.
+
+Quais são as duas medidas do caminho A, B, D, F?
+
+::: {.notes}
+Comprimento 3 e custo 7 + 6 + 5 = 18. As duas medidas nem sempre concordam, e a previsão mostra um caso. Outros materiais chamam o vértice de nó e o grafo dirigido de orientado ou digrafo. Alguns autores chamam de passeio a sequência que pode repetir vértices.
+:::
+
+## Com direção
+
+![](../../livro/figuras/5-1-seguidores.svg){.nostretch fig-alt="Grafo dirigido com cinco pessoas. As setas vão de Ana para Bia, de Bia para Ana, de Ana para Caio, de Bia para Caio, de Davi para Caio e de Caio para Eva." width="40%" fig-align="center"}
+
+Em um grafo **dirigido**, a aresta vira uma seta e vale em **um só sentido**.
+
+- **Grau de saída:** setas que partem. **De entrada:** setas que chegam.
+- Os **vizinhos** de um vértice são os que ele alcança com uma seta.
+
+Quem é o mais seguido? Há caminho de Ana até Eva? E a volta?
+
+::: {.notes}
+Caio, com entrada 3 e saída 1. De Ana a Eva, sim, passando por Caio. De Eva a Ana, não: Eva não segue ninguém. Direção e peso são independentes. Um mapa com ruas de mão única tem os dois.
+:::
+
+## Contas que ajudam a conferir
+
+Chamamos de **n** o número de vértices e de **m** o de arestas.
+
+| | Sem direção | Com direção |
+|---|---|---|
+| Soma dos graus | 2m | m nas saídas e m nas entradas |
+| Máximo de arestas | n(n − 1)/2 | n(n − 1) |
+| Exemplo | lojas: n = 7 e m = 7 | seguidores: n = 5 e m = 6 |
+
+Nesta disciplina, os grafos são **simples**: sem aresta de um vértice para ele mesmo e sem arestas repetidas.
+
+Com poucas arestas perto do máximo, o grafo é **esparso**. Com muitas, é **denso**. Uma rede social é esparsa ou densa?
+
+::: {.notes}
+Cada aresta tem duas pontas e entra em dois graus. Nas lojas: 2 + 3 + 3 + 3 + 2 + 1 + 0 = 14. A rede social é esparsa: cada pessoa tem centenas de amigos, e não centenas de milhões. Quase todas as redes reais são assim, e isso decide a representação.
+:::
+
+## Primeiro jeito: a matriz de adjacência
+
+Na linha de u e na coluna de v, está a resposta: **há aresta de u para v?**
+
+| de \\ para | Ana | Bia | Caio | Davi | Eva |
+|---|:-:|:-:|:-:|:-:|:-:|
+| **Ana** | 0 | **1** | **1** | 0 | 0 |
+| **Bia** | **1** | 0 | **1** | 0 | 0 |
+| **Caio** | 0 | 0 | 0 | 0 | **1** |
+| **Davi** | 0 | 0 | **1** | 0 | 0 |
+| **Eva** | 0 | 0 | 0 | 0 | 0 |
+
+- A **linha** de Caio mostra quem ele segue. A **coluna**, quem o segue.
+- Com pesos, o peso ocupa o lugar do 1. Por que o 0 deixa de servir para "não há aresta"?
+
+::: {.notes}
+O 0 pode ser um peso de verdade. No papel, usamos um traço, e no código, None. A soma da linha é o grau de saída, e a da coluna, o de entrada. Sem direção, a matriz é simétrica, e cada aresta aparece duas vezes. O erro mais comum da aula é trocar a linha pela coluna.
+:::
+
+## Segundo jeito: a lista de adjacência
+
+![](../../livro/figuras/5-1-representacoes.svg){.nostretch fig-alt="À esquerda, a matriz de cinco linhas e cinco colunas, com a linha de Bia em destaque: 1 em Ana e 1 em Caio. À direita, as listas: Ana tem Bia e Caio; Bia, em destaque, tem Ana e Caio; Caio tem Eva; Davi tem Caio; e Eva tem a lista vazia." width="70%" fig-align="center"}
+
+Para cada vértice, só **os seus vizinhos**.
+
+Eva não segue ninguém, e a lista dela é vazia. Ela **não some**: todo vértice tem a sua lista.
+
+Quem segue Caio? Onde você procura em cada representação?
+
+::: {.notes}
+Na matriz, basta descer a coluna de Caio. Nas listas, é preciso procurar em todas. Em compensação, "quem são os vizinhos de Bia?" sai direto da lista dela, e é essa a pergunta que os algoritmos fazem o tempo todo.
+:::
+
+## Visualização: uma aresta de cada vez
+
+| Aresta | Peso | Posições da matriz | Listas |
+|:-:|:-:|---|---|
+| A e B | 7 | \[A\]\[B\] e \[B\]\[A\] | B entra na de A; A, na de B |
+| A e C | 3 | \[A\]\[C\] e \[C\]\[A\] | C entra na de A; A, na de C |
+| B e C | 2 | \[B\]\[C\] e \[C\]\[B\] | C entra na de B; B, na de C |
+| B e D | 6 | \[B\]\[D\] e \[D\]\[B\] | D entra na de B; B, na de D |
+
+Faltam três arestas da rede de lojas. Complete no caderno.
+
+Acompanhe [no simulador](../../simuladores/grafo.html?etapa=montar&grafo=lojas&previsao=nao). Depois, troque o grafo para **Quem segue quem**. Quantas posições cada aresta muda?
+
+::: {.notes}
+C e E, 9; D e E, 4; D e F, 5. No fim, são 14 posições preenchidas, o dobro de m. Com direção, cada aresta muda uma posição e uma lista só. Para conferir no papel: o total de marcas é m com direção e 2m sem direção.
+:::
+
+## Previsão: graus e caminhos
+
+1. Em um grafo sem direção, os graus são 3, 3, 2, 2, 1 e 1. Quantas arestas ele tem?
+2. É possível ligar sete lojas de modo que cada uma tenha exatamente três ligações?
+3. Na rede de lojas, qual é o caminho de A até F com menos arestas? E o de menor custo?
+4. Uma rede tem 10 mil lojas, e cada uma tem 4 ligações. Quantas posições tem a matriz? E quantos vizinhos há em todas as listas, somados?
+
+::: {.notes}
+Cinco minutos no papel, sem rodar nada. Deixe a figura das lojas à vista para o item 3.
+:::
+
+## Conferindo: graus e caminhos
+
+1. São **6**. A soma dos graus é 12, o dobro do número de arestas.
+2. **Não.** A soma seria 7 × 3 = 21, um número ímpar, e ela é sempre o dobro de m.
+3. Os dois caminhos são diferentes:
+    - menos arestas: **A, B, D, F**, com comprimento 3 e custo 18;
+    - menor custo: **A, C, B, D, F**, com comprimento 4 e custo 16.
+4. A matriz tem **100 milhões** de posições. As listas somam **40 mil** vizinhos.
+
+No item 3, por que dar uma volta sai mais barato?
+
+::: {.notes}
+De A até B, ir direto custa 7, e passar por C custa 3 + 2 = 5. A busca em largura, na próxima aula, acha o primeiro caminho. O Dijkstra, na unidade 6, acha o segundo. No item 4, são 20 mil ligações, cada uma anotada duas vezes.
+:::
+
+## Previsão: a matriz e os programas
+
+:::: {.columns}
+::: {.column width="40%"}
+
+| | P | Q | R | S |
+|---|:-:|:-:|:-:|:-:|
+| **P** | 0 | 1 | 0 | 0 |
+| **Q** | 0 | 0 | 1 | 1 |
+| **R** | 1 | 0 | 0 | 0 |
+| **S** | 0 | 0 | 1 | 0 |
+
+:::
+::: {.column width="60%"}
+1. O grafo tem direção?
+2. Qual é a saída de Q? E a entrada de R?
+3. Há caminho de S até P?
+4. O que cada programa imprime?
+:::
+::::
+
+```{.python code-line-numbers="false"}
+# Programa A
+g = {"X": {"Y": 5}, "Y": {"X": 5, "Z": 2}, "Z": {"Y": 2}}
+for v in g["Y"]:
+    print(v, g["Y"][v])
+print("Z" in g["X"], len(g["Y"]))
+
+# Programa B
+matriz = [[0] * 3] * 3
+matriz[0][1] = 1
+print(matriz)
+```
+
+::: {.notes}
+No programa A, cada vértice leva a um dicionário com os seus vizinhos e os pesos. É a forma que vamos usar daqui a pouco.
+:::
+
+## Conferindo: a matriz e os programas
+
+1. **Sim.** Há aresta de P para Q, mas não de Q para P.
+2. Saída de Q: **2**, a soma da linha. Entrada de R: **2**, a da coluna.
+3. **Sim**, passando por R.
+4. Os programas:
+    - **A:** `X 5`, `Z 2` e `False 2`. O `for` em um dicionário percorre as chaves, que são os vizinhos.
+    - **B:** `[[0, 1, 0], [0, 1, 0], [0, 1, 0]]`. As três linhas são **a mesma lista**.
+
+Como criar três linhas diferentes?
+
+::: {.notes}
+No item 1, basta ver que a matriz não é simétrica. Três linhas diferentes: [[0] * 3 for _ in range(3)] cria uma linha nova a cada volta. É a armadilha com tabelas de AED I.
+:::
+
+## Previsão: no simulador
+
+1. [Monte um grafo sorteado, com perguntas](../../simuladores/grafo.html?etapa=montar&grafo=dirigido&semente=4&previsao=passo). Que posição da matriz e que lista cada aresta muda?
+2. Use **Sortear outro** até acertar um grafo inteiro.
+3. [Consulte um grafo pronto](../../simuladores/grafo.html?etapa=consultar&grafo=dirigido&semente=4&previsao=passo). Onde está cada resposta? Quanto é preciso ler?
+4. Repita as duas etapas com um grafo [sem direção](../../simuladores/grafo.html?etapa=montar&grafo=simples&semente=4&previsao=passo).
+
+::: {.notes}
+Em duplas: um cuida da matriz, e o outro, das listas. Quem errar deve ler a explicação antes de avançar. O item 3 prepara a tabela de custos.
+:::
+
+## Implementação: dicionário de dicionários {.codigo-compacto}
+
+```python
+lojas = {
+    "A": {"B": 7, "C": 3},
+    "B": {"A": 7, "C": 2, "D": 6},
+    "C": {"A": 3, "B": 2, "E": 9},
+    "D": {"B": 6, "E": 4, "F": 5},
+    "E": {"C": 9, "D": 4},
+    "F": {"D": 5},
+    "G": {},
+}
+```
+
+| Pergunta | Código |
+|---|---|
+| Quais são os vizinhos de B? | `for v in lojas["B"]` |
+| Há aresta de B para D? Com que peso? | `"D" in lojas["B"]` e `lojas["B"]["D"]` |
+| Qual é o grau de B? | `len(lojas["B"])` |
+
+Por que G precisa estar no dicionário?
+
+::: {.notes}
+Sem a chave, lojas["G"] causaria um KeyError, e ninguém saberia que a loja existe. O nome lista de adjacência ficou, embora a estrutura de dentro seja um dicionário. Muitos livros usam uma lista de listas, com pares (v, peso). A ideia é a mesma. O dicionário aceita nomes como vértices e acha uma aresta em O(1), em média.
+:::
+
+## Implementação: montar o grafo {.codigo-compacto}
+
+```python
+def inserir_vertice(grafo, v):
+    if v not in grafo:
+        grafo[v] = {}
+
+def inserir_aresta(grafo, u, v, peso=1, dirigido=False):
+    inserir_vertice(grafo, u)
+    inserir_vertice(grafo, v)
+    grafo[u][v] = peso
+    if not dirigido:
+        grafo[v][u] = peso
+
+def criar_grafo(arestas, vertices=(), dirigido=False):
+    grafo = {}
+    for v in vertices:
+        inserir_vertice(grafo, v)
+    for aresta in arestas:
+        inserir_aresta(grafo, *aresta, dirigido=dirigido)
+    return grafo
+```
+
+Para que serve `vertices`? E por que inserir **v**, se a seta só sai de u?
+
+::: {.notes}
+Os dados quase sempre chegam como uma lista de arestas. O parâmetro vertices inclui quem não tem arestas, como G, e fixa a ordem. Sem inserir v, Eva, que só recebe setas, não seria uma chave. O asterisco espalha a tupla: com três partes, a última é o peso; com duas, o peso fica 1. A direção não fica anotada no grafo, e quem o cria precisa lembrar. Com as arestas em ordem alfabética, os vizinhos também ficam, e as contas no papel batem com o programa.
+:::
+
+## Implementação: graus e matriz {.codigo-compacto}
+
+```python
+def graus_de_entrada(grafo):
+    graus = {v: 0 for v in grafo}
+    for u in grafo:
+        for v in grafo[u]:
+            graus[v] += 1
+    return graus
+
+def criar_matriz(grafo):
+    vertices = list(grafo)
+    indice = {v: i for i, v in enumerate(vertices)}
+    n = len(vertices)
+    matriz = [[None] * n for _ in range(n)]
+    for u in grafo:
+        for v, peso in grafo[u].items():
+            matriz[indice[u]][indice[v]] = peso
+    return vertices, matriz
+```
+
+Os dois `for`, "para cada vértice, para cada vizinho", vão aparecer em quase todo algoritmo. Quantas vezes roda a linha de dentro?
+
+::: {.notes}
+A linha de dentro roda m vezes com direção e 2m sem direção. Com a visita aos n vértices, dá O(n + m). O dicionário indice traduz o nome do vértice para a posição. A função devolve também a lista de vértices, porque a matriz sozinha não diz a quem pertence cada linha. A graus_de_entrada volta na aula 24.
+:::
+
+## No laboratório
+
+1. Programe `criar_grafo`, `graus_de_entrada` e `criar_matriz`. Monte as lojas e os seguidores e confira com os desenhos e com a `conferir_grafo`, do livro.
+2. Um site: contato aponta para inicial; cursos, para inicial e inscrição; inicial, para contato e cursos; inscrição, para cursos; promoção, para inscrição. Escreva a matriz e as listas **no papel** e confira.
+3. Escreva `comprados_juntos(cestas)`: o peso conta as compras.
+4. Escreva `sugestoes(grafo, pessoa)`: quem ela talvez conheça.
+5. **Desafio:** a **celebridade** é seguida por todos e não segue ninguém. Ache-a em O(n), em média.
+
+::: {.notes}
+Item 1: etapas 4 e 5 da seção 5.1. Item 2: cursos, inicial e inscrição empatam, com dois links de entrada, e ninguém chega à promoção. Item 3: o peso de uma aresta é o número de compras com os dois produtos; combinations(cesta, 2) dá os pares, depois de tirar os repetidos com set. Item 4: os candidatos são os amigos dos amigos, e cada aparição é um amigo em comum a mais. Item 5: cada pergunta "u segue v?" elimina alguém. Soluções dos itens 2 a 5 nos exercícios 1, 4, 5 e 6.
+:::
+
+## Quanto custa
+
+| Operação | Matriz | Lista de adjacência |
+|---|:-:|:-:|
+| Memória | O(n²) | **O(n + m)** |
+| Há aresta de u para v? | O(1) | O(1), em média |
+| Percorrer os vizinhos de u | O(n) | **O(grau)** |
+| Percorrer todas as arestas | O(n²) | **O(n + m)** |
+| Grau de entrada de um vértice | O(n) | O(n), em média |
+
+Memória com mil vértices, medida no livro:
+
+| Arestas | Matriz | Lista |
+|--:|--:|--:|
+| 2000 | 7875 KB | **280 KB** |
+| 100 000 | **7875 KB** | 9090 KB |
+
+Para um grafo, **O(n + m)** é o tempo linear. Por que o n não pode sair da conta?
+
+::: {.notes}
+Em um grafo com mil vértices e nenhuma aresta, ainda é preciso visitar os mil. A matriz serve para grafos pequenos e densos: com 100 mil arestas, um quinto das possíveis, ela já ocupa menos, porque o dicionário guarda a chave, o valor e lugares livres. As medidas são da etapa 5 da seção 5.1 e contam só as estruturas.
+:::
+
+## Resumo
+
+- Um grafo tem **vértices** e **arestas**, que podem ter direção e peso.
+- O **comprimento** de um caminho conta arestas, e o **custo** soma pesos.
+- A **matriz** ocupa O(n²). A **lista de adjacência**, O(n + m), é melhor para grafos esparsos.
+- Aqui, o grafo é um dicionário de dicionários: `grafo[u][v]` é o peso da aresta de u para v. Todo vértice é uma chave.
+
+Qual é o caminho com **menos ligações** entre duas lojas? Na próxima aula: a **busca em largura**.
+
+**Para estudar:** [seção 5.1 do livro](../../livro/5-1-grafos.qmd).

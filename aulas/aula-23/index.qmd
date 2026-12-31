@@ -13,7 +13,7 @@ Recursão e pilha; componentes conexos; ordem de término.
 
 - Livro: [seção 5.3, Busca em profundidade](../../livro/5-3-busca-em-profundidade.qmd)
 - [Simulador de busca em profundidade](../../simuladores/busca-em-profundidade.html)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-23-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas

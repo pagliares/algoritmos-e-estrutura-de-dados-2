@@ -1,0 +1,373 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 23 · Busca em profundidade"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Busca em profundidade {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 23
+:::
+
+::: {.secao-livro}
+Livro · seção 5.3
+:::
+
+## Roteiro da aula
+
+- Cinco cadastros, quantos clientes?
+- Avançar enquanto der e voltar com uma pilha
+- Abrir, terminar e a ordem de término
+- Componentes conexos: os pedaços de um grafo
+- Laboratório: cadastros repetidos, a pilha do colega e áreas de um depósito
+
+::: {.notes}
+Sugestão de tempo: problema, regra e pilha, 15 min; término, caminho e componentes, 15 min; visualização e previsão no papel e no simulador, 25 min; implementação, 15 min; laboratório, 20 min; custo e resumo, 10 min. A ordem de término merece calma, porque as aulas 24 e 25 dependem dela. Os itens 4 e 5 do laboratório podem ir para casa.
+:::
+
+## Cinco cadastros, quantos clientes?
+
+A loja virtual está cheia de cadastros repetidos. Ninguém lembra a senha antiga:
+
+| Cadastro | E-mail | Telefone |
+|:-:|---|:-:|
+| 101 | ana@exemplo.com | 9111 |
+| 102 | ana.lima@exemplo.com | 9111 |
+| 103 | rui@exemplo.com | 9222 |
+| 104 | ana.lima@exemplo.com | 9333 |
+| 105 | bia@exemplo.com | 9444 |
+
+- O 101 e o 104 não têm nada em comum. São da mesma pessoa?
+- Se cada coincidência é uma aresta, o que é um cliente?
+
+::: {.notes}
+Devem ser: o 102 tem o telefone de um e o e-mail do outro. Um cliente é um pedaço do grafo, com tudo o que está ligado, direta ou indiretamente. Precisamos de uma busca que esgote um pedaço antes de passar ao seguinte. A busca em largura também serviria, mas a de hoje usa menos código e dá uma informação a mais.
+:::
+
+## Avançar enquanto der
+
+![](../../livro/figuras/5-3-visita.svg){.nostretch fig-alt="A rede de lojas, com a ordem de visita junto de cada uma: D primeira, B segunda, A terceira, C quarta, E quinta e F sexta. As setas vão de D para B, de B para A, de A para C, de C para E e de D para F. As ligações entre B e C e entre D e E estão tracejadas. G está à parte, não alcançada." width="64%" fig-align="center"}
+
+> Vá para o **primeiro vizinho ainda não visitado**. Se não houver nenhum, **volte** para o vértice de onde você veio e continue de lá.
+
+A partir de D, a ordem é **D, B, A, C, E, F**. Qual seria a da busca em largura?
+
+::: {.notes}
+D, B, E, F, A, C. Uma visita todos os vizinhos antes de se afastar, e a outra se afasta logo no primeiro. É a estratégia do labirinto: seguir em frente e, no beco sem saída, voltar até a última bifurcação. As tracejadas são ligações que levavam a quem já tinha sido visitado.
+:::
+
+## Uma pilha no lugar da fila
+
+Avançar é **empilhar**, e voltar é **desempilhar**. No topo está o vértice atual, e embaixo dele, o caminho que nos trouxe até ali.
+
+| | Em largura | Em profundidade |
+|---|---|---|
+| Estrutura | fila | pilha, ou recursão |
+| Vai primeiro para | quem foi descoberto há mais tempo | quem acabou de ser descoberto |
+| Na árvore, equivale a | percurso por nível | pré-ordem e pós-ordem |
+| Precisa de visitados? | sim | sim |
+| Alcança | quem tem caminho desde a origem | os mesmos |
+
+Que pilha você já usou sem ter de escrevê-la?
+
+::: {.notes}
+A de chamadas, na aula 3. A função visita um vértice e chama a si mesma para cada vizinho não visitado. Quando termina, o programa volta sozinho para quem a chamou.
+:::
+
+## Abrir e terminar
+
+![](../../livro/figuras/5-3-intervalos.svg){.nostretch fig-alt="Seis barras horizontais sobre doze passos. D vai do passo 1 ao 12. B, do 2 ao 9. A, do 3 ao 8. C, do 4 ao 7. E, do 5 ao 6. F, do 10 ao 11." width="52%" fig-align="center"}
+
+- O vértice **abre** quando a busca chega a ele. Ele entra na pilha.
+- Ele **termina** quando os vizinhos já foram olhados. Sai da pilha.
+
+Em que ordem as barras **acabam**? Que percurso de árvores ela lembra?
+
+::: {.notes}
+E, C, A, B, F, D: é a ordem de término. Um vértice só termina depois de todos os que foram abertos a partir dele. A origem é a primeira a abrir e a última a terminar. A ordem da visita é a pré-ordem, e a de término, a pós-ordem. Uma barra fica sempre dentro da outra ou fora dela. São o branco, o cinza e o preto do livro de Cormen.
+:::
+
+## Há um caminho, mas não o menor
+
+Cada vértice alcançado tem um **anterior**, como na busca em largura. Na busca a partir de D, o caminho até E é
+
+> D, B, A, C, E
+
+São quatro ligações, e D é **vizinho** de E.
+
+| Pergunta | Largura | Profundidade |
+|---|:-:|:-:|
+| Há caminho de u até v? | sim | sim |
+| Mostra um caminho? | sim | sim |
+| Ele é o menor? | **sim** | **não necessariamente** |
+
+Por que a busca não usou a ligação direta?
+
+::: {.notes}
+De D, a busca avançou primeiro para B e só voltou a D depois de dar a volta inteira. Quando olhou a ligação direta, E já tinha sido visitado. Por isso, a nossa função não anota distâncias: elas enganariam.
+:::
+
+## Componentes conexos
+
+Para visitar o grafo **inteiro**, recomece de um vértice ainda não visitado, **sem apagar os visitados**, até não sobrar ninguém.
+
+**Sem direção**, cada recomeço descobre um **componente conexo**: há caminho entre quaisquer dois vértices dele, e nenhuma aresta sai.
+
+- Quantos componentes tem a rede de lojas?
+- Se a busca começar em outra loja, o número muda?
+
+**Com direção, a conta não vale.** Entre os seguidores, a partir de Ana, são duas origens. A partir de Eva, são três.
+
+::: {.notes}
+São dois: um com A, B, C, D, E e F, e outro só com G. O número não muda com a origem, só a ordem da visita. Com direção: a partir de Ana, as origens são Ana e Davi; a partir de Eva, são Eva, Ana e Davi. A pergunta certa, nesse caso, é a da aula 25.
+:::
+
+## Visualização: a pilha, passo a passo
+
+| Topo | Vizinhos | O que acontece | Pilha depois |
+|:-:|---|---|---|
+| | | abre D | D |
+| D | B, E, F | abre B | D B |
+| B | A, C, D | abre A | D B A |
+| A | B, C | abre C | D B A C |
+| C | A, B, E | abre E | D B A C E |
+| E | C, D | **termina** E | D B A C |
+| C | A, B, E | **termina** C | D B A |
+
+Faltam cinco passos até a pilha esvaziar. Complete no caderno.
+
+Acompanhe [no simulador](../../simuladores/busca-em-profundidade.html?grafo=lojas&origem=D&previsao=nao), que depois recomeça em G.
+
+::: {.notes}
+Termina A, com D B; termina B, com D; abre F, com D F; termina F, com D; termina D, vazia.
+:::
+
+## Previsão: a busca nas lojas
+
+1. Faça a busca na rede de lojas a partir de **A**, sem recomeçar. Qual é a ordem da visita? E a de término?
+2. Na mesma busca, qual é o caminho até F que os anteriores dão? Quantas ligações ele tem a mais que o da busca em largura?
+3. Um grafo sem direção tem 10 vértices e 4 arestas. Quantos componentes ele tem, no mínimo?
+
+No papel, três lugares: a **pilha**, a lista da **visita** e a lista do **término**. Ao lado de cada visitado, o anterior.
+
+::: {.notes}
+Cuidado com a pressa no item 1: os vizinhos são olhados em ordem alfabética, e de B se vai a C, não a D. Os vizinhos de C são A, B e E, e os de E são C e D.
+:::
+
+## Conferindo: a busca nas lojas
+
+1. A visita é **A, B, C, E, D, F**, e o término, **F, D, E, C, B, A**.
+2. **A, B, C, E, D, F**, com 5 ligações. O da busca em largura tem 3, e são **2 a mais**.
+3. **Seis.** Sem arestas, seriam 10 componentes. Cada aresta junta no máximo dois deles e tira 1 da conta.
+
+No item 1, uma ordem é a outra ao contrário. É sempre assim?
+
+::: {.notes}
+Não. Aqui a busca avançou até F sem voltar nenhuma vez. A partir de D, a visita é D, B, A, C, E, F, e o término, E, C, A, B, F, D. No item 3, se houver um ciclo, uma das arestas não junta ninguém, e sobram mais componentes.
+:::
+
+## Previsão: o término e um programa {.codigo-compacto}
+
+:::: {.columns}
+::: {.column width="52%"}
+1. Em um grafo sem direção, P já tinha terminado quando Q foi aberto. Pode haver uma aresta entre P e Q?
+2. E com direção: pode haver uma seta de P para Q? E de Q para P?
+3. Cinco vértices são todos vizinhos de todos. Qual é a altura máxima da pilha? E em uma estrela de quatro pontas, a partir do centro?
+:::
+::: {.column width="48%"}
+4. O que este programa imprime?
+
+```{.python code-line-numbers="false"}
+g = {"P": ["Q", "R"], "Q": ["S"],
+     "R": ["S"], "S": []}
+
+def f(u, vistos):
+    vistos.add(u)
+    for v in g[u]:
+        if v not in vistos:
+            f(v, vistos)
+    print(u, end=" ")
+
+f("P", set())
+```
+:::
+::::
+
+## Conferindo: o término e um programa
+
+1. **Não.** Para terminar, P olhou todos os vizinhos. Se Q fosse um deles, a busca teria avançado para Q antes.
+2. **De P para Q, não**, pelo mesmo motivo. **De Q para P, sim**: ao terminar, P só olhou as setas que saem dele.
+3. No primeiro, **5**: há sempre um vértice novo para onde avançar. Na estrela, **2**: o centro e uma ponta de cada vez.
+4. `S Q R P`: é a ordem de **término**.
+
+No programa, o que mudaria se o `print` ficasse antes do `for`?
+
+::: {.notes}
+Sairia a ordem da visita: P Q S R. No item 2, a rede de seguidores tem um exemplo: Caio termina antes de Davi ser aberto, e Davi segue Caio. Os itens 1 e 2 preparam a aula 24: guarde a frase "uma seta nunca vai de um terminado para um vértice novo".
+:::
+
+## Previsão: no simulador
+
+1. [Visite um grafo sorteado, com perguntas](../../simuladores/busca-em-profundidade.html?grafo=esparso&semente=7&previsao=passo). A busca avança ou volta? Para onde?
+2. Quando a pilha esvaziar, de onde ela recomeça? Quantos componentes há?
+3. Use **Sortear outro** até acertar uma busca inteira.
+4. Repita com [mais ligações](../../simuladores/busca-em-profundidade.html?grafo=simples&semente=7&previsao=passo) e [com direção](../../simuladores/busca-em-profundidade.html?grafo=dirigido&semente=7&previsao=passo).
+
+::: {.notes}
+Em duplas: um mantém a pilha no papel, e o outro responde. A dificuldade é a volta: saber para quem a busca retorna e quando um vértice termina.
+:::
+
+## Implementação: a busca
+
+```python
+def visitar(grafo, u, anterior, termino):
+    for v in grafo[u]:
+        if v not in anterior:
+            anterior[v] = u
+            visitar(grafo, v, anterior, termino)
+    termino.append(u)
+
+def busca_em_profundidade(grafo, origem):
+    anterior = {origem: None}
+    termino = []
+    visitar(grafo, origem, anterior, termino)
+    return anterior, termino
+```
+
+- Onde está a pilha? E o caso base?
+- Por que o `append` fica **depois** do `for`?
+
+Acompanhe as chamadas [no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=lojas%20%3D%20%7B%0A%20%20%20%20%22A%22%3A%20%7B%22B%22%3A%207%2C%20%22C%22%3A%203%7D%2C%0A%20%20%20%20%22B%22%3A%20%7B%22A%22%3A%207%2C%20%22C%22%3A%202%2C%20%22D%22%3A%206%7D%2C%0A%20%20%20%20%22C%22%3A%20%7B%22A%22%3A%203%2C%20%22B%22%3A%202%2C%20%22E%22%3A%209%7D%2C%0A%20%20%20%20%22D%22%3A%20%7B%22B%22%3A%206%2C%20%22E%22%3A%204%2C%20%22F%22%3A%205%7D%2C%0A%20%20%20%20%22E%22%3A%20%7B%22C%22%3A%209%2C%20%22D%22%3A%204%7D%2C%0A%20%20%20%20%22F%22%3A%20%7B%22D%22%3A%205%7D%2C%0A%20%20%20%20%22G%22%3A%20%7B%7D%2C%0A%7D%0A%0Adef%20visitar%28grafo%2C%20u%2C%20anterior%2C%20termino%29%3A%0A%20%20%20%20for%20v%20in%20grafo%5Bu%5D%3A%0A%20%20%20%20%20%20%20%20if%20v%20not%20in%20anterior%3A%0A%20%20%20%20%20%20%20%20%20%20%20%20anterior%5Bv%5D%20%3D%20u%0A%20%20%20%20%20%20%20%20%20%20%20%20visitar%28grafo%2C%20v%2C%20anterior%2C%20termino%29%0A%20%20%20%20termino.append%28u%29%0A%0Adef%20busca_em_profundidade%28grafo%2C%20origem%29%3A%0A%20%20%20%20anterior%20%3D%20%7Borigem%3A%20None%7D%0A%20%20%20%20termino%20%3D%20%5B%5D%0A%20%20%20%20visitar%28grafo%2C%20origem%2C%20anterior%2C%20termino%29%0A%20%20%20%20return%20anterior%2C%20termino%0A%0Aanterior%2C%20termino%20%3D%20busca_em_profundidade%28lojas%2C%20%22D%22%29%0Aprint%28list%28anterior%29%29%0Aprint%28termino%29&mode=display&py=311).
+
+::: {.notes}
+A pilha é a de chamadas. O caso base não aparece escrito: a chamada termina quando nenhum vizinho passa no if. Depois do for, a lista é a ordem de término; antes, seria a da visita, que também está nas chaves de anterior. Todas as chamadas usam os mesmos anterior e termino. A função recuperar_caminho da aula 22 continua a servir.
+:::
+
+## Implementação: o grafo inteiro {.codigo-compacto}
+
+```python
+def busca_completa(grafo):
+    anterior, termino = {}, []
+    for origem in grafo:
+        if origem not in anterior:
+            anterior[origem] = None
+            visitar(grafo, origem, anterior, termino)
+    return anterior, termino
+
+def componentes(grafo):
+    anterior, grupos = {}, []
+    for origem in grafo:
+        if origem not in anterior:
+            anterior[origem] = None
+            grupo = []
+            visitar(grafo, origem, anterior, grupo)
+            grupos.append(grupo)
+    return grupos
+```
+
+- O que acontece se `anterior` for criado **dentro** do laço?
+- O que muda de uma função para a outra?
+
+::: {.notes}
+Cada busca repetiria o trabalho das outras, e os componentes sairiam repetidos. Na segunda função, cada busca recebe uma lista de término nova, que sai pronta com os vértices do componente. Ela supõe um grafo sem direção. Com as lojas, devolve [['F', 'D', 'E', 'C', 'B', 'A'], ['G']].
+:::
+
+## Os cadastros viram um grafo
+
+![](../../livro/figuras/5-3-cadastros.svg){.nostretch fig-alt="À esquerda, um componente com os cadastros 101, 102 e 104, ligados pelos telefones 9111 e 9333 e pelos e-mails ana e ana.lima. No meio, o cadastro 103 com os seus dois contatos. À direita, o cadastro 105 com os seus." width="58%" fig-align="center"}
+
+Os e-mails e os telefones também são **vértices**. São **três** clientes.
+
+- Por que isso é melhor que comparar todos os pares de cadastros?
+- E se cem cadastros tiverem o telefone 0000, digitado com pressa?
+
+::: {.notes}
+Dois cadastros com o mesmo telefone se encontram nele. Cada cadastro gera só duas arestas, e comparar todos os pares custaria O(n²). No segundo caso, os cem cadastros viram uma pessoa só: uma aresta errada junta componentes inteiros. Antes de confiar no resultado, olhe os componentes maiores. Esse trabalho se chama deduplicação e aparece sempre que juntamos dados de fontes diferentes.
+:::
+
+## Quando a pilha de chamadas enche {.codigo-compacto}
+
+Com dez mil lojas em fila, há um `RecursionError`. A saída é uma pilha nossa, com o vértice e **até onde ele já foi** nos vizinhos:
+
+```python
+def visitar_com_pilha(grafo, origem, anterior, termino):
+    pilha = [(origem, iter(grafo[origem]))]
+    while pilha:
+        u, vizinhos = pilha[-1]
+        v = next(vizinhos, None)
+        if v is None:
+            pilha.pop()
+            termino.append(u)
+        elif v not in anterior:
+            anterior[v] = u
+            pilha.append((v, iter(grafo[v])))
+```
+
+Os parâmetros e o resultado são os mesmos. Para trocar, basta uma linha:
+
+```{.python code-line-numbers="false"}
+visitar = visitar_com_pilha
+```
+
+::: {.notes}
+iter(x) cria um iterador, que lembra a posição em um percurso, e next(it, None) devolve o próximo valor, ou None se acabaram. pilha[-1] olha o topo sem retirar. Quando u volta ao topo, next devolve o vizinho seguinte. O Python só procura o nome visitar na hora da chamada, e por isso as outras funções passam a usar a pilha sem mudar. Uma ressalva: None não pode ser um vértice.
+:::
+
+## No laboratório
+
+1. Programe `visitar`, `busca_em_profundidade` e `busca_completa`. As duas buscas alcançam os **mesmos** vértices?
+2. Programe `componentes` e ache os clientes. Quantos seriam se o cadastro 105 tivesse o telefone 9222?
+3. "Troquei `popleft()` por `pop()` na busca em largura, e agora é em profundidade." Teste com P-Q, P-R, P-S e Q-S. O que está errado?
+4. Escreva `areas(planta)`: o tamanho de cada área livre do depósito.
+5. **Desafio:** ache **todos** os caminhos de A até F, sem repetir vértices, e o mais barato deles.
+
+::: {.notes}
+As funções das aulas 21 e 22 precisam estar no arquivo. No item 1, compare as buscas em largura e em profundidade em grafos sorteados: a ordem muda, e os vértices alcançados são os mesmos. Itens 1 e 2: etapas 4 e 5 da seção 5.3; com o telefone 9222, seriam dois clientes, porque o 105 se junta ao 103. Item 3: sai P, S, R, Q, e de S a busca deveria ir para Q; na pilha, a marca precisa ficar para a saída. Item 4: a planta está no livro, e a resposta é [8, 6, 3]. Item 5: no livro, a função é todos_os_caminhos; ao voltar, o vértice deixa de estar visitado; são quatro caminhos, e o mais barato custa 16. Soluções dos itens 3, 4 e 5 nos exercícios 2, 3 e 6.
+:::
+
+## Quanto custa
+
+| Função | Tempo | Memória extra |
+|---|:-:|:-:|
+| `busca_em_profundidade` | O(n + m) | O(n) |
+| `busca_completa` e `componentes` | O(n + m) | O(n) |
+| Uma busca nova para cada vértice | O(n · (n + m)) | O(n) |
+
+Há um `for` com até n buscas. Por que o custo não é multiplicado por n?
+
+Entre 10 mil pessoas, com amizades sorteadas:
+
+| Amigos por pessoa, em média | 0,5 | 1 | 1,5 | 2 | 3 | 5 | 10 |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Componentes | 7501 | 5002 | 2849 | 1582 | 538 | 58 | 1 |
+| Tamanho do maior | 16 | 854 | 5835 | 8050 | 9402 | 9941 | 10 000 |
+
+::: {.notes}
+Como os visitados são os mesmos, as buscas dividem o grafo entre si, em vez de repeti-lo. Os tempos são em média, por causa dos dicionários. Na tabela de baixo, pouco depois de um amigo por pessoa surge um grupo gigante. Erdős e Rényi demonstraram essa mudança brusca em 1960. Na última rede, da pessoa 0 à pessoa 1, o caminho da busca em largura tem 5 amizades, e o da busca em profundidade, 7229. As medidas são da etapa 5 da seção 5.3.
+:::
+
+## Resumo
+
+- A busca avança para o primeiro vizinho não visitado e só volta quando não há mais nenhum. Quem lembra a volta é uma **pilha**.
+- Cada vértice **termina** depois dos que foram abertos a partir dele.
+- O caminho dos anteriores pode **não** ser o menor.
+- Sem direção, cada recomeço é um **componente conexo**.
+- O custo é O(n + m), em média, mesmo com vários recomeços.
+
+Para que serve a ordem de término? Na próxima aula: **ciclos e ordenação topológica**.
+
+**Para estudar:** [seção 5.3 do livro](../../livro/5-3-busca-em-profundidade.qmd).
