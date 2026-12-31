@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 350" width="860" height="350" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>A rede de lojas dividida pela distância até a loja A</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="350" rx="10" fill="#fcf6f8"/>
+<line x1="165" y1="20" x2="165" y2="330" stroke="#dccbd0" stroke-width="1" stroke-dasharray="4 5"/>
+<line x1="360" y1="20" x2="360" y2="330" stroke="#dccbd0" stroke-width="1" stroke-dasharray="4 5"/>
+<line x1="555" y1="20" x2="555" y2="330" stroke="#dccbd0" stroke-width="1" stroke-dasharray="4 5"/>
+<line x1="710" y1="20" x2="710" y2="330" stroke="#dccbd0" stroke-width="1" stroke-dasharray="4 5"/>
+<text x="80" y="40" font-size="14" fill="#62575a" text-anchor="middle">distância 0</text>
+<text x="250" y="40" font-size="14" fill="#62575a" text-anchor="middle">distância 1</text>
+<text x="470" y="40" font-size="14" fill="#62575a" text-anchor="middle">distância 2</text>
+<text x="635" y="40" font-size="14" fill="#62575a" text-anchor="middle">distância 3</text>
+<line x1="80" y1="195" x2="250" y2="105" stroke="#62182d" stroke-width="2"/>
+<line x1="80" y1="195" x2="250" y2="285" stroke="#62182d" stroke-width="2"/>
+<line x1="250" y1="105" x2="250" y2="285" stroke="#62182d" stroke-width="2"/>
+<line x1="250" y1="105" x2="470" y2="105" stroke="#62182d" stroke-width="2"/>
+<line x1="250" y1="285" x2="470" y2="285" stroke="#62182d" stroke-width="2"/>
+<line x1="470" y1="105" x2="470" y2="285" stroke="#62182d" stroke-width="2"/>
+<line x1="470" y1="105" x2="640" y2="195" stroke="#62182d" stroke-width="2"/>
+<circle cx="80" cy="195" r="24" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="80" y="201.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="250" cy="105" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="250" y="111.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="250" cy="285" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="250" y="291.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="470" cy="105" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="470" y="111.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="470" cy="285" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="470" y="291.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="640" cy="195" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="640" y="201.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="780" cy="195" r="24" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="780" y="201.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+<text x="784" y="245" font-size="14" fill="#62575a" text-anchor="middle">não alcançada</text>
+</svg>

@@ -247,6 +247,17 @@ simuladores/grafo.html?etapa=montar&grafo=lojas&previsao=passo
 - `etapa`: `montar` ou `consultar` (o grafo já está pronto)
 - `grafo`: `lojas` (com pesos), `seguidores` (dirigido), `simples` ou `dirigido`; os dois últimos são sorteados e usam `semente`
 
+### Simulador de busca em largura
+
+O simulador é usado na seção 5.2. Mostra o grafo, a fila e a tabela de distâncias e anteriores. O aluno prevê quem sai da fila, quem entra, a que distância e, no fim, por onde passa o caminho:
+
+```
+simuladores/busca-em-largura.html?grafo=lojas&origem=A&previsao=passo
+```
+
+- `grafo`: `lojas`, `seguidores` (dirigido), `simples` ou `dirigido`; os dois últimos são sorteados e usam `semente`
+- `origem`: o nome do vértice, como `A` ou `Ana`; sem ele, o simulador escolhe um dos que alcançam mais vértices
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores e de grafos ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.

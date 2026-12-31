@@ -1,12 +1,687 @@
 ---
 title: "5.2 Busca em largura"
 subtitle: "Capítulo 5 · Grafos: representação e percursos"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [22](../aulas/aula-22/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha a aula [22](../aulas/aula-22/index.qmd).
 
-## Temas previstos
+O caminhão da rede de supermercados vai levar uma carga refrigerada da loja A à loja F. Em cada loja do caminho, ele para, abre a porta e a temperatura sobe. O tempo de estrada importa pouco: o que estraga a carga são as **paradas**. Qual é o trajeto com menos ligações?
 
-- Fila e visitados
-- Menor número de arestas
-- Recuperar o caminho
+Com sete lojas, você responde olhando o desenho. Com sete mil, ninguém consegue olhar. Testar todos os trajetos também não serve, porque a quantidade deles explode.
+
+A **busca em largura** resolve o problema passando uma só vez por cada loja. E, na mesma passada, responde para **todas** as lojas, e não só para F. A ideia é visitar primeiro quem está perto e só depois quem está longe.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 5.1](5-1-grafos.qmd), o grafo como dicionário de dicionários, a função `criar_grafo` e a diferença entre **comprimento**, que conta arestas, e **custo**, que soma pesos. Da [seção 1.2](1-2-percursos.qmd), o percurso por nível, feito com uma fila. De AED I, o [`deque`](https://pagliares.github.io/algoritmos-e-estrutura-de-dados-1/livro/5-3-deques.html).
+:::
+
+## 1. O conceito
+
+### Em ondas
+
+Jogue uma pedra em um lago. A onda alcança primeiro o que está perto e depois o que está longe. A busca em largura faz o mesmo no grafo. Ela começa em um vértice, a **origem**, e avança uma aresta de cada vez:
+
+- na distância 0, só a origem;
+- na distância 1, os vizinhos dela;
+- na distância 2, os vizinhos desses vizinhos que ainda não apareceram;
+- e assim por diante, até não aparecer ninguém novo.
+
+![A busca a partir de A. Cada coluna é uma onda.](figuras/5-2-ondas.svg){fig-alt="A rede de lojas, dividida em colunas. Na distância 0, A. Na distância 1, B e C. Na distância 2, D e E. Na distância 3, F. A loja G, sem ligações, fica à parte, marcada como não alcançada." width="100%"}
+
+A **distância** entre dois vértices, nesta seção, é o comprimento do menor caminho entre eles: o menor número de arestas. De A até F, a distância é 3. Os pesos não entram na conta, e por isso não estão no desenho.
+
+A loja G não foi alcançada. Não há caminho de A até ela, e a distância não existe.
+
+### A fila voltou
+
+Quem visita por ondas você já conhece. O percurso por nível da seção 1.2 retira um nó da fila e põe os filhos dele no fim. Basta trocar "filhos" por "vizinhos"?
+
+Quase. Em uma árvore, só se chega a um nó por um caminho. Em um grafo, há voltas. A é vizinho de B, e B é vizinho de A: um poria o outro na fila para sempre. Falta **lembrar quem já apareceu**.
+
+| | Árvore, por nível | Grafo, em largura |
+|---|---|---|
+| Começa em | raiz | qualquer vértice, a origem |
+| Entram na fila | os filhos | os vizinhos **ainda não visitados** |
+| Precisa de visitados? | não | **sim** |
+| Alcança tudo? | sim | só quem tem caminho desde a origem |
+
+: {tbl-colwidths="[28,30,42]"}
+
+A regra inteira cabe em uma frase:
+
+> Retire o primeiro da fila. Cada vizinho que ainda não foi visitado é **marcado e entra no fim da fila**, nessa mesma hora.
+
+### Marque na entrada, não na saída
+
+O momento da marca é o detalhe que mais causa erro. Suponha que você só marque um vértice quando ele **sai** da fila. A sai e põe B e C. B sai, olha os vizinhos e encontra C, que está na fila, mas sem marca. C entra **outra vez**.
+
+Marcando na entrada, cada vértice entra uma só vez. Em qualquer momento, ele está em uma de três situações:
+
+| Situação | Está marcado? | Está na fila? |
+|---|:-:|:-:|
+| Ainda não apareceu | não | não |
+| Esperando a vez | sim | sim |
+| Terminado: os vizinhos já foram olhados | sim | não |
+
+: {tbl-colwidths="[50,25,25]"}
+
+O livro de Cormen chama essas situações de branco, cinza e preto.
+
+### De quem ele veio
+
+Saber que F está a três ligações não basta para o motorista. Ele precisa do **caminho**. Guardar o caminho inteiro de cada vértice gastaria muita memória, e não é preciso. Basta anotar, para cada um, **quem o pôs na fila**. Vamos chamá-lo de **anterior**.
+
+![As setas apontam para o anterior de cada loja. As linhas tracejadas são ligações que a busca olhou, mas não usou. Em destaque, o caminho até F.](figuras/5-2-anteriores.svg){fig-alt="A rede de lojas. As setas vão de B para A, de C para A, de D para B, de E para C e de F para D. As ligações entre B e C e entre D e E estão tracejadas. A, B, D e F estão em destaque." width="100%"}
+
+Para achar o caminho até F, siga as setas a partir do fim: F veio de D, D veio de B, B veio de A. Agora leia ao contrário: **A, B, D, F**.
+
+Cada vértice alcançado, menos a origem, tem um só anterior. Então as setas formam uma árvore, com a origem na raiz: a **árvore da busca**. Dentro dela, só há um caminho entre a origem e cada vértice, e ele é um dos menores do grafo.
+
+### Por que é o menor caminho?
+
+Porque **a fila sai em ordem de distância**. Ela começa com a origem, na distância 0. Quem está na distância 1 entra antes de qualquer um da distância 2, e o primeiro a entrar é o primeiro a sair. Em nenhum momento a fila mistura mais de duas distâncias, e elas são seguidas.
+
+Agora olhe um vértice v que acabou de entrar, trazido por u. Se existisse um caminho mais curto até v, ele passaria por um vizinho de v mais próximo da origem que u. Esse vizinho teria saído da fila **antes** de u e já teria trazido v. Como v ainda não tinha aparecido, esse vizinho não existe.
+
+Pode haver outro caminho **igualmente** curto. A busca devolve um deles, e qual deles depende da ordem dos vizinhos.
+
+::: {.callout-warning}
+## Menos arestas não é menor custo
+O caminho A, B, D, F leva 7 + 6 + 5 = 18 minutos. Passando também por C, são quatro ligações e 16 minutos. A busca em largura **não olha os pesos**. Quando o que importa é a soma deles, o algoritmo é outro, o de [Dijkstra](6-1-dijkstra.qmd).
+:::
+
+### No papel, passo a passo
+
+Faça uma tabela com uma linha por vértice e as colunas **distância** e **anterior**. Ao lado, desenhe a fila.
+
+1. Escreva 0 na distância da origem e um traço no anterior. Ponha-a na fila.
+2. Risque o primeiro da fila, u.
+3. Olhe os vizinhos de u, em ordem alfabética. Se a linha do vizinho está vazia, preencha: a distância é a de u mais 1, e o anterior é u. Ponha o vizinho no fim da fila.
+4. Se a linha já está preenchida, não mude nada.
+5. Repita os passos 2 a 4 até a fila esvaziar. As linhas que ficaram em branco não foram alcançadas.
+
+A própria tabela diz quem já foi visitado: é quem tem a linha preenchida.
+
+## 2. Visualização
+
+### A fila, passo a passo
+
+::: {.content-visible when-format="html"}
+O simulador faz a busca a partir da loja A. Use **Avançar** e acompanhe a fila e a tabela:
+
+```{=html}
+<div class="sim" data-sim="busca-em-largura" data-grafo="lojas" data-origem="A" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Depois, troque a origem para **F**. As distâncias mudam, e a de A até F continua a mesma. E se a origem for **G**?
+:::
+
+::: {.content-visible when-format="typst"}
+Refaça esta tabela no papel. A fila começa só com A:
+
+| Sai | Vizinhos | Entram | Distância | Fila depois |
+|:-:|---|---|:-:|---|
+| A | B, C | B, C | 1 | B C |
+| B | A, C, D | D | 2 | C D |
+| C | A, B, E | E | 2 | D E |
+| D | B, E, F | F | 3 | E F |
+| E | C, D | ninguém | | F |
+| F | D | ninguém | | vazia |
+
+: {tbl-colwidths="[10,24,22,20,24]"}
+
+Para ver a fila e o desenho mudarem juntos, abra o [simulador no site](../simuladores/busca-em-largura.html?grafo=lojas&origem=A&previsao=nao).
+:::
+
+Quando B sai, C já está marcado e não entra de novo. Quando D sai, o mesmo acontece com E. São as duas linhas tracejadas da figura.
+
+### Com direção
+
+A regra é a mesma, e os vizinhos são os que o vértice **alcança** com uma seta. Na rede de seguidores da seção 5.1, a origem muda tudo:
+
+| Origem | Distância 1 | Distância 2 | Não alcançados |
+|---|---|---|---|
+| Ana | Bia, Caio | Eva | Davi |
+| Davi | Caio | Eva | Ana, Bia |
+| Eva | | | Ana, Bia, Caio, Davi |
+
+: {tbl-colwidths="[16,26,22,36]"}
+
+De Ana até Eva são duas setas, e de Eva até Ana não há caminho. Com direção, a distância de ida e a de volta podem ser diferentes.
+
+## 3. Previsão do próximo passo
+
+### Primeiro, no papel {#sec-anote-5-2}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Faça a busca na rede de lojas a partir de **D**. Em que ordem as lojas saem da fila? Quais são as distâncias?
+2. Na mesma busca, qual é o caminho até A que os anteriores dão?
+3. Um colega olha os vizinhos na ordem alfabética **inversa**. As distâncias mudam? E os anteriores?
+4. Durante uma busca, a fila pode ter ao mesmo tempo um vértice na distância 3 e outro na distância 5?
+5. Em um grafo sem direção, a busca deu distância 2 para P e 4 para Q. Pode haver uma aresta entre P e Q?
+6. Um grafo tem mil vértices e nenhuma aresta. Quantos vértices entram na fila?
+7. O que este programa imprime?
+
+```python
+anterior = {"P": None, "Q": "P", "R": "P", "S": "R"}
+v = "S"
+while v is not None:
+    print(v, end=" ")
+    v = anterior[v]
+```
+
+### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+O grafo é sorteado, sem direção. Diga quem sai da fila, quem entra e a que distância. No fim, recupere o caminho. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="busca-em-largura" data-grafo="simples" data-semente="7" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/busca-em-largura.js"></script>
+```
+
+Use **Sortear outro** até acertar uma busca inteira. Depois, repita com o grafo **Sorteado, com direção**.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/busca-em-largura.html?grafo=simples&semente=7&previsao=passo). Ele só avança depois que você disser quem sai da fila, quem entra e a que distância.
+
+Sem internet, desenhe um grafo com seis vértices e oito arestas e faça a busca a partir de dois vértices diferentes. Confira: a distância de um até o outro precisa ser igual nas duas.
+:::
+
+## 4. Implementação em Python
+
+Os exemplos usam `criar_grafo` e os grafos `lojas` e `rede`, da [seção 5.1](5-1-grafos.qmd).
+
+### Só visitar
+
+Comece pela versão mais simples, que devolve os vértices na ordem da visita. Compare com `por_nivel`, da seção 1.2:
+
+```python
+from collections import deque
+
+def percorrer_em_largura(grafo, origem):
+    visitados = {origem}
+    fila = deque([origem])
+    ordem = []
+    while fila:
+        u = fila.popleft()
+        ordem.append(u)
+        for v in grafo[u]:
+            if v not in visitados:
+                visitados.add(v)
+                fila.append(v)
+    return ordem
+
+print(percorrer_em_largura(lojas, "A"))
+print(percorrer_em_largura(rede, "Davi"))
+```
+
+```
+['A', 'B', 'C', 'D', 'E', 'F']
+['Davi', 'Caio', 'Eva']
+```
+
+- **`visitados` é um conjunto**, e não uma lista. A pergunta `v not in visitados` é feita para cada vizinho, e no conjunto ela custa O(1), em média.
+- **`add` e `append` andam juntos.** Quem entra na fila já entra marcado.
+- **A origem é marcada antes do laço.** Sem isso, ela voltaria à fila pelo primeiro vizinho.
+- **G não aparece.** O percurso só visita o que a origem alcança.
+
+### Distâncias e anteriores
+
+Agora, a versão que usaremos daqui em diante. O conjunto de visitados desaparece, porque o dicionário `distancia` já diz quem foi visitado: é quem tem uma distância.
+
+```python
+def busca_em_largura(grafo, origem):
+    distancia = {origem: 0}
+    anterior = {origem: None}
+    fila = deque([origem])
+    while fila:
+        u = fila.popleft()
+        for v in grafo[u]:
+            if v not in distancia:
+                distancia[v] = distancia[u] + 1
+                anterior[v] = u
+                fila.append(v)
+    return distancia, anterior
+
+distancia, anterior = busca_em_largura(lojas, "A")
+print(distancia)
+print(anterior)
+```
+
+```
+{'A': 0, 'B': 1, 'C': 1, 'D': 2, 'E': 2, 'F': 3}
+{'A': None, 'B': 'A', 'C': 'A', 'D': 'B', 'E': 'C', 'F': 'D'}
+```
+
+São as duas colunas da tabela do papel. O `None` diz que a origem não veio de ninguém. G não é chave de nenhum dos dois dicionários, e `distancia["G"]` causa um `KeyError`. Para testar se um vértice foi alcançado, use `"G" in distancia`.
+
+Repare que `grafo[u][v]`, o peso, não aparece em nenhuma linha.
+
+### Recuperar o caminho
+
+Partimos do destino e seguimos os anteriores até a origem. O caminho sai de trás para a frente, e invertemos no fim:
+
+```python
+def recuperar_caminho(anterior, destino):
+    if destino not in anterior:
+        return None
+    caminho = []
+    v = destino
+    while v is not None:
+        caminho.append(v)
+        v = anterior[v]
+    caminho.reverse()
+    return caminho
+
+print(recuperar_caminho(anterior, "F"))
+print(recuperar_caminho(anterior, "A"))
+print(recuperar_caminho(anterior, "G"))
+```
+
+```
+['A', 'B', 'D', 'F']
+['A']
+None
+```
+
+O caminho da origem até ela mesma tem um vértice e nenhuma aresta. Para G, a função devolve `None`: não há caminho.
+
+`recuperar_caminho` não sabe que busca preencheu o dicionário. Ela vai servir, sem mudar nada, para o Dijkstra e o Bellman-Ford do capítulo 6.
+
+::: {.callout-important}
+## Uma busca vale para uma origem
+`distancia` e `anterior` respondem sobre todos os destinos, mas a partir de **uma** origem. Para sair de outra loja, faça outra busca.
+:::
+
+## 5. Testes e análise de complexidade
+
+### Testes
+
+O gabarito precisa chegar às distâncias por outro caminho, sem fila. Este é lento e direto: começa sabendo só a origem e passa por **todas** as arestas, muitas vezes, até nenhuma distância melhorar.
+
+```python
+def distancias_devagar(grafo, origem):
+    certo = {origem: 0}
+    mudou = True
+    while mudou:
+        mudou = False
+        for u in grafo:
+            for v in grafo[u]:
+                if u in certo and certo[u] + 1 < certo.get(v, len(grafo)):
+                    certo[v] = certo[u] + 1
+                    mudou = True
+    return certo
+```
+
+O `len(grafo)` faz o papel de infinito: nenhum menor caminho tem n arestas. Agora, muitos grafos sorteados:
+
+```python
+import random
+
+random.seed(5)
+for _ in range(2000):
+    n, dirigido = random.randint(1, 12), random.random() < 0.5
+    pares = [(u, v) for u in range(n) for v in range(n)
+             if (u != v if dirigido else u < v)]
+    m = random.randint(0, min(len(pares), 2 * n))
+    sorteadas = random.sample(pares, m)
+    grafo = criar_grafo(sorteadas, vertices=range(n), dirigido=dirigido)
+
+    distancia, anterior = busca_em_largura(grafo, 0)
+    assert distancia == distancias_devagar(grafo, 0)
+    assert list(distancia) == percorrer_em_largura(grafo, 0)
+    assert list(distancia.values()) == sorted(distancia.values())
+    for v in grafo:
+        caminho = recuperar_caminho(anterior, v)
+        if v not in distancia:
+            assert caminho is None
+        else:
+            assert caminho[0] == 0 and caminho[-1] == v
+            assert len(caminho) - 1 == distancia[v]
+            assert all(b in grafo[a] for a, b in zip(caminho, caminho[1:]))
+print("2000 grafos conferidos")
+```
+
+```
+2000 grafos conferidos
+```
+
+O terceiro `assert` confere a afirmação da etapa 1: os vértices aparecem em ordem de distância. O último confere que cada passo do caminho é mesmo uma aresta.
+
+### Quanto custa
+
+Conte o que cada parte faz, no total da busca, e não a cada volta:
+
+- **Cada vértice entra na fila no máximo uma vez.** São até n entradas e n saídas, cada uma O(1).
+- **Os vizinhos de um vértice são olhados uma só vez**, quando ele sai. A soma de todos os vizinhos é 2m, sem direção, ou m, com direção.
+
+A soma dá **O(n + m)**, em média, por causa dos dicionários. É o tempo linear dos grafos: ler tudo uma vez.
+
+| O que muda | Tempo | Memória extra |
+|---|:-:|:-:|
+| **Como escrevemos** | **O(n + m)** | **O(n)** |
+| Grafo guardado em matriz | O(n²) | O(n) |
+| `visitados` como lista | O(n · m) | O(n) |
+| Marcar só na saída | O(n + m) | O(n + m) |
+| `recuperar_caminho` | O(comprimento) | O(comprimento) |
+
+: {tbl-colwidths="[46,27,27]"}
+
+- **Com a matriz**, achar os vizinhos de cada vértice pede uma linha inteira.
+- **Com `visitados` em uma lista**, cada pergunta pode percorrer a lista toda. A linha supõe um grafo com pelo menos tantas arestas quanto vértices.
+- **Com a marca na saída**, o tempo ainda é linear, mas a fila guarda repetidos.
+
+Quantos repetidos? Vamos contar as entradas na fila em um grafo com mil vértices em que todos são vizinhos de todos:
+
+```python
+from itertools import combinations
+
+def entradas_na_fila(grafo, origem, marcar_na_entrada):
+    visitados = {origem} if marcar_na_entrada else set()
+    fila = deque([origem])
+    entradas = 1
+    while fila:
+        u = fila.popleft()
+        if not marcar_na_entrada:
+            if u in visitados:
+                continue
+            visitados.add(u)
+        for v in grafo[u]:
+            if v not in visitados:
+                if marcar_na_entrada:
+                    visitados.add(v)
+                fila.append(v)
+                entradas += 1
+    return entradas
+
+completo = criar_grafo(combinations(range(1000), 2))
+print(entradas_na_fila(completo, 0, True))
+print(entradas_na_fila(completo, 0, False))
+```
+
+```
+1000
+499501
+```
+
+São quase 500 vezes mais entradas, para visitar os mesmos vértices.
+
+### Na prática
+
+Você já ouviu que duas pessoas quaisquer estão ligadas por poucos conhecidos. Vamos testar em uma rede sorteada, com 10 mil pessoas e 10 amigos por pessoa, em média. Quantas estão a cada distância da pessoa 0?
+
+```python
+from collections import Counter
+
+random.seed(1)
+n = 10000
+amizades = [random.sample(range(n), 2) for _ in range(5 * n)]
+pessoas = criar_grafo(amizades, vertices=range(n))
+distancia, _ = busca_em_largura(pessoas, 0)
+for d, quantas in sorted(Counter(distancia.values()).items()):
+    print(d, quantas)
+print(n - len(distancia), "não alcançadas")
+```
+
+```
+0 1
+1 12
+2 128
+3 1186
+4 6032
+5 2636
+6 3
+2 não alcançadas
+```
+
+- **A onda cresce depressa.** Cada pessoa traz perto de 10 novas, e em poucos passos a rede inteira aparece.
+- **Depois ela para de crescer.** Quase todos os amigos dos últimos já foram visitados.
+- **Quase ninguém está longe.** Em uma rede de 10 mil pessoas, a mais distante das alcançadas está a seis amizades.
+
+Amizades de verdade não são sorteadas: os seus amigos costumam ser amigos entre si. Mesmo assim, o resultado é parecido. Em 2016, o Facebook estimou que, entre duas pessoas da rede dele, havia em média [três intermediários e meio](https://research.fb.com/blog/2016/02/three-and-a-half-degrees-of-separation/).
+
+É por isso que uma sugestão de amizade só olha os amigos dos amigos: com mais dois passos, a lista já teria quase três quartos da nossa rede.
+
+| Situação | O que usar |
+|---|---|
+| Menor número de arestas | busca em largura |
+| Quem está a até k passos | busca em largura, parando na distância k |
+| Há caminho entre dois vértices? | busca em largura ou [em profundidade](5-3-busca-em-profundidade.qmd) |
+| Menor soma de pesos | [Dijkstra](6-1-dijkstra.qmd) |
+
+: {tbl-colwidths="[50,50]"}
+
+### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-5-2).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. A ordem é **D, B, E, F, A, C**. B, E e F estão na distância 1, e A e C, na distância 2. G não é alcançada.
+2. **D, B, A.** O anterior de A é B, e o de B é D.
+3. **As distâncias não mudam**, porque são as menores, em qualquer ordem. **Os anteriores podem mudar.** Ao sair de D na ordem inversa, F e E saem da fila antes de B, e o anterior de C passa a ser E, em vez de B.
+4. **Não.** A fila só tem uma distância ou duas seguidas. Os de distância 5 só entram quando saem os de distância 4, e a essa altura os de distância 3 já saíram todos.
+5. **Não.** Se houvesse, Q estaria no máximo a 2 + 1 = 3. Sem direção, uma aresta nunca liga distâncias que diferem em mais de 1.
+6. **Um**, a origem. Ela sai, não tem vizinhos, e a busca termina.
+7. `S R P`. É o caminho de P até S, de trás para a frente.
+:::
+
+## Pratique
+
+1. Volte ao site do exercício 1 da [seção 5.1](5-1-grafos.qmd): inicial aponta para contato e cursos; contato, para inicial; cursos, para inicial e inscrição; inscrição, para cursos; e promoção, para inscrição. No papel, faça a busca a partir da **inicial** e depois a partir da **promoção**. Quantos cliques, no mínimo, levam da inicial à inscrição? E da promoção ao contato?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+site = criar_grafo([("contato", "inicial"), ("cursos", "inicial"),
+                    ("cursos", "inscrição"), ("inicial", "contato"),
+                    ("inicial", "cursos"), ("inscrição", "cursos"),
+                    ("promoção", "inscrição")], dirigido=True)
+for origem in ["inicial", "promoção"]:
+    print(busca_em_largura(site, origem)[0])
+```
+
+```
+{'inicial': 0, 'contato': 1, 'cursos': 1, 'inscrição': 2}
+{'promoção': 0, 'inscrição': 1, 'cursos': 2, 'inicial': 3, 'contato': 4}
+```
+
+São **2** cliques até a inscrição e **4** da promoção ao contato. Da inicial, a promoção não é alcançada. O número de cliques desde a página inicial se chama **profundidade de clique**, e quem cuida de um site tenta mantê-la baixa nas páginas importantes.
+:::
+
+2. Escreva `ondas(grafo, origem)`, que devolve uma lista de listas: na posição d, os vértices que estão à distância d. Use `busca_em_largura`.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+O dicionário guarda os vértices na ordem em que foram descobertos, e ela é a ordem de distância. Quando aparece uma distância nova, abrimos uma lista nova:
+
+```python
+def ondas(grafo, origem):
+    distancia, _ = busca_em_largura(grafo, origem)
+    saida = []
+    for v, d in distancia.items():
+        if d == len(saida):
+            saida.append([])
+        saida[d].append(v)
+    return saida
+
+print(ondas(lojas, "A"))
+```
+
+```
+[['A'], ['B', 'C'], ['D', 'E'], ['F']]
+```
+
+O custo é o da busca, O(n + m), em média. O número de ondas menos 1 é a distância até o vértice mais longe.
+:::
+
+3. Quando só um destino interessa, não é preciso terminar a busca. Escreva `menor_caminho(grafo, origem, destino)`, que para assim que puder. Em que momento já é seguro parar?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Assim que o destino **entra** na fila. A distância e o anterior dele já são definitivos, e não é preciso esperar que ele saia:
+
+```python
+def menor_caminho(grafo, origem, destino):
+    anterior = {origem: None}
+    fila = deque([origem])
+    while fila and destino not in anterior:
+        u = fila.popleft()
+        for v in grafo[u]:
+            if v not in anterior:
+                anterior[v] = u
+                fila.append(v)
+    return recuperar_caminho(anterior, destino)
+
+print(menor_caminho(lojas, "A", "E"))
+print(menor_caminho(lojas, "A", "A"))
+print(menor_caminho(lojas, "A", "G"))
+```
+
+```
+['A', 'C', 'E']
+['A']
+None
+```
+
+O teste fica no `while`, e por isso a busca ainda termina de olhar os vizinhos do vértice atual. O pior caso continua O(n + m): o destino pode ser o último, ou não ser alcançado.
+
+Guarde esta diferença: no Dijkstra, com pesos, parar na entrada seria um erro.
+:::
+
+4. Um robô de depósito anda em uma planta como esta, em que `#` é uma prateleira. Ele se move para cima, para baixo, para a esquerda e para a direita. Escreva `passos(planta, inicio, fim)`, que devolve o menor número de passos entre duas posições `(linha, coluna)`, ou `None`. Não monte o grafo: calcule os vizinhos na hora.
+
+```python
+planta = ["....#...",
+          ".##.#.#.",
+          ".#....#.",
+          ".#.##.#.",
+          "...#...."]
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Cada posição livre é um vértice, e há aresta entre posições livres lado a lado:
+
+```python
+def vizinhos_na_planta(planta, posicao):
+    i, j = posicao
+    linhas, colunas = len(planta), len(planta[0])
+    for a, b in [(i - 1, j), (i, j - 1), (i, j + 1), (i + 1, j)]:
+        if 0 <= a < linhas and 0 <= b < colunas and planta[a][b] == ".":
+            yield a, b
+
+def passos(planta, inicio, fim):
+    distancia = {inicio: 0}
+    fila = deque([inicio])
+    while fila:
+        u = fila.popleft()
+        if u == fim:
+            return distancia[u]
+        for v in vizinhos_na_planta(planta, u):
+            if v not in distancia:
+                distancia[v] = distancia[u] + 1
+                fila.append(v)
+    return None
+
+print(passos(planta, (0, 0), (0, 7)))
+print(passos(["..#.", ".##.", "..#."], (0, 0), (0, 3)))
+```
+
+```
+11
+None
+```
+
+O `yield` produz um vizinho de cada vez, como o gerador da [seção 4.3](4-3-filas-de-prioridade.qmd). O grafo existe só na regra que diz quem é vizinho de quem. É um **grafo implícito**, muito usado em mapas, jogos e quebra-cabeças.
+
+Cada posição tem no máximo quatro vizinhos. Então m é proporcional a n, e o custo é O(n), em média, com n igual ao número de posições.
+:::
+
+5. A rede tem lojas que funcionam como depósito. Escreva `deposito_mais_proximo(grafo, depositos)`, que diz, para cada loja alcançada, qual é o depósito a menos ligações. Fazer uma busca por depósito funciona. Faça com **uma só**.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Ponha todos os depósitos na fila antes de começar. É como jogar várias pedras no lago ao mesmo tempo: cada ponto é alcançado primeiro pela onda mais próxima.
+
+```python
+def deposito_mais_proximo(grafo, depositos):
+    deposito = {d: d for d in depositos}
+    fila = deque(depositos)
+    while fila:
+        u = fila.popleft()
+        for v in grafo[u]:
+            if v not in deposito:
+                deposito[v] = deposito[u]
+                fila.append(v)
+    return deposito
+
+print(deposito_mais_proximo(lojas, ["C", "F"]))
+```
+
+```
+{'C': 'C', 'F': 'F', 'A': 'C', 'B': 'C', 'E': 'C', 'D': 'F'}
+```
+
+O custo é O(n + m), em média, seja qual for o número de depósitos. Com uma busca para cada um dos k depósitos, seria O(k(n + m)). Em um empate, vence o depósito que aparece antes na lista ou cuja onda chegou primeiro à fila.
+:::
+
+6. **Desafio.** Uma escola quer dividir os alunos em duas turmas, sem deixar na mesma turma dois alunos que brigaram. Escreva `duas_turmas(grafo)`, que recebe o grafo das brigas, sem direção, e devolve um dicionário com a turma de cada um, 0 ou 1, ou `None` se não for possível. O grafo pode não ser conexo.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Quem brigou com alguém da turma 0 precisa ir para a turma 1, e vice-versa. As ondas da busca alternam as turmas:
+
+```python
+def duas_turmas(grafo):
+    turma = {}
+    for origem in grafo:
+        if origem in turma:
+            continue
+        turma[origem] = 0
+        fila = deque([origem])
+        while fila:
+            u = fila.popleft()
+            for v in grafo[u]:
+                if v not in turma:
+                    turma[v] = 1 - turma[u]
+                    fila.append(v)
+                elif turma[v] == turma[u]:
+                    return None
+    return turma
+
+brigas = [("Ana", "Bia"), ("Bia", "Caio"), ("Caio", "Davi"), ("Eva", "Rui")]
+print(duas_turmas(criar_grafo(brigas)))
+print(duas_turmas(criar_grafo(brigas + [("Ana", "Caio")])))
+```
+
+```
+{'Ana': 0, 'Bia': 1, 'Caio': 0, 'Davi': 1, 'Eva': 0, 'Rui': 1}
+None
+```
+
+- **O `for` de fora** recomeça a busca em cada parte ainda não visitada. São vários grupos separados, mas cada vértice ainda entra na fila uma só vez, e o custo continua O(n + m), em média.
+- **O `elif`** encontra uma briga dentro da mesma turma. Não adianta tentar de outro jeito: depois da origem, toda escolha foi obrigatória.
+
+Ana, Bia e Caio brigaram todos entre si, e três não cabem em duas turmas. Um grafo que se divide assim se chama **bipartido**. Clientes e produtos formam um: cada compra liga um lado ao outro, e nunca dois clientes.
+:::
+
+## Resumo
+
+- A busca em largura visita os vértices em ondas, a partir de uma origem: primeiro os que estão a uma aresta, depois os que estão a duas.
+- Ela é o percurso por nível com uma novidade, os visitados, porque um grafo pode ter ciclos.
+- O vértice é marcado quando **entra** na fila. Assim, ele entra uma só vez.
+- A distância é o menor número de arestas desde a origem. Os pesos não contam.
+- O anterior de um vértice é quem o pôs na fila. Seguindo os anteriores a partir do destino e invertendo, temos um menor caminho.
+- Quem não aparece em `distancia` não foi alcançado.
+- O custo é O(n + m), em média, com listas de adjacência. A memória extra é O(n).
