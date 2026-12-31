@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Os quatro componentes fortemente conexos da rede de lojas</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="330" rx="10" fill="#fcf6f8"/>
+<rect x="38" y="32" width="256" height="266" rx="16" fill="#ffffff" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="424" y="32" width="92" height="266" rx="16" fill="#ffffff" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="598" y="123" width="84" height="84" rx="16" fill="#ffffff" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="738" y="123" width="84" height="84" rx="16" fill="#ffffff" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="101.2" y1="153.8" x2="227.0" y2="87.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="250.0" y1="99.0" x2="250.0" y2="229.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="228.8" y1="243.8" x2="103.0" y2="177.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="446.0" y1="75.0" x2="276.0" y2="75.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="459.0" y1="99.0" x2="459.0" y2="229.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="491.2" y1="86.2" x2="617.0" y2="152.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="446.0" y1="255.0" x2="276.0" y2="255.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="481.0" y1="231.0" x2="481.0" y2="101.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="756.0" y1="165.0" x2="666.0" y2="165.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="80" cy="165" r="24" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="80" y="171.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="250" cy="75" r="24" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="250" y="81.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="250" cy="255" r="24" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="250" y="261.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="470" cy="75" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="470" y="81.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="470" cy="255" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="470" y="261.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="640" cy="165" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="640" y="171.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="780" cy="165" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="780" y="171.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+</svg>
