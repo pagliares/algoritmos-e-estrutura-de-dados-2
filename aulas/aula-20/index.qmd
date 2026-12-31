@@ -9,9 +9,15 @@ A data desta aula está no [cronograma](../../cronograma.qmd).
 
 Conteúdo das aulas 2 a 18.
 
+## Como será a prova
+
+- **Duração:** 1h40, o tempo da aula.
+- **O que trazer:** lápis ou caneta e borracha. Eu levo as folhas de resposta.
+- **Consulta:** a prova é individual, no papel, sem consulta e sem aparelhos eletrônicos.
+
 ## Materiais
 
-Nesta aula não há materiais.
+- Para estudar: [revisão da aula 19](../aula-19/index.qmd) e [capítulos 1 a 4 do livro](../../livro/index.qmd)
 
 ## Entregas
 
