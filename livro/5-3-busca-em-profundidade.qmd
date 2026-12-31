@@ -1,12 +1,862 @@
 ---
 title: "5.3 Busca em profundidade"
 subtitle: "Capítulo 5 · Grafos: representação e percursos"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [23](../aulas/aula-23/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha a aula [23](../aulas/aula-23/index.qmd).
 
-## Temas previstos
+A rede de supermercados tem uma loja virtual, e o cadastro dela está cheio de repetições. Ninguém lembra a senha antiga: faz outro cadastro, com outro e-mail ou outro telefone.
 
-- Recursão e pilha
-- Componentes conexos
-- Ordem de término
+| Cadastro | E-mail | Telefone |
+|:-:|---|:-:|
+| 101 | ana@exemplo.com | 9111 |
+| 102 | ana.lima@exemplo.com | 9111 |
+| 103 | rui@exemplo.com | 9222 |
+| 104 | ana.lima@exemplo.com | 9333 |
+| 105 | bia@exemplo.com | 9444 |
+
+: {tbl-colwidths="[24,48,28]"}
+
+São cinco cadastros. Quantos **clientes**? O 101 e o 104 não têm nada em comum. Mas o 102 tem o telefone de um e o e-mail do outro, e os três devem ser da mesma pessoa.
+
+Se cada coincidência é uma aresta, um cliente é um **pedaço do grafo**: tudo o que está ligado, direta ou indiretamente. Para achar os pedaços, precisamos de uma busca que esgote um deles antes de passar ao seguinte.
+
+A busca em largura já serviria. A **busca em profundidade** faz o mesmo com menos código e ainda entrega uma informação que a outra não dá, a **ordem de término**. As duas próximas seções dependem dela.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 5.2](5-2-busca-em-largura.qmd), os visitados, o dicionário `anterior` e a função `recuperar_caminho`. Da [seção 1.2](1-2-percursos.qmd), a pré-ordem, a pós-ordem e a pilha de chamadas. Da [seção 5.1](5-1-grafos.qmd), `criar_grafo` e os grafos `lojas` e `rede`.
+:::
+
+## 1. O conceito
+
+### Avançar enquanto der
+
+Você está em um labirinto. Uma boa estratégia é seguir em frente enquanto houver um corredor novo. Em um beco sem saída, volte até a última bifurcação e tente o corredor seguinte. A busca em profundidade faz isso no grafo:
+
+> Vá para o **primeiro vizinho ainda não visitado**. Se não houver nenhum, **volte** para o vértice de onde você veio e continue de lá.
+
+Vamos partir da loja D, com os vizinhos em ordem alfabética:
+
+- de D, vamos para B, o primeiro vizinho;
+- de B, para A;
+- de A, para C, porque B já foi visitado;
+- de C, para E, porque A e B já foram visitados;
+- em E, não há vizinho novo. Voltamos a C, a A e a B, e em nenhum deles há;
+- de volta a D, ainda falta F.
+
+![A busca a partir de D. As setas mostram por onde ela avançou, e o número é a ordem da visita. As linhas tracejadas são ligações que levavam a quem já tinha sido visitado.](figuras/5-3-visita.svg){fig-alt="A rede de lojas, com a ordem de visita junto de cada uma: D primeira, B segunda, A terceira, C quarta, E quinta e F sexta. As setas vão de D para B, de B para A, de A para C, de C para E e de D para F. As ligações entre B e C e entre D e E estão tracejadas. G está à parte, não alcançada." width="100%"}
+
+A ordem da visita é **D, B, A, C, E, F**. Compare com a da busca em largura, também a partir de D: D, B, E, F, A, C. Uma visita todos os vizinhos antes de se afastar. A outra se afasta logo no primeiro.
+
+### Uma pilha no lugar da fila
+
+Quem lembra para onde voltar? Uma **pilha**. Avançar é empilhar, e voltar é desempilhar. No topo está sempre o vértice atual, e embaixo dele, o caminho que nos trouxe até ali.
+
+| | Em largura | Em profundidade |
+|---|---|---|
+| Estrutura | fila | pilha, ou recursão |
+| Vai primeiro para | quem foi descoberto há mais tempo | quem acabou de ser descoberto |
+| Na árvore, equivale a | percurso por nível | pré-ordem e pós-ordem |
+| Precisa de visitados? | sim | sim |
+| Alcança | quem tem caminho desde a origem | os mesmos |
+
+: {tbl-colwidths="[28,36,36]"}
+
+Como na seção 1.2, a pilha pode ser a de chamadas. A função visita um vértice e chama a si mesma para cada vizinho não visitado. Quando ela termina, o programa volta sozinho para quem a chamou.
+
+### Abrir e terminar
+
+Na busca em largura, a vida de um vértice é curta: ele sai da fila, olha os vizinhos e acabou. Aqui, D foi o primeiro a ser visitado e ainda estava esperando quando E apareceu. Por isso, há **dois momentos** que interessam:
+
+- o vértice **abre** quando a busca chega a ele;
+- o vértice **termina** quando todos os vizinhos dele já foram olhados, e a busca volta.
+
+| Situação | Já foi visitado? | Está na pilha? |
+|---|:-:|:-:|
+| Ainda não apareceu | não | não |
+| Aberto | sim | sim |
+| Terminado | sim | não |
+
+: {tbl-colwidths="[50,25,25]"}
+
+São, de novo, o branco, o cinza e o preto do livro de Cormen. A figura mostra quando cada loja abriu e terminou:
+
+![Cada barra vai do momento em que a loja abre ao momento em que termina. Uma barra fica sempre dentro da outra ou fora dela.](figuras/5-3-intervalos.svg){fig-alt="Seis barras horizontais sobre doze passos. D vai do passo 1 ao 12. B, do 2 ao 9. A, do 3 ao 8. C, do 4 ao 7. E, do 5 ao 6. F, do 10 ao 11." width="100%"}
+
+A **ordem de término** é a ordem em que as barras acabam: **E, C, A, B, F, D**. Um vértice só termina depois de **todos os que foram abertos a partir dele**. A origem é a primeira a abrir e a última a terminar.
+
+Você já viu essas duas ordens. Em uma árvore, a ordem de visita é a **pré-ordem**, e a de término é a **pós-ordem**.
+
+::: {.callout-important}
+## Para que serve a ordem de término
+Pense que uma seta de u para v quer dizer "u depende de v". A busca só termina u depois de terminar as dependências dele. É a ideia da [ordenação topológica](5-4-ordenacao-topologica.qmd), na próxima seção, e dos [componentes fortemente conexos](5-5-componentes-fortemente-conexos.qmd), na seguinte.
+:::
+
+### O caminho existe, mas não é o menor
+
+Cada vértice alcançado tem um **anterior**, como na busca em largura: é aquele de onde a busca chegou. As setas da figura formam a árvore da busca, e seguindo os anteriores achamos um caminho.
+
+Mas olhe o caminho de D até E: **D, B, A, C, E**. São quatro ligações, e D é vizinho de E. A busca chegou a E dando a volta, antes de olhar a ligação direta.
+
+::: {.callout-warning}
+## Não use a busca em profundidade para achar o menor caminho
+Ela responde **se** há caminho e mostra **um** deles, que pode ser bem mais longo que o necessário. Por isso, ela não anota distâncias. Para o menor número de arestas, use a [busca em largura](5-2-busca-em-largura.qmd).
+:::
+
+### Componentes conexos
+
+A busca a partir de D não alcançou G. Para visitar o grafo **inteiro**, recomeçamos: terminada uma busca, procuramos um vértice ainda não visitado e partimos dele, sem apagar os visitados. Repetimos até não sobrar ninguém.
+
+Em um grafo **sem direção**, cada recomeço descobre um pedaço completo, chamado de **componente conexo**. Dentro dele, há caminho entre quaisquer dois vértices, e não há aresta que saia dele. A rede de lojas tem dois: um com A, B, C, D, E e F, e outro só com G. Um grafo é conexo quando tem um só componente.
+
+Então, para saber quantos componentes há, basta **contar as origens**.
+
+E se a origem do primeiro fosse A, em vez de D? A ordem da visita mudaria, e os componentes seriam os mesmos.
+
+**Com direção, isso não vale.** Na rede de seguidores, uma busca a partir de Ana alcança Bia, Caio e Eva. A partir de Eva, não alcança ninguém. O número de recomeços depende de por onde começamos. A pergunta certa, nesse caso, é a da [seção 5.5](5-5-componentes-fortemente-conexos.qmd).
+
+### No papel, passo a passo
+
+Prepare três lugares: a **pilha**, a lista da **visita** e a lista do **término**. Ao lado de cada vértice visitado, anote o anterior.
+
+1. Escreva a origem na pilha e na visita, com um traço no anterior.
+2. Olhe o topo da pilha, u. Procure, em ordem alfabética, o primeiro vizinho de u que não está na visita.
+3. Se achar um, v, escreva v no fim da visita, com o anterior u, e ponha v no topo da pilha.
+4. Se não achar, risque u da pilha e escreva u no fim do término.
+5. Repita os passos 2 a 4 até a pilha esvaziar.
+6. Para visitar o grafo inteiro, recomece do primeiro vértice que não está na visita.
+
+No fim, as duas listas têm os mesmos vértices.
+
+## 2. Visualização
+
+### A pilha, passo a passo
+
+::: {.content-visible when-format="html"}
+O simulador começa na loja D e visita o grafo inteiro. Use **Avançar** e acompanhe a pilha crescer e diminuir:
+
+```{=html}
+<div class="sim" data-sim="busca-em-profundidade" data-grafo="lojas" data-origem="D" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Depois, troque a origem para **A**. As duas ordens mudam bastante. O número de componentes muda?
+:::
+
+::: {.content-visible when-format="typst"}
+Refaça esta tabela no papel. O topo da pilha é o último da linha:
+
+| Topo | Vizinhos | O que acontece | Pilha depois |
+|:-:|---|---|---|
+| | | abre D | D |
+| D | B, E, F | abre B | D B |
+| B | A, C, D | abre A | D B A |
+| A | B, C | abre C | D B A C |
+| C | A, B, E | abre E | D B A C E |
+| E | C, D | termina E | D B A C |
+| C | A, B, E | termina C | D B A |
+| A | B, C | termina A | D B |
+| B | A, C, D | termina B | D |
+| D | B, E, F | abre F | D F |
+| F | D | termina F | D |
+| D | B, E, F | termina D | vazia |
+
+: {tbl-colwidths="[12,24,32,32]"}
+
+Para visitar o grafo inteiro, falta recomeçar em G, que abre e logo termina. Para ver a pilha e o desenho mudarem juntos, abra o [simulador no site](../simuladores/busca-em-profundidade.html?grafo=lojas&origem=D&previsao=nao).
+:::
+
+Leia a pilha do fundo para o topo, em qualquer momento. Ela é sempre um **caminho** do grafo, da origem até o vértice atual.
+
+### Com direção
+
+A busca só avança no sentido das setas. Na rede de seguidores, visitando o grafo inteiro:
+
+| Primeira origem | Visita | Término | Origens |
+|---|---|---|---|
+| Ana | Ana, Bia, Caio, Eva, Davi | Eva, Caio, Bia, Ana, Davi | Ana e Davi |
+| Eva | Eva, Ana, Bia, Caio, Davi | Eva, Caio, Bia, Ana, Davi | Eva, Ana e Davi |
+
+: {tbl-colwidths="[18,32,32,18]"}
+
+Depois da primeira origem, seguimos a ordem alfabética. São duas origens em uma linha e três na outra, no mesmo grafo. É por isso que, com direção, elas não contam componentes.
+
+## 3. Previsão do próximo passo
+
+### Primeiro, no papel {#sec-anote-5-3}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Faça a busca na rede de lojas a partir de **A**, sem recomeçar. Qual é a ordem da visita? E a de término?
+2. Na mesma busca, qual é o caminho até F que os anteriores dão? Quantas ligações ele tem a mais que o da busca em largura?
+3. Um grafo sem direção tem 10 vértices e 4 arestas. Quantos componentes ele tem, no mínimo?
+4. Em um grafo sem direção, P já tinha terminado quando Q foi aberto. Pode haver uma aresta entre P e Q?
+5. E se o grafo tiver direção: pode haver uma seta de P para Q? E de Q para P?
+6. Cinco vértices são todos vizinhos de todos. Qual é a altura máxima da pilha? E se eles formarem uma estrela, com um no centro e quatro nas pontas, e a busca começar no centro?
+7. O que este programa imprime?
+
+```python
+g = {"P": ["Q", "R"], "Q": ["S"], "R": ["S"], "S": []}
+
+def f(u, vistos):
+    vistos.add(u)
+    for v in g[u]:
+        if v not in vistos:
+            f(v, vistos)
+    print(u, end=" ")
+
+f("P", set())
+```
+
+### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+O grafo é sorteado, sem direção e com poucas ligações. Diga se a busca avança ou volta, e para onde. Quando a pilha esvaziar, diga de onde ela recomeça. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="busca-em-profundidade" data-grafo="esparso" data-semente="7" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/busca-em-profundidade.js"></script>
+```
+
+Use **Sortear outro** até acertar uma busca inteira. Depois, repita com os grafos **Sorteado, sem direção**, que tem mais ligações, e **Sorteado, com direção**.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/busca-em-profundidade.html?grafo=esparso&semente=7&previsao=passo). Ele só avança depois que você disser se a busca avança ou volta, e para onde.
+
+Sem internet, desenhe um grafo com seis vértices e cinco arestas e visite-o inteiro, a partir de duas origens diferentes. Confira: o número de componentes precisa ser igual nas duas.
+:::
+
+## 4. Implementação em Python
+
+Os exemplos usam `criar_grafo`, `lojas` e `rede`, da seção 5.1, e `recuperar_caminho` e `busca_em_largura`, da 5.2.
+
+### Só visitar
+
+Compare com a `pre_ordem` da seção 1.2. No lugar da esquerda e da direita, há um `for` nos vizinhos:
+
+```python
+def percorrer_em_profundidade(grafo, u, visitados, ordem):
+    visitados.add(u)
+    ordem.append(u)
+    for v in grafo[u]:
+        if v not in visitados:
+            percorrer_em_profundidade(grafo, v, visitados, ordem)
+
+ordem = []
+percorrer_em_profundidade(lojas, "D", set(), ordem)
+print(ordem)
+```
+
+```
+['D', 'B', 'A', 'C', 'E', 'F']
+```
+
+- **Não há pilha no código.** Ela é a pilha de chamadas.
+- **Não há caso base escrito.** A chamada termina quando nenhum vizinho passa no `if`. Os visitados só aumentam, e por isso a recursão acaba.
+- **O `if` fica dentro do `for`.** A pergunta é feita na hora de avançar, porque a chamada do vizinho anterior pode ter visitado os seguintes.
+- **Todas as chamadas usam os mesmos `visitados` e `ordem`.** Se cada uma tivesse os seus, a busca daria voltas sem fim.
+
+### Anterior e término
+
+Agora, a versão que usaremos daqui em diante. O dicionário `anterior` diz quem já foi visitado, e o conjunto desaparece. A última linha anota o término:
+
+```python
+def visitar(grafo, u, anterior, termino):
+    for v in grafo[u]:
+        if v not in anterior:
+            anterior[v] = u
+            visitar(grafo, v, anterior, termino)
+    termino.append(u)
+
+def busca_em_profundidade(grafo, origem):
+    anterior = {origem: None}
+    termino = []
+    visitar(grafo, origem, anterior, termino)
+    return anterior, termino
+
+anterior, termino = busca_em_profundidade(lojas, "D")
+print(anterior)
+print(termino)
+```
+
+```
+{'D': None, 'B': 'D', 'A': 'B', 'C': 'A', 'E': 'C', 'F': 'D'}
+['E', 'C', 'A', 'B', 'F', 'D']
+```
+
+`visitar` faz o trabalho, e `busca_em_profundidade` prepara o começo. O que ela devolve combina com a busca em largura:
+
+- **`anterior`** tem a mesma forma: o da origem é `None`, e quem não foi alcançado não aparece. As chaves ficam na ordem da visita, e `list(anterior)` a devolve.
+- **`termino`** ocupa o lugar de `distancia`. Aqui, uma distância enganaria, porque o caminho pode não ser o menor.
+
+A posição do `append` decide tudo. Antes do `for`, a lista seria a ordem da visita. Depois dele, é a de término. É a mesma diferença entre pré-ordem e pós-ordem.
+
+Como `anterior` não mudou, `recuperar_caminho` também não muda:
+
+```python
+print(recuperar_caminho(anterior, "E"))
+_, da_largura = busca_em_largura(lojas, "D")
+print(recuperar_caminho(da_largura, "E"))
+```
+
+```
+['D', 'B', 'A', 'C', 'E']
+['D', 'E']
+```
+
+### O grafo inteiro
+
+Um `for` em volta da busca recomeça a partir de quem ainda não foi visitado:
+
+```python
+def busca_completa(grafo):
+    anterior, termino = {}, []
+    for origem in grafo:
+        if origem not in anterior:
+            anterior[origem] = None
+            visitar(grafo, origem, anterior, termino)
+    return anterior, termino
+
+print(busca_completa(lojas)[1])
+print(busca_completa(rede)[1])
+```
+
+```
+['F', 'D', 'E', 'C', 'B', 'A', 'G']
+['Eva', 'Caio', 'Bia', 'Ana', 'Davi']
+```
+
+A primeira origem agora é A, a primeira chave do dicionário. O `anterior` é criado **uma só vez**, fora do laço. É isso que impede uma busca de repetir o trabalho das outras.
+
+### Componentes conexos
+
+Cada origem começa um componente. Se dermos a cada busca uma lista de término nova, a lista sai pronta com os vértices do componente:
+
+```python
+def componentes(grafo):
+    anterior, grupos = {}, []
+    for origem in grafo:
+        if origem not in anterior:
+            anterior[origem] = None
+            grupo = []
+            visitar(grafo, origem, anterior, grupo)
+            grupos.append(grupo)
+    return grupos
+
+print(componentes(lojas))
+```
+
+```
+[['F', 'D', 'E', 'C', 'B', 'A'], ['G']]
+```
+
+A função supõe um grafo **sem direção**.
+
+Voltemos aos cadastros. Em vez de comparar todos os pares, ponha no grafo também os e-mails e os telefones. Cada cadastro é ligado aos **seus contatos**, e dois cadastros com o mesmo telefone se encontram nele:
+
+![O grafo dos cadastros. Cada cliente é um componente.](figuras/5-3-cadastros.svg){fig-alt="À esquerda, um componente com os cadastros 101, 102 e 104, ligados pelos telefones 9111 e 9333 e pelos e-mails ana e ana.lima. No meio, o cadastro 103 com os seus dois contatos. À direita, o cadastro 105 com os seus." width="100%"}
+
+```python
+cadastros = {
+    101: ["ana@exemplo.com", "9111"],
+    102: ["ana.lima@exemplo.com", "9111"],
+    103: ["rui@exemplo.com", "9222"],
+    104: ["ana.lima@exemplo.com", "9333"],
+    105: ["bia@exemplo.com", "9444"],
+}
+pares = [(codigo, contato) for codigo in cadastros
+         for contato in cadastros[codigo]]
+for grupo in componentes(criar_grafo(pares)):
+    print(sorted(v for v in grupo if v in cadastros))
+```
+
+```
+[101, 102, 104]
+[103]
+[105]
+```
+
+São **três** clientes. Esse trabalho se chama **deduplicação**, e aparece sempre que juntamos dados de fontes diferentes.
+
+::: {.callout-warning}
+## Uma aresta errada junta dois componentes inteiros
+Uma família pode usar o mesmo telefone fixo, e um funcionário com pressa pode digitar 0000 em cem cadastros. Para o grafo, todos virariam uma pessoa só. Antes de confiar no resultado, olhe os componentes maiores.
+:::
+
+### Quando a pilha de chamadas enche
+
+A recursão tem o limite que você conhece da seção 1.2. Em um grafo, ele aparece mais cedo do que parece, porque a pilha cresce com o **caminho**, e o da busca em profundidade costuma ser longo. Dez mil lojas em fila já bastam:
+
+```python
+estrada = criar_grafo([(i, i + 1) for i in range(9999)])
+try:
+    busca_em_profundidade(estrada, 0)
+except RecursionError:
+    print("A pilha de chamadas encheu")
+```
+
+```
+A pilha de chamadas encheu
+```
+
+A saída é usar uma pilha nossa. O que cada chamada em espera guarda? O vértice e **até onde ela já foi na lista de vizinhos**. O Python tem um objeto que lembra a posição em um percurso, o **iterador**. `iter(x)` cria um, e `next(it, None)` devolve o próximo valor, ou `None` se acabaram:
+
+```python
+def visitar_com_pilha(grafo, origem, anterior, termino):
+    pilha = [(origem, iter(grafo[origem]))]
+    while pilha:
+        u, vizinhos = pilha[-1]
+        v = next(vizinhos, None)
+        if v is None:
+            pilha.pop()
+            termino.append(u)
+        elif v not in anterior:
+            anterior[v] = u
+            pilha.append((v, iter(grafo[v])))
+
+anterior, termino = {0: None}, []
+visitar_com_pilha(estrada, 0, anterior, termino)
+print(len(termino), termino[0], termino[-1])
+```
+
+```
+10000 9999 0
+```
+
+- **`pilha[-1]` olha o topo sem retirar.** O vértice só sai quando os vizinhos acabam.
+- **O iterador continua de onde parou.** Quando u volta ao topo, `next` devolve o vizinho seguinte, e não o primeiro.
+- **`None` não pode ser um vértice**, porque aqui ele quer dizer que os vizinhos acabaram.
+
+As duas funções recebem os mesmos parâmetros e dão o mesmo resultado. Então uma pode tomar o lugar da outra. Com grafos grandes, escreva esta linha depois das definições:
+
+```python
+visitar_recursiva = visitar
+visitar = visitar_com_pilha
+```
+
+O Python só procura o nome `visitar` na hora da chamada. Por isso, `busca_em_profundidade`, `busca_completa` e `componentes` passam a usar a pilha, sem mudar nada nelas. A primeira linha guarda a versão recursiva, para os testes.
+
+## 5. Testes e análise de complexidade
+
+### Testes
+
+O primeiro gabarito não tem pilha nem recursão. A cada passo, ele procura, do visitado **mais recente** para o mais antigo, o primeiro que ainda tem um vizinho novo. É a regra da etapa 1 escrita de um jeito muito lento:
+
+```python
+def visita_devagar(grafo, origem):
+    ordem = [origem]
+    while True:
+        novos = [v for u in reversed(ordem) for v in grafo[u] if v not in ordem]
+        if not novos:
+            return ordem
+        ordem.append(novos[0])
+```
+
+O segundo gabarito é para os componentes. Cada vértice começa com um rótulo próprio, e vizinhos ficam com o menor dos dois, até nada mudar. No fim, dois vértices têm o mesmo rótulo se estão no mesmo componente:
+
+```python
+def rotulos_devagar(grafo):
+    rotulo = {v: v for v in grafo}
+    mudou = True
+    while mudou:
+        mudou = False
+        for u in grafo:
+            for v in grafo[u]:
+                if rotulo[v] < rotulo[u]:
+                    rotulo[u] = rotulo[v]
+                    mudou = True
+    return rotulo
+```
+
+Agora, muitos grafos sorteados:
+
+```python
+import random
+
+random.seed(5)
+for _ in range(2000):
+    n, dirigido = random.randint(1, 12), random.random() < 0.5
+    pares = [(u, v) for u in range(n) for v in range(n)
+             if (u != v if dirigido else u < v)]
+    m = random.randint(0, min(len(pares), 2 * n))
+    sorteadas = random.sample(pares, m)
+    grafo = criar_grafo(sorteadas, vertices=range(n), dirigido=dirigido)
+
+    anterior, termino = busca_em_profundidade(grafo, 0)
+    assert list(anterior) == visita_devagar(grafo, 0)
+    assert sorted(termino) == sorted(busca_em_largura(grafo, 0)[0])
+    for v in termino:
+        caminho = recuperar_caminho(anterior, v)
+        assert all(b in grafo[a] for a, b in zip(caminho, caminho[1:]))
+        assert v == 0 or termino.index(v) < termino.index(anterior[v])
+
+    outro_anterior, outro_termino = {0: None}, []
+    visitar_recursiva(grafo, 0, outro_anterior, outro_termino)
+    assert (outro_anterior, outro_termino) == (anterior, termino)
+
+    if not dirigido:
+        rotulo = rotulos_devagar(grafo)
+        grupos = componentes(grafo)
+        assert sum(len(g) for g in grupos) == n
+        assert len(grupos) == len(set(rotulo.values()))
+        assert all(len({rotulo[v] for v in g}) == 1 for g in grupos)
+print("2000 grafos conferidos")
+```
+
+```
+2000 grafos conferidos
+```
+
+Dois testes merecem atenção. As duas buscas alcançam **os mesmos vértices**, embora em ordens diferentes. E ninguém termina depois do seu anterior.
+
+### Quanto custa
+
+A conta é a da busca em largura:
+
+- **Cada vértice é aberto uma só vez**, porque é marcado ao abrir.
+- **Os vizinhos de cada vértice são olhados uma só vez.** A soma é 2m, sem direção, ou m, com direção.
+
+| Função | Tempo | Memória extra |
+|---|:-:|:-:|
+| `busca_em_profundidade` | O(n + m) | O(n) |
+| `busca_completa` | O(n + m) | O(n) |
+| `componentes` | O(n + m) | O(n) |
+| Uma busca nova para cada vértice, com `anterior` vazio | O(n · (n + m)) | O(n) |
+
+: {tbl-colwidths="[52,26,22]"}
+
+Os tempos são em média, por causa dos dicionários.
+
+A segunda linha costuma surpreender. Há um `for` com até n buscas, e o custo não é multiplicado por n: como os visitados são os mesmos, as buscas **dividem** o grafo entre si, em vez de repeti-lo. A última linha mostra o que acontece sem esse cuidado.
+
+As duas buscas têm o mesmo O(n), mas gastam a memória em situações opostas. A pilha cresce em grafos **compridos**, como a estrada. A fila cresce em grafos **largos**, como uma estrela.
+
+### Na prática
+
+Em que momento uma rede deixa de ser um monte de grupos soltos? Sorteamos amizades entre 10 mil pessoas, cada vez mais, e contamos os componentes e o tamanho do maior:
+
+```python
+random.seed(1)
+n = 10000
+for media in [0.5, 1, 1.5, 2, 3, 5, 10]:
+    m = int(media * n / 2)
+    amizades = [random.sample(range(n), 2) for _ in range(m)]
+    grupos = componentes(criar_grafo(amizades, vertices=range(n)))
+    print(media, len(grupos), max(len(g) for g in grupos))
+```
+
+```
+0.5 7501 16
+1 5002 854
+1.5 2849 5835
+2 1582 8050
+3 538 9402
+5 58 9941
+10 1 10000
+```
+
+- **Com menos de um amigo por pessoa, em média, só há grupos pequenos.**
+- **Pouco depois de um, surge um gigante.** Com média 1,5, um só grupo já tem mais da metade da rede. Com 3, tem 94%.
+- **Os outros continuam pequenos.** O que sobra são pessoas sozinhas ou grupinhos.
+
+A mudança brusca perto de 1 foi demonstrada pelos matemáticos Erdős e Rényi, em 1960. Ela explica por que um boato, ou um vírus, às vezes não sai do lugar e às vezes alcança quase todo mundo: basta uma pequena mudança no número médio de contatos.
+
+E o caminho? Na última rede, com 10 amigos por pessoa, vamos da pessoa 0 à pessoa 1 com as duas buscas:
+
+```python
+pessoas = criar_grafo(amizades, vertices=range(n))
+for busca, dic in [("largura", busca_em_largura(pessoas, 0)[1]),
+                   ("profundidade", busca_em_profundidade(pessoas, 0)[0])]:
+    print(busca, len(recuperar_caminho(dic, 1)) - 1)
+```
+
+```
+largura 5
+profundidade 7229
+```
+
+As duas dizem que há caminho. Uma passa por 5 amizades, e a outra, por mais de 7 mil. Com a versão recursiva, a pilha de chamadas teria enchido.
+
+| Situação | O que usar |
+|---|---|
+| Menor número de arestas | [busca em largura](5-2-busca-em-largura.qmd) |
+| Componentes conexos | qualquer uma das duas |
+| Há caminho entre dois vértices? | qualquer uma das duas |
+| Há ciclos? Em que ordem fazer as tarefas? | busca em profundidade, na [seção 5.4](5-4-ordenacao-topologica.qmd) |
+| Testar todas as possibilidades | busca em profundidade, como no exercício 6 |
+
+: {tbl-colwidths="[50,50]"}
+
+### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-5-3).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. A visita é **A, B, C, E, D, F**, e o término é **F, D, E, C, B, A**. A busca avançou sem voltar nenhuma vez até F, e por isso uma ordem é a outra ao contrário.
+2. **A, B, C, E, D, F**, com 5 ligações. O da busca em largura tem 3, e são **2 a mais**.
+3. **Seis.** Sem arestas, seriam 10 componentes. Cada aresta junta no máximo dois deles e tira 1 da conta: 10 − 4 = 6. Se houver um ciclo, uma das arestas não junta ninguém, e sobram mais.
+4. **Não.** Para terminar, P olhou todos os vizinhos. Se Q fosse um deles e ainda não tivesse sido visitado, a busca teria avançado para Q antes de P terminar.
+5. **De P para Q, não**, pelo mesmo motivo. **De Q para P, sim**: ao terminar, P só olhou as setas que saem dele. Na rede de seguidores, Caio termina antes de Davi ser aberto, e Davi segue Caio.
+6. No primeiro, **5**: de cada vértice há sempre um novo para onde avançar. Na estrela, **2**: o centro e uma ponta de cada vez.
+7. `S Q R P`. É a ordem de término. S termina primeiro, e R o encontra já visitado.
+:::
+
+## Pratique
+
+1. Volte ao site da [seção 5.1](5-1-grafos.qmd): inicial aponta para contato e cursos; contato, para inicial; cursos, para inicial e inscrição; inscrição, para cursos; e promoção, para inscrição. No papel, faça a busca em profundidade a partir da **inicial** e a partir da **promoção**. Escreva as duas ordens de cada uma.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+site = criar_grafo([("contato", "inicial"), ("cursos", "inicial"),
+                    ("cursos", "inscrição"), ("inicial", "contato"),
+                    ("inicial", "cursos"), ("inscrição", "cursos"),
+                    ("promoção", "inscrição")], dirigido=True)
+for origem in ["inicial", "promoção"]:
+    anterior, termino = busca_em_profundidade(site, origem)
+    print(list(anterior))
+    print(termino)
+```
+
+```
+['inicial', 'contato', 'cursos', 'inscrição']
+['contato', 'inscrição', 'cursos', 'inicial']
+['promoção', 'inscrição', 'cursos', 'inicial', 'contato']
+['contato', 'inicial', 'cursos', 'inscrição', 'promoção']
+```
+
+É assim que trabalha um programa simples que copia um site: abre uma página, segue o primeiro link novo e só volta quando não há mais links.
+:::
+
+2. Um colega pegou `percorrer_em_largura`, da seção 5.2, e trocou `fila.popleft()` por `fila.pop()`. "Troquei a fila por uma pilha, então agora é em profundidade." Teste com as arestas P-Q, P-R, P-S e Q-S. O que está errado? Corrija.
+
+::: {.callout-tip collapse="true"}
+## O que está errado
+```python
+def quase_profundidade(grafo, origem):
+    visitados = {origem}
+    pilha = [origem]
+    ordem = []
+    while pilha:
+        u = pilha.pop()
+        ordem.append(u)
+        for v in grafo[u]:
+            if v not in visitados:
+                visitados.add(v)
+                pilha.append(v)
+    return ordem
+
+teste = criar_grafo([("P", "Q"), ("P", "R"), ("P", "S"), ("Q", "S")])
+print(quase_profundidade(teste, "P"))
+```
+
+```
+['P', 'S', 'R', 'Q']
+```
+
+De S, a busca deveria avançar para Q, vizinho dele e ainda não visitado. Mas Q foi marcado cedo demais, quando P o empilhou, e a busca foi para R. Ela alcança todo mundo, e a ordem não é em profundidade.
+:::
+
+::: {.callout-tip collapse="true"}
+## A correção
+Na pilha, a marca precisa ficar para a **saída**, o contrário da fila:
+
+```python
+def profundidade_com_repetidos(grafo, origem):
+    visitados = set()
+    pilha = [origem]
+    ordem = []
+    while pilha:
+        u = pilha.pop()
+        if u in visitados:
+            continue
+        visitados.add(u)
+        ordem.append(u)
+        for v in reversed(grafo[u]):
+            if v not in visitados:
+                pilha.append(v)
+    return ordem
+
+print(profundidade_com_repetidos(teste, "P"))
+print(profundidade_com_repetidos(lojas, "D"))
+```
+
+```
+['P', 'Q', 'S', 'R']
+['D', 'B', 'A', 'C', 'E', 'F']
+```
+
+O `reversed` faz o primeiro vizinho sair primeiro. O preço são os vértices repetidos na pilha, que pode chegar a O(n + m), e a falta da ordem de término. A `visitar_com_pilha` não tem esses problemas, porque só empilha o vértice na hora de avançar para ele.
+:::
+
+3. A planta do depósito da seção 5.2 mudou, e as prateleiras `#` deixaram áreas isoladas. O robô só anda para cima, para baixo e para os lados. Escreva `areas(planta)`, que devolve o tamanho de cada área livre, da maior para a menor. Não monte o grafo.
+
+```python
+planta = ["..#...",
+          ".##.#.",
+          "##.##.",
+          "...#..",
+          ".#.###"]
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Cada área é um componente do grafo implícito. Usamos a `vizinhos_na_planta`, da seção 5.2:
+
+```python
+def areas(planta):
+    visitadas, tamanhos = set(), []
+    for i in range(len(planta)):
+        for j in range(len(planta[0])):
+            if planta[i][j] == "#" or (i, j) in visitadas:
+                continue
+            visitadas.add((i, j))
+            pilha, tamanho = [(i, j)], 0
+            while pilha:
+                u = pilha.pop()
+                tamanho += 1
+                for v in vizinhos_na_planta(planta, u):
+                    if v not in visitadas:
+                        visitadas.add(v)
+                        pilha.append(v)
+            tamanhos.append(tamanho)
+    return sorted(tamanhos, reverse=True)
+
+print(areas(planta))
+```
+
+```
+[8, 6, 3]
+```
+
+Aqui usamos a pilha do colega do exercício 2, e não há erro: para contar, a ordem da visita não importa. O custo é O(n), em média, com n igual ao número de posições, mais a ordenação dos tamanhos.
+
+A mesma ideia conta manchas em uma imagem de satélite ou pinta uma região em um editor de desenhos.
+:::
+
+4. A rede quer que se possa ir de qualquer loja a qualquer outra. Escreva `novas_ligacoes(grafo)`, que devolve uma lista com o **menor número** possível de ligações a construir. Por que não dá para fazer com menos?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Basta ligar cada componente ao seguinte, por um vértice qualquer:
+
+```python
+def novas_ligacoes(grafo):
+    grupos = componentes(grafo)
+    return [(a[0], b[0]) for a, b in zip(grupos, grupos[1:])]
+
+ilhas = criar_grafo([("A", "B"), ("C", "D"), ("D", "E")], vertices="ABCDEFG")
+print(len(componentes(ilhas)), novas_ligacoes(ilhas))
+```
+
+```
+4 [('B', 'E'), ('E', 'F'), ('F', 'G')]
+```
+
+Com k componentes, são k − 1 ligações. Cada ligação nova junta no máximo dois componentes e diminui a conta em 1. Para ir de k a 1, são necessárias pelo menos k − 1.
+:::
+
+5. Uma ligação é **sobressalente** quando pode ser fechada sem separar nenhuma loja. Se há um ciclo, há uma. Escreva `tem_ciclo(grafo)` para um grafo **sem direção**, usando só n, m e o número de componentes c. Dica: quantas arestas a busca usa para avançar?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Cada vértice, menos as origens, foi aberto por **uma** aresta, a que vem do anterior. Então a busca usa n − c arestas. Se o grafo tem mais que isso, a aresta que sobrou liga dois vértices que já tinham caminho entre si, e fecha um ciclo:
+
+```python
+def tem_ciclo(grafo):
+    m = sum(len(vizinhos) for vizinhos in grafo.values()) // 2
+    return m > len(grafo) - len(componentes(grafo))
+
+print(tem_ciclo(lojas), tem_ciclo(ilhas))
+```
+
+```
+True False
+```
+
+Nas lojas, a busca usa 7 − 2 = 5 arestas, e há 7. As duas a mais são as linhas tracejadas da figura.
+
+Com um só componente e sem ciclos, m = n − 1, e o grafo é uma árvore. **Com direção, essa conta não funciona**: duas setas podem chegar ao mesmo vértice sem fechar um ciclo. A [próxima seção](5-4-ordenacao-topologica.qmd) resolve esse caso.
+:::
+
+6. **Desafio.** A seção 5.2 disse que testar todos os trajetos não serve, porque a quantidade deles explode. Confira. Escreva `todos_os_caminhos(grafo, origem, destino)`, que devolve todos os caminhos sem repetir vértices. Ache o mais barato de A até F na rede de lojas. Depois, conte quantos há entre dois vértices quando todos são vizinhos de todos, com n de 4 a 9.
+
+::: {.callout-tip collapse="true"}
+## Os caminhos
+É a busca em profundidade com uma diferença: ao voltar, o vértice **deixa** de estar visitado, para poder entrar em outros caminhos.
+
+```python
+def todos_os_caminhos(grafo, origem, destino):
+    achados, caminho = [], [origem]
+
+    def avancar(u):
+        if u == destino:
+            achados.append(caminho.copy())
+            return
+        for v in grafo[u]:
+            if v not in caminho:
+                caminho.append(v)
+                avancar(v)
+                caminho.pop()
+
+    avancar(origem)
+    return achados
+
+def custo(grafo, caminho):
+    return sum(grafo[a][b] for a, b in zip(caminho, caminho[1:]))
+
+trajetos = todos_os_caminhos(lojas, "A", "F")
+for trajeto in sorted(trajetos, key=lambda t: custo(lojas, t)):
+    print(custo(lojas, trajeto), trajeto)
+```
+
+```
+16 ['A', 'C', 'B', 'D', 'F']
+18 ['A', 'B', 'D', 'F']
+21 ['A', 'C', 'E', 'D', 'F']
+27 ['A', 'B', 'C', 'E', 'D', 'F']
+```
+
+- **O `append` e o `pop` ficam em volta da chamada.** O que a ida fez, a volta desfaz. Essa técnica se chama **retrocesso**, ou *backtracking*.
+- **O `copy` é necessário.** Sem ele, todos os achados seriam a mesma lista, que termina só com a origem.
+:::
+
+::: {.callout-tip collapse="true"}
+## A contagem
+```python
+from itertools import combinations
+
+for n in range(4, 10):
+    completo = criar_grafo(combinations(range(n), 2))
+    print(n, len(todos_os_caminhos(completo, 0, 1)))
+```
+
+```
+4 5
+5 16
+6 65
+7 326
+8 1957
+9 13700
+```
+
+Com 9 vértices, já são quase 14 mil caminhos, e cada vértice a mais multiplica a conta por um número perto de n. Com 20 vértices, seriam mais de 10 quatrilhões. O trajeto mais barato custa 16 minutos, e o [algoritmo de Dijkstra](6-1-dijkstra.qmd) o encontra sem testar todos.
+:::
+
+## Resumo
+
+- A busca em profundidade avança para o primeiro vizinho não visitado e só volta quando não há mais nenhum.
+- Quem lembra o caminho de volta é uma pilha, a de chamadas ou uma nossa. Do fundo ao topo, ela é um caminho da origem ao vértice atual.
+- Cada vértice abre uma vez e termina uma vez. Ele termina depois de todos os que foram abertos a partir dele.
+- A ordem de visita corresponde à pré-ordem, e a de término, à pós-ordem.
+- `anterior` funciona como na busca em largura, mas o caminho pode não ser o menor.
+- Recomeçando a partir de quem não foi visitado, percorremos o grafo inteiro. Sem direção, cada recomeço é um componente conexo.
+- O custo é O(n + m), em média, mesmo com vários recomeços. A memória extra é O(n).

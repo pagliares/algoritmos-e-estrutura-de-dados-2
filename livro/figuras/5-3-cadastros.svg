@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" width="860" height="380" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Cadastros ligados aos seus e-mails e telefones, em três componentes</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="380" rx="10" fill="#fcf6f8"/>
+<line x1="80" y1="60" x2="270" y2="40" stroke="#62182d" stroke-width="2"/>
+<line x1="80" y1="60" x2="270" y2="110" stroke="#62182d" stroke-width="2"/>
+<line x1="80" y1="160" x2="270" y2="110" stroke="#62182d" stroke-width="2"/>
+<line x1="80" y1="160" x2="270" y2="210" stroke="#62182d" stroke-width="2"/>
+<line x1="80" y1="260" x2="270" y2="210" stroke="#62182d" stroke-width="2"/>
+<line x1="80" y1="260" x2="270" y2="280" stroke="#62182d" stroke-width="2"/>
+<line x1="420" y1="160" x2="550" y2="110" stroke="#62182d" stroke-width="2"/>
+<line x1="420" y1="160" x2="550" y2="210" stroke="#62182d" stroke-width="2"/>
+<line x1="640" y1="160" x2="770" y2="110" stroke="#62182d" stroke-width="2"/>
+<line x1="640" y1="160" x2="770" y2="210" stroke="#62182d" stroke-width="2"/>
+<rect x="48" y="38" width="64" height="44" rx="22" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="80" y="66" font-size="17" fill="#20090f" text-anchor="middle">101</text>
+<rect x="48" y="138" width="64" height="44" rx="22" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="80" y="166" font-size="17" fill="#20090f" text-anchor="middle">102</text>
+<rect x="48" y="238" width="64" height="44" rx="22" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="80" y="266" font-size="17" fill="#20090f" text-anchor="middle">104</text>
+<rect x="210" y="93" width="120" height="34" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="270" y="115.5" font-size="15" fill="#20090f" text-anchor="middle">9111</text>
+<rect x="210" y="263" width="120" height="34" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="270" y="285.5" font-size="15" fill="#20090f" text-anchor="middle">9333</text>
+<rect x="210" y="193" width="120" height="34" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="270" y="215.5" font-size="15" fill="#20090f" text-anchor="middle">ana.lima@</text>
+<rect x="210" y="23" width="120" height="34" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="270" y="45.5" font-size="15" fill="#20090f" text-anchor="middle">ana@</text>
+<rect x="388" y="138" width="64" height="44" rx="22" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="420" y="166" font-size="17" fill="#20090f" text-anchor="middle">103</text>
+<rect x="510" y="93" width="80" height="34" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="550" y="115.5" font-size="15" fill="#20090f" text-anchor="middle">rui@</text>
+<rect x="510" y="193" width="80" height="34" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="550" y="215.5" font-size="15" fill="#20090f" text-anchor="middle">9222</text>
+<rect x="608" y="138" width="64" height="44" rx="22" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="640" y="166" font-size="17" fill="#20090f" text-anchor="middle">105</text>
+<rect x="730" y="93" width="80" height="34" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="770" y="115.5" font-size="15" fill="#20090f" text-anchor="middle">bia@</text>
+<rect x="730" y="193" width="80" height="34" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="770" y="215.5" font-size="15" fill="#20090f" text-anchor="middle">9444</text>
+<line x1="364" y1="20" x2="364" y2="310" stroke="#dccbd0" stroke-width="1.5" stroke-dasharray="4 5"/>
+<line x1="599" y1="20" x2="599" y2="310" stroke="#dccbd0" stroke-width="1.5" stroke-dasharray="4 5"/>
+<text x="175" y="350" font-size="15" fill="#62575a" text-anchor="middle">um cliente</text>
+<text x="482" y="350" font-size="15" fill="#62575a" text-anchor="middle">outro</text>
+<text x="722" y="350" font-size="15" fill="#62575a" text-anchor="middle">outro</text>
+</svg>
