@@ -129,6 +129,8 @@ body.quarto-dark .sim .sim-no.sim-preto circle { stroke: #cbaeb7; }
 .sim .sim-aresta.sim-atual polygon { fill: var(--sim-acao); }
 .sim .sim-aresta.sim-espera line { stroke: var(--sim-espera-borda); stroke-width: 4; }
 .sim .sim-aresta.sim-espera polygon { fill: var(--sim-espera-borda); }
+.sim .sim-aresta.sim-feito line { stroke: var(--sim-certa-borda); stroke-width: 4; }
+.sim .sim-aresta.sim-feito polygon { fill: var(--sim-certa-borda); }
 .sim .sim-matriz { width: auto; margin: 0.3rem 0 0.8rem; border-collapse: collapse; font-family: var(--bs-font-monospace, monospace); font-size: 0.9rem; }
 .sim .sim-matriz th, .sim .sim-matriz td { height: 1.9rem; min-width: 2.1rem; padding: 0 0.3rem; text-align: center; vertical-align: middle; }
 .sim .sim-matriz th { font-weight: 400; color: var(--sim-suave); border: 0; }
@@ -141,7 +143,9 @@ body.quarto-dark .sim .sim-no.sim-preto circle { stroke: #cbaeb7; }
 .sim .sim-listas .sim-dono { min-width: 3.2rem; text-align: right; font-family: var(--bs-font-monospace, monospace); color: var(--sim-suave); }
 .sim .sim-listas .sim-fileira { min-height: 0; margin: 0; padding: 0; }
 .sim[data-sim="grafo"] .sim-texto { min-height: 4.5em; }
-@container (min-width: 640px) { .sim[data-sim="grafo"] .sim-bastidores { grid-template-columns: 1fr 1fr; } }
+@container (min-width: 640px) {
+  .sim[data-sim="grafo"] .sim-bastidores, .sim[data-sim="busca-em-largura"] .sim-bastidores { grid-template-columns: 1fr 1fr; }
+}
 
 /* Código e contas */
 .sim .sim-bastidores { display: grid; gap: 1rem; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--sim-borda); }

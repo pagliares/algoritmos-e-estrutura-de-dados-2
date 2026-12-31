@@ -1001,6 +1001,36 @@ def matriz_e_listas():
     f.salvar("5-1-representacoes.svg")
 
 
+def ondas_da_busca():
+    f = Figura(860, 350, "A rede de lojas dividida pela distância até a loja A")
+    for x in (165, 360, 555, 710):
+        f.linha(x, 20, x, 330, "#dccbd0", 1, seta=False, tracejado=True)
+    for d, x in enumerate((80, 250, 470, 635)):
+        f.texto(x, 40, f"distância {d}", 14, SUAVE)
+    baixar = {loja: (x, y + 30) for loja, (x, y) in LOJAS.items()}
+    for u, v, _ in LIGACOES_DAS_LOJAS:
+        f.linha(*baixar[u], *baixar[v], seta=False)
+    for loja, (x, y) in baixar.items():
+        f.circulo(x, y, loja, DESTAQUE if loja == "A" else VAZIA if loja == "G" else CELULA)
+    f.texto(784, 245, "não alcançada", 14, SUAVE)
+    f.salvar("5-2-ondas.svg")
+
+
+def anteriores_da_busca():
+    f = Figura(860, 330, "O anterior de cada loja na busca a partir de A")
+    anterior = {"B": "A", "C": "A", "D": "B", "E": "C", "F": "D"}
+    for u, v, _ in LIGACOES_DAS_LOJAS:
+        if anterior.get(v) == u:
+            ligar_circulos(f, *LOJAS[v], *LOJAS[u])
+        else:
+            f.linha(*LOJAS[u], *LOJAS[v], SUAVE, 1.5, seta=False, tracejado=True)
+    for loja, (x, y) in LOJAS.items():
+        f.circulo(x, y, loja, DESTAQUE if loja in "ABDF" else VAZIA if loja == "G" else CELULA)
+    f.texto(80, 215, "origem", 14, SUAVE)
+    f.texto(784, 215, "não alcançada", 14, SUAVE)
+    f.salvar("5-2-anteriores.svg")
+
+
 def quatro_arvores():
     """Para classificar na oficina da aula 18, sem fatores nem índices."""
     f = Figura(860, 330, "Quatro árvores com os códigos 10, 20, 30, 40 e 60, para classificar")
@@ -1049,6 +1079,7 @@ if __name__ == "__main__":
                      subida_no_heap, descida_no_heap, construcao_do_heap,
                      rodadas_do_heapsort, descer_ou_subir, fila_de_prioridade,
                      k_maiores, rede_de_lojas, seguidores, matriz_e_listas,
+                     ondas_da_busca, anteriores_da_busca,
                      quatro_arvores, avl_da_revisao):
         desenhar()
     print("Figuras em", SAIDA)
