@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" width="560" height="330" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Árvore AVL com dez códigos e altura 3</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="560" height="330" rx="10" fill="#fcf6f8"/>
+<line x1="278.9" y1="51.5" x2="172.8" y2="109.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="321.1" y1="51.5" x2="427.2" y2="109.5" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="133.2" y1="139.2" x2="88.2" y2="185.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="166.8" y1="139.2" x2="211.8" y2="185.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="434.4" y1="140.3" x2="396.9" y2="184.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="465.6" y1="140.3" x2="503.1" y2="184.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="217.5" y1="224.5" x2="193.5" y2="263.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="242.5" y1="224.5" x2="266.5" y2="263.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="392.5" y1="224.5" x2="416.5" y2="263.8" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="300" cy="40" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="300" y="46.5" font-size="18" fill="#20090f" text-anchor="middle">50</text>
+<circle cx="150" cy="122" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="150" y="128.5" font-size="18" fill="#20090f" text-anchor="middle">30</text>
+<circle cx="450" cy="122" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="450" y="128.5" font-size="18" fill="#20090f" text-anchor="middle">80</text>
+<circle cx="70" cy="204" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="70" y="210.5" font-size="18" fill="#20090f" text-anchor="middle">20</text>
+<circle cx="230" cy="204" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="230" y="210.5" font-size="18" fill="#20090f" text-anchor="middle">40</text>
+<circle cx="380" cy="204" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="380" y="210.5" font-size="18" fill="#20090f" text-anchor="middle">60</text>
+<circle cx="520" cy="204" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="520" y="210.5" font-size="18" fill="#20090f" text-anchor="middle">90</text>
+<circle cx="180" cy="286" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="180" y="292.5" font-size="18" fill="#20090f" text-anchor="middle">35</text>
+<circle cx="280" cy="286" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="280" y="292.5" font-size="18" fill="#20090f" text-anchor="middle">45</text>
+<circle cx="430" cy="286" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="430" y="292.5" font-size="18" fill="#20090f" text-anchor="middle">70</text>
+</svg>
