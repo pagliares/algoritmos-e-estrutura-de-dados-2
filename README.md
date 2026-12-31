@@ -279,6 +279,16 @@ simuladores/ordenacao-topologica.html?grafo=sorteado&semente=9&previsao=passo
 
 - `grafo`: `rotina`, `ciclo` (a rotina com uma seta a mais) ou `sorteado`, que usa `semente` e tem ciclo em cerca de metade das vezes
 
+### Simulador de componentes fortemente conexos
+
+O simulador é usado na seção 5.5. Resume a primeira busca do algoritmo de Kosaraju e mostra a segunda, no grafo transposto, passo a passo. O aluno prevê de onde a segunda busca parte, o que ela faz em cada passo e, no fim, entre quais vértices há ida e volta:
+
+```
+simuladores/componentes-fortes.html?grafo=sorteado&semente=9&previsao=passo
+```
+
+- `grafo`: `ruas` (as lojas com mão única), `seguidores` ou `sorteado`, que usa `semente` e tem de dois a quatro componentes
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores e de grafos ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.

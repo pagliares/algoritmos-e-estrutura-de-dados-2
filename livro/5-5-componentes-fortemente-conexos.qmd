@@ -1,11 +1,643 @@
 ---
 title: "5.5 Componentes fortemente conexos"
 subtitle: "Capítulo 5 · Grafos: representação e percursos"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [25](../aulas/aula-25/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha a aula [25](../aulas/aula-25/index.qmd).
 
-## Temas previstos
+A prefeitura mudou o trânsito, e quase todas as ruas entre as lojas da rede agora têm **mão única**. Só a rua entre D e E continua com mão dupla. A loja G foi inaugurada, com uma rua que sai dela para F.
 
-- Grafo transposto
-- Algoritmo de Kosaraju com duas buscas em profundidade
+![A rede de lojas com as mãos novas.](figuras/5-5-ruas.svg){fig-alt="Grafo dirigido com sete lojas, de A a G. As setas vão de A para B, de B para C, de C para A, de D para B, de D para E, de E para D, de E para C, de D para F e de G para F." width="100%"}
+
+O caminhão sai de D, entrega em B e precisa voltar. Não consegue: de B, só se chega a C e a A. Sair de A e entregar em C, por outro lado, não é problema, porque uma rua leva de volta.
+
+Entre quais lojas dá para **ir e voltar**?
+
+Contar pedaços, como na seção 5.3, não responde. Sem olhar as mãos, todas as lojas estão ligadas. Com elas, o que uma busca alcança depende de onde ela começa. Vimos isso com os seguidores e deixamos a pergunta certa para esta seção.
+
+A resposta sai com duas buscas em profundidade, e a ordem de término faz a ligação entre elas.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 5.3](5-3-busca-em-profundidade.qmd), a ordem de término e as funções `visitar`, `busca_completa` e `componentes`. Da [seção 5.4](5-4-ordenacao-topologica.qmd), os ciclos e a ordem topológica. Da [seção 5.1](5-1-grafos.qmd), o grafo dirigido e `criar_grafo`.
+:::
+
+## 1. O conceito
+
+### Ir e voltar
+
+Em um grafo dirigido, u e v estão no mesmo **componente fortemente conexo** quando há caminho **de u até v e de v até u**. Os dois caminhos podem passar por lugares diferentes.
+
+![Os quatro componentes. Dentro de cada um, dá para ir e voltar entre quaisquer duas lojas.](figuras/5-5-componentes.svg){fig-alt="A mesma rede, com quatro contornos tracejados: um em volta de A, B e C, em destaque; um em volta de D e E; um só com F; e um só com G." width="100%"}
+
+São quatro:
+
+- **A, B e C** formam uma volta;
+- **D e E** têm a rua de mão dupla;
+- **F** só recebe setas. Quem entra não sai;
+- **G** só tem saída. Ninguém chega a ela.
+
+F e G estão sozinhas, e cada uma é um componente. De um vértice até ele mesmo sempre há caminho, com zero arestas.
+
+Cada vértice está em **um só** componente. Se A vai e volta com B, e B vai e volta com C, então A vai e volta com C, passando por B. Não há como estar em dois sem que os dois virem um.
+
+Quando o grafo inteiro é um só componente, ele é **fortemente conexo**. Era o que o caminhão queria.
+
+| | Componente conexo | Componente fortemente conexo |
+|---|---|---|
+| Para grafos | sem direção | dirigidos |
+| Dentro dele | há caminho entre quaisquer dois | há caminho **de ida e de volta** entre quaisquer dois |
+| De um para outro | nenhuma aresta | pode haver setas, em um só sentido |
+| Como achar | uma busca que recomeça | duas buscas que recomeçam |
+
+: {tbl-colwidths="[22,34,44]"}
+
+::: {.callout-tip}
+## Componentes e ciclos
+Se dá para ir de u a v e voltar, há um ciclo que começa e termina no mesmo componente. Então um componente com dois vértices ou mais sempre tem um **ciclo**, e todo ciclo fica **inteiro** dentro de um componente. Em um grafo sem ciclos, cada vértice está sozinho.
+:::
+
+### O mapa dos componentes
+
+Olhe o grafo de longe e troque cada componente por um só ponto:
+
+![O mapa dos componentes. Todas as setas apontam para a direita.](figuras/5-5-mapa.svg){fig-alt="Quatro caixas em linha: G; D e E; F; e A, B e C. As setas vão de G para F, da caixa de D e E para F e da caixa de D e E para a de A, B e C." width="100%"}
+
+As setas de dentro desaparecem. As de D para B e de E para C viram uma só. Este é o **grafo condensado**, ou o mapa dos componentes.
+
+> O mapa dos componentes **nunca tem ciclos**.
+
+Se tivesse, daria para ir de um componente a outro e voltar, e os dois seriam um só. Então ele tem uma ordem topológica, a da figura. Todo grafo dirigido, por mais emaranhado que seja, é por fora um DAG.
+
+### Uma busca que não escapa
+
+Uma busca que parte de A alcança A, B e C, e nada mais. É exatamente um componente. Uma que parte de D alcança D e E, mas também **escapa** para F e para A, B e C.
+
+O escape acontece pelas setas que saem do componente. Se começássemos sempre por um componente sem saída e, depois de achá-lo, não voltássemos a ele, cada busca devolveria um componente certo.
+
+Como saber por onde começar sem conhecer os componentes? A ordem de término dá uma pista. A busca no grafo inteiro, em ordem alfabética, termina assim:
+
+**C, B, A, E, F, D, G**
+
+Você já sabe, da seção 5.4, que sem ciclos o último a terminar não recebe setas de ninguém. Com ciclos, a regra vale para os componentes:
+
+> O **último** vértice a terminar está em um componente em que **nenhuma seta entra**.
+
+**Por quê?** Pense em uma seta que vai do componente X para o componente Y. Há dois casos:
+
+- **A busca entra primeiro em X.** Do primeiro vértice aberto em X, ela alcança todo o X e todo o Y. Esse vértice só termina depois de todos eles.
+- **A busca entra primeiro em Y.** De Y não há caminho de volta para X. Todo o Y termina antes que alguém de X abra.
+
+Nos dois, quem termina por último em X termina **depois** de todos os de Y. Então um componente que recebe uma seta nunca fica com o último lugar.
+
+### O grafo transposto
+
+Temos quase o que queremos. A ordem de término aponta um componente em que nada **entra**, e a busca precisa de um de onde nada **sai**. Basta inverter todas as setas.
+
+O **grafo transposto** tem os mesmos vértices, e cada seta de u para v vira uma de v para u. Os componentes **não mudam**: a ida de um par vira a volta, e a volta vira a ida.
+
+![O grafo transposto. O número é a posição de cada loja na ordem de término da primeira busca. A segunda começa por G, a última.](figuras/5-5-transposto.svg){fig-alt="A rede de lojas com todas as setas invertidas. A ordem de término está junto de cada loja: C primeira, B segunda, A terceira, E quarta, F quinta, D sexta e G sétima, em destaque." width="100%"}
+
+Agora, a segunda busca, no transposto, do último a terminar para o primeiro:
+
+- de **G**, não sai nenhuma seta. Componente: G;
+- de **D**, vamos a E, e nada mais. Componente: D e E;
+- **E** já foi visitada. De **F**, as setas levam a D e a G, já visitadas. Componente: F;
+- de **A**, vamos a C e a B. As setas para D e E levam a quem já foi visitado. Componente: A, C e B.
+
+É o **algoritmo de Kosaraju**, que o propôs em 1978. Micha Sharir chegou a ele por conta própria e o publicou em 1981. As setas que poderiam deixar uma busca escapar levam sempre a componentes **já encontrados**. Por isso, ela para na hora certa.
+
+Os componentes saíram na ordem G, depois D e E, depois F, depois A, B e C. É a ordem topológica do mapa, de graça.
+
+::: {.callout-warning}
+## As duas mudanças são necessárias
+No transposto, mas em ordem alfabética, a busca de A alcança A, B, C, D e E, e junta dois componentes. Na ordem certa, mas no grafo original, a busca de G leva F junto. Só a combinação funciona.
+:::
+
+### No papel, passo a passo
+
+1. Faça a busca em profundidade do grafo inteiro, como na seção 5.3, e escreva a **ordem de término**.
+2. Desenhe de novo o grafo, com **todas as setas invertidas**.
+3. Na ordem de término, procure **de trás para a frente** o primeiro vértice ainda não visitado.
+4. Faça uma busca a partir dele no grafo invertido. Os vértices **novos** que ela alcançar formam um componente. Circule-os.
+5. Repita os passos 3 e 4, sem apagar os visitados, até não sobrar ninguém.
+
+Para conferir, volte ao grafo original. Dentro de cada componente, ache uma ida e uma volta. Entre dois componentes, as setas só podem ir do que saiu antes para o que saiu depois.
+
+## 2. Visualização
+
+### As duas buscas
+
+::: {.content-visible when-format="html"}
+O simulador resume a primeira busca e mostra a segunda passo a passo. Use **Avançar** e observe a hora em que o desenho muda, com as setas invertidas:
+
+```{=html}
+<div class="sim" data-sim="componentes-fortes" data-grafo="ruas" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Compare os dois desenhos quando a busca estiver em D. No original, há uma seta de D para B. Por que ela não atrapalha?
+:::
+
+::: {.content-visible when-format="typst"}
+Refaça esta tabela no papel. É a segunda busca, no transposto, que lê a ordem de término de trás para a frente: G, D, F, E, A, B, C.
+
+| Topo | Setas no transposto | O que acontece | Pilha depois |
+|:-:|---|---|---|
+| | | abre G | G |
+| G | nenhuma | termina G. Componente: **G** | vazia |
+| | | abre D | D |
+| D | E | abre E | D E |
+| E | D | termina E | D |
+| D | E | termina D. Componente: **D, E** | vazia |
+| | | abre F | F |
+| F | D, G | termina F. Componente: **F** | vazia |
+| | | abre A | A |
+| A | C | abre C | A C |
+| C | B, E | abre B | A C B |
+| B | A, D | termina B | A C |
+| C | B, E | termina C | A |
+| A | C | termina A. Componente: **A, B, C** | vazia |
+
+: {tbl-colwidths="[10,26,42,22]"}
+
+No original, há uma seta de D para B. No transposto, ela vai de B para D, e por isso a busca de D não escapa por ela.
+
+Para ver o desenho mudar, abra o [simulador no site](../simuladores/componentes-fortes.html?grafo=ruas&previsao=nao).
+:::
+
+### Com outra ordem
+
+E se a primeira busca seguisse a ordem alfabética ao contrário, de G para A?
+
+| | De A a G | De G a A |
+|---|---|---|
+| Origens da primeira busca | A, D, G | G, E |
+| Ordem de término | C, B, A, E, F, D, G | F, G, A, C, B, D, E |
+| Componentes, na ordem em que saem | G; D e E; F; A, B e C | D e E; A, B e C; G; F |
+
+: {tbl-colwidths="[36,32,32]"}
+
+Na segunda coluna, os vizinhos também foram visitados na ordem contrária. Os componentes são os **mesmos**, e só mudou a ordem em que aparecem. As duas são ordens topológicas do mapa.
+
+## 3. Previsão do próximo passo
+
+### Primeiro, no papel {#sec-anote-5-5}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Quais são os componentes fortemente conexos da rede de seguidores da seção 5.1? Ana segue Bia e Caio; Bia segue Ana e Caio; Caio segue Eva; e Davi segue Caio.
+2. A prefeitura vai abrir uma destas ruas na rede de lojas: de A para D, de F para G ou de G para A. Quais delas diminuem o número de componentes?
+3. Um grafo dirigido sem ciclos tem 10 vértices. Quantos componentes fortemente conexos ele tem?
+4. Qual é o menor número de setas que deixa 5 vértices em um só componente?
+5. Uma primeira busca terminou com P em último lugar e Q em penúltimo. Eles podem estar no mesmo componente? E em componentes diferentes?
+6. Um grafo tem 3 componentes fortemente conexos. Acrescentamos uma seta. Quantos ele pode passar a ter?
+7. O que este programa imprime?
+
+```python
+g = {"P": ["Q"], "Q": ["R"], "R": ["Q", "S"], "S": []}
+
+def alcance(u, vistos):
+    vistos.add(u)
+    for v in g[u]:
+        if v not in vistos:
+            alcance(v, vistos)
+    return vistos
+
+for u in g:
+    print(sum(u in alcance(v, set()) for v in alcance(u, set())), end=" ")
+```
+
+### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+O grafo é sorteado. Diga de onde a segunda busca parte e o que ela faz em cada passo. Cuidado com as setas: vale o desenho **invertido**. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="componentes-fortes" data-grafo="sorteado" data-semente="9" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/componentes-fortes.js"></script>
+```
+
+Use **Sortear outro** até acertar um grafo inteiro. Antes de avançar, tente achar os componentes só olhando o desenho.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/componentes-fortes.html?grafo=sorteado&semente=9&previsao=passo). Ele só avança depois que você disser de onde a segunda busca parte e o que ela faz em cada passo.
+
+Sem internet, desenhe seis vértices e oito setas e aplique o algoritmo duas vezes, com ordens diferentes na primeira busca. Os componentes precisam ser os mesmos.
+:::
+
+## 4. Implementação em Python
+
+Os exemplos usam `criar_grafo` e `inserir_aresta`, da seção 5.1, `busca_em_largura`, da 5.2, `visitar`, `visitar_com_pilha`, `busca_completa` e `componentes`, da 5.3, e `achar_ciclo`, da 5.4. Estas são as ruas:
+
+```python
+maos = [("A", "B"), ("B", "C"), ("C", "A"), ("D", "B"), ("D", "E"),
+        ("D", "F"), ("E", "C"), ("E", "D"), ("G", "F")]
+ruas = criar_grafo(maos, vertices="ABCDEFG", dirigido=True)
+print(busca_completa(ruas)[1])
+```
+
+```
+['C', 'B', 'A', 'E', 'F', 'D', 'G']
+```
+
+### O transposto
+
+Para cada seta de u para v, anotamos u na lista de v:
+
+```python
+def transposto(grafo):
+    novo = {v: {} for v in grafo}
+    for u in grafo:
+        for v, peso in grafo[u].items():
+            novo[v][u] = peso
+    return novo
+
+print(transposto(ruas))
+```
+
+```
+{'A': {'C': 1}, 'B': {'A': 1, 'D': 1}, 'C': {'B': 1, 'E': 1}, 'D': {'E': 1}, 'E': {'D': 1}, 'F': {'D': 1, 'G': 1}, 'G': {}}
+```
+
+- **A primeira linha cria todos os vértices.** Assim, quem fica sem vizinhos no transposto, como G, continua a ser uma chave.
+- **O grafo original não muda.** A função devolve outro.
+- **O peso vai junto**, embora esta seção não o use.
+
+Na matriz de adjacência, transpor é trocar linhas por colunas. É a transposta da Álgebra Linear, e daí vem o nome.
+
+### As duas buscas
+
+Volte à função `componentes`, da seção 5.3. Ela recomeça uma busca a cada vértice não visitado e junta cada uma em um grupo. Aqui, mudam só **a ordem das origens** e **o grafo em que se busca**:
+
+```python
+def componentes_fortes(grafo):
+    _, termino = busca_completa(grafo)
+    invertido = transposto(grafo)
+    anterior, grupos = {}, []
+    for origem in reversed(termino):
+        if origem not in anterior:
+            anterior[origem] = None
+            grupo = []
+            visitar(invertido, origem, anterior, grupo)
+            grupos.append(grupo)
+    return grupos
+
+print(componentes_fortes(ruas))
+print(componentes_fortes(transposto(ruas)))
+```
+
+```
+[['G'], ['E', 'D'], ['F'], ['B', 'C', 'A']]
+[['F'], ['G'], ['C', 'B', 'A'], ['E', 'D']]
+```
+
+- **`reversed(termino)` percorre a lista de trás para a frente**, sem criar outra.
+- **`anterior` é criado uma só vez**, antes do laço. É ele que impede uma busca de entrar em um componente já encontrado.
+- **A primeira busca usa `grafo`, e a segunda, `invertido`.** Trocar os dois daria os mesmos componentes. Usar o mesmo nas duas, não.
+- **A ordem dentro de cada grupo** é a de término da segunda busca, e não tem significado. A ordem **dos grupos** tem: é uma ordem topológica do mapa.
+
+A segunda linha impressa confirma que o transposto tem os mesmos componentes. A ordem dos grupos muda, porque as setas do mapa também se inverteram.
+
+As duas buscas são recursivas. Com grafos grandes, use a troca da seção 5.3, `visitar = visitar_com_pilha`. Nada mais muda.
+
+### O mapa
+
+Para montar o mapa, damos um número a cada grupo e olhamos para que grupo vai cada seta:
+
+```python
+def condensar(grafo):
+    grupos = componentes_fortes(grafo)
+    numero = {v: i for i, grupo in enumerate(grupos) for v in grupo}
+    mapa = criar_grafo([], vertices=range(len(grupos)), dirigido=True)
+    for u in grafo:
+        for v in grafo[u]:
+            if numero[u] != numero[v]:
+                inserir_aresta(mapa, numero[u], numero[v], dirigido=True)
+    return grupos, mapa
+
+grupos, mapa = condensar(ruas)
+print(mapa)
+print(achar_ciclo(mapa))
+```
+
+```
+{0: {2: 1}, 1: {3: 1, 2: 1}, 2: {}, 3: {}}
+None
+```
+
+Os vértices do mapa são as posições em `grupos`: 0 é G, 1 é D e E, 2 é F, e 3 é A, B e C. O dicionário `numero` faz o caminho contrário e responde em O(1), em média, se dá para ir de u a v e voltar: `numero[u] == numero[v]`.
+
+Toda seta do mapa vai de um número **menor** para um maior. Então `range(len(grupos))` já é uma ordem topológica, e não é preciso chamar `ordem_topologica`.
+
+::: {.callout-note}
+## Dá para fazer com uma busca só
+O algoritmo de **Tarjan**, de 1972, acha os componentes em uma só passagem, sem o transposto. Ele guarda, para cada vértice, até onde a busca consegue voltar na pilha. O tempo também é O(n + m), e a explicação é mais longa. Ficamos com o de Kosaraju, que usa só o que você já sabe.
+:::
+
+## 5. Testes e análise de complexidade
+
+### Testes
+
+O gabarito é a definição, ao pé da letra. Descobre quem cada vértice alcança, com uma busca para cada um, e junta os que se alcançam nos dois sentidos:
+
+```python
+def componentes_devagar(grafo):
+    alcanca = {u: set(busca_em_largura(grafo, u)[0]) for u in grafo}
+    return {frozenset(v for v in alcanca[u] if u in alcanca[v]) for u in grafo}
+```
+
+A função devolve um conjunto de conjuntos, porque a ordem não importa. O `frozenset` é um conjunto que não muda e, por isso, pode ser guardado dentro de outro.
+
+```python
+import random
+
+random.seed(5)
+quantos = {}
+for _ in range(2000):
+    n = random.randint(1, 10)
+    pares = [(u, v) for u in range(n) for v in range(n) if u != v]
+    m = random.randint(0, min(len(pares), 2 * n))
+    grafo = criar_grafo(random.sample(pares, m), vertices=range(n), dirigido=True)
+
+    grupos, mapa = condensar(grafo)
+    assert sum(len(g) for g in grupos) == n
+    assert {frozenset(g) for g in grupos} == componentes_devagar(grafo)
+    assert all(i < j for i in mapa for j in mapa[i])
+    assert (achar_ciclo(grafo) is None) == (len(grupos) == n)
+    assert transposto(transposto(grafo)) == grafo
+    tipo = "outros"
+    if len(grupos) in (1, n):
+        tipo = "um só" if len(grupos) == 1 else "todos sozinhos"
+    quantos[tipo] = quantos.get(tipo, 0) + 1
+print(quantos)
+```
+
+```
+{'todos sozinhos': 897, 'outros': 619, 'um só': 484}
+```
+
+O terceiro `assert` confere a ordem dos grupos. O quarto liga esta seção à anterior: não há ciclo exatamente quando todos estão sozinhos.
+
+### Quanto custa
+
+| Função | Tempo | Memória extra |
+|---|:-:|:-:|
+| `transposto` | O(n + m) | O(n + m) |
+| `componentes_fortes` | O(n + m) | O(n + m) |
+| `condensar` | O(n + m) | O(n + m) |
+| `componentes_devagar` | O(n · (n + m)) | O(n²) |
+
+: {tbl-colwidths="[46,30,24]"}
+
+Os tempos são em média, por causa dos dicionários.
+
+São três passagens, uma depois da outra: a primeira busca, a inversão e a segunda busca. As parcelas se somam, e continua O(n + m). O preço está na memória: o transposto é uma **cópia inteira** do grafo. Nas seções anteriores, bastava O(n).
+
+O gabarito faz n buscas. Em uma rede com um milhão de pessoas, seriam um milhão de buscas no lugar de duas.
+
+### Na prática
+
+Na seção 5.3, ligamos pessoas ao acaso e vimos surgir um grupo gigante. Vamos repetir, agora com direção: cada seta diz quem segue quem. Comparamos o maior componente fortemente conexo com o maior componente quando ignoramos as setas:
+
+```python
+random.seed(1)
+visitar = visitar_com_pilha
+n = 10000
+for media in [0.5, 1, 1.5, 2, 3, 5]:
+    seguem = [random.sample(range(n), 2) for _ in range(int(media * n))]
+    dirigida = criar_grafo(seguem, vertices=range(n), dirigido=True)
+    sem_setas = criar_grafo(seguem, vertices=range(n))
+    fortes = componentes_fortes(dirigida)
+    print(media, len(fortes), max(len(g) for g in fortes),
+          max(len(g) for g in componentes(sem_setas)))
+```
+
+```
+0.5 9997 4 167
+1 9971 25 7964
+1.5 6455 3546 9409
+2 3706 6295 9820
+3 1144 8857 9983
+5 151 9850 10000
+```
+
+A primeira coluna é o número médio de pessoas que cada uma segue. Depois vêm a quantidade de componentes fortemente conexos, o tamanho do maior e, por último, o tamanho do maior sem as setas.
+
+- **Com média 1, a rede já parece ligada, mas quase ninguém consegue ir e voltar.** Sem as setas, há um grupo de quase 8 mil pessoas. Com elas, o maior componente tem 25.
+- **O gigante também aparece de repente**, só que mais tarde. Entre 1 e 1,5, ele passa de 25 para mais de 3500 pessoas.
+- **Ir e voltar custa caro.** Para estar no gigante, é preciso que alguém dele chegue até você **e** que você chegue até alguém dele. Com média 2, mais de um terço da rede ainda está de fora.
+
+Quem ignora a direção das setas pode concluir que uma rede é bem mais integrada do que é.
+
+A web tem esse formato. Em 2000, um estudo com 203 milhões de páginas encontrou um **núcleo** fortemente conexo com 56 milhões, pouco mais de um quarto. De outros 43 milhões se chegava ao núcleo, mas não o contrário. E a mais 43 milhões se chegava a partir do núcleo, sem haver volta. Os autores compararam o desenho a uma gravata-borboleta. No exercício 6, você vai procurar uma.
+
+| Situação | O que usar |
+|---|---|
+| Pedaços de um grafo sem direção | `componentes`, da [seção 5.3](5-3-busca-em-profundidade.qmd) |
+| Dá para ir e voltar entre u e v? Só uma pergunta | duas buscas, uma de cada ponta |
+| Muitas perguntas dessas | `componentes_fortes` e o dicionário `numero` |
+| O grafo inteiro é um só componente? | duas buscas, como no exercício 3 |
+| Há ciclo? | `achar_ciclo`, da [seção 5.4](5-4-ordenacao-topologica.qmd) |
+| Todos os vértices presos em ciclos | `componentes_fortes`, como no exercício 4 |
+
+: {tbl-colwidths="[52,48]"}
+
+### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-5-5).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. São **quatro**: Ana e Bia; Caio; Davi; e Eva. Só Ana e Bia têm ida e volta.
+2. **De A para D** e **de F para G**. A primeira junta A, B, C, D e E, porque de D já se chegava a B. A segunda junta F e G. Nas duas, sobram três componentes. A de G para A não ajuda: continua sem haver caminho até G.
+3. **Dez.** Um componente com dois vértices teria um ciclo.
+4. **Cinco**, em uma volta só. Cada vértice precisa de pelo menos uma seta que saia dele, e são cinco.
+5. **Sim** para as duas. Se P e Q têm ida e volta, estão juntos. Se há só a seta de P para Q, ou nenhuma entre eles, estão separados. A ordem de término, sozinha, não diz onde um componente acaba. Por isso a segunda busca é necessária.
+6. **3, 2 ou 1.** Uma seta nova nunca separa ninguém. Se ela fecha uma volta no mapa, todos os componentes dessa volta viram um só, e podem ser os três.
+7. `1 2 2 1`. É o tamanho do componente de cada vértice: Q e R estão juntos, e P e S, sozinhos.
+:::
+
+## Pratique
+
+1. Volte ao site da [seção 5.1](5-1-grafos.qmd): contato aponta para inicial; cursos, para inicial e inscrição; inicial, para contato e cursos; inscrição, para cursos; e promoção, para inscrição. No papel, aplique o algoritmo, com as páginas em ordem alfabética. Que link novo deixaria o site inteiro fortemente conexo?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+paginas = ["contato", "cursos", "inicial", "inscrição", "promoção"]
+site = criar_grafo([("contato", "inicial"), ("cursos", "inicial"),
+                    ("cursos", "inscrição"), ("inicial", "contato"),
+                    ("inicial", "cursos"), ("inscrição", "cursos"),
+                    ("promoção", "inscrição")], vertices=paginas, dirigido=True)
+print(busca_completa(site)[1])
+print(componentes_fortes(site))
+```
+
+```
+['inscrição', 'cursos', 'inicial', 'contato', 'promoção']
+[['promoção'], ['inscrição', 'cursos', 'inicial', 'contato']]
+```
+
+Falta um link **para a promoção**, a partir de qualquer outra página. Em um site fortemente conexo, o visitante chega a todas as páginas e nunca fica preso em uma.
+:::
+
+2. Um colega quer economizar memória. "Em vez de inverter as setas, eu faço a segunda busca no grafo original e leio a ordem de término **do começo**. O primeiro a terminar está em um componente sem saída." Teste a ideia com as ruas. Onde está o erro?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+def sem_transposto(grafo):
+    _, termino = busca_completa(grafo)
+    anterior, grupos = {}, []
+    for origem in termino:
+        if origem not in anterior:
+            anterior[origem] = None
+            grupo = []
+            visitar(grafo, origem, anterior, grupo)
+            grupos.append(grupo)
+    return grupos
+
+print(sem_transposto(ruas))
+```
+
+```
+[['B', 'A', 'C'], ['F', 'D', 'E'], ['G']]
+```
+
+O componente de C saiu certo. O de E, não: ele levou F junto. A busca chegou a E por D, e E terminou antes que D olhasse a seta para F. Então E está no começo da ordem, mas o componente dele tem uma saída para F.
+
+A regra da etapa 1 fala do **último** a terminar e não tem uma versão para o primeiro. Quem termina cedo pode ter alguém embaixo na pilha, no mesmo componente, com setas ainda por olhar.
+:::
+
+3. A prefeitura quer saber, a cada mudança de trânsito, se ainda dá para ir de qualquer loja a qualquer outra. Escreva `fortemente_conexo(grafo)` sem calcular os componentes. Bastam duas buscas a partir de um **mesmo** vértice. Por quê?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+def fortemente_conexo(grafo):
+    if not grafo:
+        return True
+    origem = next(iter(grafo))
+    return all(len(busca_em_profundidade(g, origem)[0]) == len(grafo)
+               for g in [grafo, transposto(grafo)])
+
+volta = criar_grafo([("A", "B"), ("B", "C"), ("C", "A")], dirigido=True)
+print(fortemente_conexo(ruas), fortemente_conexo(volta))
+```
+
+```
+False True
+```
+
+A busca no grafo diz se a origem chega a todos. A busca no transposto diz se todos chegam à origem. Se as duas coisas valem, qualquer u vai a qualquer v **passando pela origem**.
+
+A ordem de término não é usada, e a busca em largura também serviria. O custo é O(n + m), em média.
+:::
+
+4. Na rotina da [seção 5.4](5-4-ordenacao-topologica.qmd), alguém criou duas dependências ruins: Limpar espera Prever, e Somar espera Enviar. `achar_ciclo` mostra um ciclo de cada vez. Escreva `presas(grafo)`, que devolve **todos** os grupos de tarefas que se esperam umas às outras. Use as listas `tarefas` e `setas` daquela seção.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+São os componentes com mais de um vértice:
+
+```python
+def presas(grafo):
+    return [grupo for grupo in componentes_fortes(grafo) if len(grupo) > 1]
+
+ruim = criar_grafo(setas + [("Prever", "Limpar"), ("Enviar", "Somar")],
+                   vertices=tarefas, dirigido=True)
+print(achar_ciclo(ruim))
+print(presas(ruim))
+print(componentes_fortes(ruim))
+```
+
+```
+['Limpar', 'Juntar', 'Prever', 'Limpar']
+[['Juntar', 'Prever', 'Limpar'], ['Somar', 'Enviar']]
+[['Copiar'], ['Baixar'], ['Juntar', 'Prever', 'Limpar'], ['Somar', 'Enviar']]
+```
+
+A última linha ajuda a consertar. Os grupos estão em ordem topológica, e o que vem antes do primeiro grupo preso já pode rodar: Copiar e Baixar.
+
+Um grupo pode ter vários ciclos dentro dele. Depois de retirar uma dependência, rode de novo.
+:::
+
+5. A rede quer espalhar um aviso entre seguidores. Quem recebe repassa a todos os que **o seguem**, e nenhum deixa de repassar. Escreva `quem_avisar(grafo)`, que devolve o **menor** conjunto de pessoas a avisar para que todos recebam. Cuidado com o sentido das setas.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Na rede da seção 5.1, a seta vai de quem segue para quem é seguido. O aviso anda ao contrário, de quem é seguido para quem segue. É o **transposto**.
+
+Em um componente, basta avisar uma pessoa. E um componente que recebe setas de outro será avisado por ele. Sobram os componentes em que nenhuma seta entra, os de grau de entrada zero no mapa:
+
+```python
+def quem_avisar(grafo):
+    grupos, mapa = condensar(transposto(grafo))
+    graus = graus_de_entrada(mapa)
+    return [grupos[i][0] for i in mapa if graus[i] == 0]
+
+seguem = [("Ana", "Bia"), ("Ana", "Caio"), ("Bia", "Ana"), ("Bia", "Caio"),
+          ("Caio", "Eva"), ("Davi", "Caio")]
+print(quem_avisar(criar_grafo(seguem, dirigido=True)))
+seguem.remove(("Caio", "Eva"))
+print(quem_avisar(criar_grafo(seguem, vertices=["Eva"], dirigido=True)))
+```
+
+```
+['Eva']
+['Caio', 'Eva']
+```
+
+Na rede completa, basta avisar **Eva**. Se Caio deixar de segui-la, é preciso avisar os dois. Não dá para fazer com menos: ninguém de fora consegue avisar um componente em que nenhuma seta entra, e cada um deles precisa da sua pessoa.
+
+Na rede completa, avisar só Caio, o mais seguido, deixaria Eva de fora.
+:::
+
+6. **Desafio.** Procure a gravata-borboleta em uma rede sorteada. Escreva `gravata(grafo)`, que devolve quantos vértices há no **núcleo** (o maior componente), na **entrada** (chegam ao núcleo e não estão nele), na **saída** (são alcançados por ele e não estão nele) e no **resto**. Use uma rede como as da etapa 5, com média 1,5.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+A saída é o que uma busca a partir do núcleo alcança. A entrada é a mesma coisa no transposto. Como dentro do núcleo todos se alcançam, serve qualquer vértice dele:
+
+```python
+def gravata(grafo):
+    nucleo = max(componentes_fortes(grafo), key=len)
+    origem = nucleo[0]
+    alcancados, _ = busca_em_profundidade(grafo, origem)
+    chegam, _ = busca_em_profundidade(transposto(grafo), origem)
+    entrada, saida = len(chegam) - len(nucleo), len(alcancados) - len(nucleo)
+    return {"núcleo": len(nucleo), "entrada": entrada, "saída": saida,
+            "resto": len(grafo) - len(nucleo) - entrada - saida}
+
+random.seed(1)
+n = 10000
+sorteadas = [random.sample(range(n), 2) for _ in range(int(1.5 * n))]
+print(gravata(criar_grafo(sorteadas, vertices=range(n), dirigido=True)))
+```
+
+```
+{'núcleo': 3295, 'entrada': 2438, 'saída': 2538, 'resto': 1729}
+```
+
+O núcleo tem um terço da rede, e a entrada e a saída têm tamanhos parecidos, com cerca de um quarto cada uma. São proporções próximas das que o estudo encontrou na web em 2000: 28% no núcleo, 21% de cada lado e 30% no resto.
+
+Isso muda o modo de coletar dados. Um programa que segue links a partir do núcleo encontra o núcleo e a saída. A entrada **nunca** aparece, e nada no resultado avisa que ela existe. São necessárias várias origens.
+:::
+
+## Resumo
+
+- Dois vértices estão no mesmo componente fortemente conexo quando há caminho de ida e de volta entre eles. Cada vértice está em um só.
+- Todo ciclo fica dentro de um componente. Sem ciclos, cada vértice está sozinho.
+- Trocando cada componente por um ponto, temos o mapa dos componentes, que nunca tem ciclos.
+- O grafo transposto tem as setas invertidas e os mesmos componentes.
+- O último vértice a terminar está em um componente em que nenhuma seta entra. No transposto, nenhuma seta sai dele, e a busca não escapa.
+- O algoritmo de Kosaraju faz uma busca no grafo e outra no transposto, do último a terminar para o primeiro. Cada recomeço da segunda é um componente.
+- Os componentes saem em uma ordem topológica do mapa.
+- O tempo é O(n + m), em média, e a memória extra também, por causa do transposto.

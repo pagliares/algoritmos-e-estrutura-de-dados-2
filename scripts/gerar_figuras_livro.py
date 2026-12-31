@@ -1154,6 +1154,61 @@ def rotina_com_ciclo():
     f.salvar("5-4-ciclo.svg")
 
 
+MAO_UNICA = ("AB", "BC", "CA", "DB", "DE", "DF", "EC", "ED", "GF")
+
+
+def setas_das_ruas(f, setas, raio=24):
+    for u, v in setas:
+        # Quando há ida e volta, cada seta anda um pouco para a sua direita.
+        desvio = 11 if v + u in setas else 0
+        (x1, y1), (x2, y2) = LOJAS[u], LOJAS[v]
+        d = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+        dx, dy = -(y2 - y1) / d * desvio, (x2 - x1) / d * desvio
+        ligar_circulos(f, x1 + dx, y1 + dy, x2 + dx, y2 + dy, raio)
+
+
+def ruas_de_mao_unica():
+    f = Figura(860, 330, "A rede de lojas com ruas de mão única")
+    setas_das_ruas(f, MAO_UNICA)
+    for loja, (x, y) in LOJAS.items():
+        f.circulo(x, y, loja)
+    f.salvar("5-5-ruas.svg")
+
+
+def componentes_das_ruas():
+    f = Figura(860, 330, "Os quatro componentes fortemente conexos da rede de lojas")
+    for x, y, largura, altura in ((38, 32, 256, 266), (424, 32, 92, 266), (598, 123, 84, 84), (738, 123, 84, 84)):
+        f.caixa(x, y, largura, altura, VAZIA, raio=16, tracejado=True)
+    setas_das_ruas(f, MAO_UNICA)
+    for loja, (x, y) in LOJAS.items():
+        f.circulo(x, y, loja, DESTAQUE if loja in "ABC" else CELULA)
+    f.salvar("5-5-componentes.svg")
+
+
+def mapa_dos_componentes():
+    f = Figura(860, 220, "O mapa dos componentes, em linha: G, depois D e E, depois F, depois A, B e C")
+    y, altura = 82, 56
+    caixas = {"G": (50, 90), "D, E": (230, 130), "F": (450, 90), "A, B, C": (630, 180)}
+    meio = {nome: x + largura / 2 for nome, (x, largura) in caixas.items()}
+    f.linha(360, y + altura / 2, 448, y + altura / 2)
+    f.arco(meio["G"], y, meio["F"], y - 2, -66)
+    f.arco(meio["D, E"], y + altura, meio["A, B, C"], y + altura + 2, 66)
+    for nome, (x, largura) in caixas.items():
+        f.caixa(x, y, largura, altura, DESTAQUE if nome == "A, B, C" else CELULA, raio=14)
+        f.texto(x + largura / 2, y + altura / 2 + 6.5, nome, 18)
+    f.salvar("5-5-mapa.svg")
+
+
+def ruas_transpostas():
+    f = Figura(860, 350, "O grafo transposto, com a posição de cada loja na ordem de término")
+    setas_das_ruas(f, tuple(v + u for u, v in MAO_UNICA))
+    for k, loja in enumerate("CBAEFDG", 1):
+        x, y = LOJAS[loja]
+        f.circulo(x, y, loja, DESTAQUE if loja == "G" else CELULA)
+        f.texto(x, y - 32 if y < 100 else y + 44, f"{k}º", 15, SUAVE)
+    f.salvar("5-5-transposto.svg")
+
+
 def quatro_arvores():
     """Para classificar na oficina da aula 18, sem fatores nem índices."""
     f = Figura(860, 330, "Quatro árvores com os códigos 10, 20, 30, 40 e 60, para classificar")
@@ -1205,6 +1260,7 @@ if __name__ == "__main__":
                      ondas_da_busca, anteriores_da_busca,
                      visita_em_profundidade, intervalos_da_busca, cadastros_repetidos,
                      rotina_de_dados, rotina_em_linha, rotina_com_ciclo,
+                     ruas_de_mao_unica, componentes_das_ruas, mapa_dos_componentes, ruas_transpostas,
                      quatro_arvores, avl_da_revisao):
         desenhar()
     print("Figuras em", SAIDA)

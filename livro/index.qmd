@@ -68,7 +68,7 @@ Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **
 | [5.2 Busca em largura](5-2-busca-em-largura.qmd) | 22 | [Em construção]{.selo .selo-construcao} |
 | [5.3 Busca em profundidade](5-3-busca-em-profundidade.qmd) | 23 | [Em construção]{.selo .selo-construcao} |
 | [5.4 Ciclos e ordenação topológica](5-4-ordenacao-topologica.qmd) | 24 | [Em construção]{.selo .selo-construcao} |
-| [5.5 Componentes fortemente conexos](5-5-componentes-fortemente-conexos.qmd) | 25 | [Em breve]{.selo .selo-breve} |
+| [5.5 Componentes fortemente conexos](5-5-componentes-fortemente-conexos.qmd) | 25 | [Em construção]{.selo .selo-construcao} |
 
 : {tbl-colwidths="[62,16,22]"}
 
@@ -105,5 +105,6 @@ Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **
 | 30/12/2026 | Rascunho da seção 5.2, Busca em largura, com simulador |
 | 30/12/2026 | Rascunho da seção 5.3, Busca em profundidade, com simulador |
 | 31/12/2026 | Rascunho da seção 5.4, Ciclos e ordenação topológica, com simulador |
+| 31/12/2026 | Rascunho da seção 5.5, Componentes fortemente conexos, com simulador |
 
 : {tbl-colwidths="[22,78]"}
