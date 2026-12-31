@@ -932,6 +932,75 @@ def k_maiores():
     f.salvar("4-3-k-maiores.svg")
 
 
+# Os dois grafos da seção 5.1. Os mesmos estão em simuladores/comum.js, em outra escala.
+LOJAS = {"A": (80, 165), "B": (250, 75), "C": (250, 255), "D": (470, 75), "E": (470, 255),
+         "F": (640, 165), "G": (780, 165)}
+LIGACOES_DAS_LOJAS = (("A", "B", 7), ("A", "C", 3), ("B", "C", 2), ("B", "D", 6), ("C", "E", 9),
+                      ("D", "E", 4), ("D", "F", 5))
+PESSOAS = {"Ana": (90, 60), "Bia": (90, 240), "Caio": (300, 150), "Davi": (510, 60),
+           "Eva": (510, 240)}
+SEGUE = (("Ana", "Bia"), ("Ana", "Caio"), ("Bia", "Ana"), ("Bia", "Caio"), ("Caio", "Eva"),
+         ("Davi", "Caio"))
+
+
+def peso_da_aresta(f, x1, y1, x2, y2, peso):
+    """O peso, no meio da linha, sobre um fundo que a interrompe."""
+    x, y = (x1 + x2) / 2, (y1 + y2) / 2
+    f.partes.append(f'<circle cx="{x}" cy="{y}" r="14" fill="{FUNDO}"/>')
+    f.texto(x, y + 6, peso, 17, VINHO, negrito=True)
+
+
+def rede_de_lojas():
+    f = Figura(860, 330, "Rede de sete lojas, com o tempo de cada ligação, em minutos")
+    for u, v, peso in LIGACOES_DAS_LOJAS:
+        f.linha(*LOJAS[u], *LOJAS[v], seta=False)
+        peso_da_aresta(f, *LOJAS[u], *LOJAS[v], peso)
+    for loja, (x, y) in LOJAS.items():
+        f.circulo(x, y, loja)
+    f.texto(780, 215, "sem ligação", 14, SUAVE)
+    f.salvar("5-1-lojas.svg")
+
+
+def seguidores():
+    f = Figura(600, 300, "Grafo dirigido: quem segue quem, entre cinco pessoas")
+    for u, v in SEGUE:
+        # Quando há ida e volta, cada seta anda um pouco para a sua direita.
+        desvio = 0 if (v, u) not in SEGUE else 11
+        (x1, y1), (x2, y2) = PESSOAS[u], PESSOAS[v]
+        d = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+        dx, dy = -(y2 - y1) / d * desvio, (x2 - x1) / d * desvio
+        ligar_circulos(f, x1 + dx, y1 + dy, x2 + dx, y2 + dy, 30)
+    for pessoa, (x, y) in PESSOAS.items():
+        f.circulo(x, y, "", raio=30)
+        f.texto(x, y + 5.5, pessoa, 16)
+    f.salvar("5-1-seguidores.svg")
+
+
+def matriz_e_listas():
+    f = Figura(860, 330, "A matriz e as listas de adjacência da rede de seguidores")
+    nomes = list(PESSOAS)
+    f.texto(22, 34, "Matriz: uma posição por par", 16, ancora="start", negrito=True)
+    x0, y0, lado, alto = 84, 86, 58, 42
+    for i, u in enumerate(nomes):
+        f.texto(x0 + lado * (i + 0.5), y0 - 12, u, 15, SUAVE)
+        f.texto(x0 - 12, y0 + alto * (i + 0.5) + 5, u, 15, SUAVE, "end")
+        for j, v in enumerate(nomes):
+            f.celula(x0 + lado * j, y0 + alto * i, int((u, v) in SEGUE), lado, alto,
+                     DESTAQUE if u == "Bia" else CELULA if (u, v) in SEGUE else VAZIA, 17)
+    f.linha(412, 20, 412, 310, "#dccbd0", 1, seta=False)
+    f.texto(440, 34, "Listas: só os vizinhos", 16, ancora="start", negrito=True)
+    for i, u in enumerate(nomes):
+        y = y0 + alto * i
+        f.texto(506, y + alto / 2 + 5, u, 15, SUAVE, "end")
+        f.linha(518, y + alto / 2, 556, y + alto / 2)
+        vizinhos = [v for a, v in SEGUE if a == u]
+        for j, v in enumerate(vizinhos):
+            f.celula(564 + 74 * j, y + 4, v, 66, alto - 8, DESTAQUE if u == "Bia" else CELULA, 15)
+        if not vizinhos:
+            f.texto(564, y + alto / 2 + 5, "vazia", 15, SUAVE, "start")
+    f.salvar("5-1-representacoes.svg")
+
+
 def quatro_arvores():
     """Para classificar na oficina da aula 18, sem fatores nem índices."""
     f = Figura(860, 330, "Quatro árvores com os códigos 10, 20, 30, 40 e 60, para classificar")
@@ -979,6 +1048,7 @@ if __name__ == "__main__":
                      regras_da_b, divisao_de_no, cascata_de_divisoes, heap_no_array,
                      subida_no_heap, descida_no_heap, construcao_do_heap,
                      rodadas_do_heapsort, descer_ou_subir, fila_de_prioridade,
-                     k_maiores, quatro_arvores, avl_da_revisao):
+                     k_maiores, rede_de_lojas, seguidores, matriz_e_listas,
+                     quatro_arvores, avl_da_revisao):
         desenhar()
     print("Figuras em", SAIDA)

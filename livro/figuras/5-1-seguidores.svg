@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Grafo dirigido: quem segue quem, entre cinco pessoas</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="600" height="300" rx="10" fill="#fcf6f8"/>
+<line x1="79.0" y1="90.0" x2="79.0" y2="208.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="117.6" y1="71.8" x2="270.6" y2="137.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="101.0" y1="210.0" x2="101.0" y2="92.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="117.6" y1="228.2" x2="270.6" y2="162.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="327.6" y1="161.8" x2="480.6" y2="227.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="482.4" y1="71.8" x2="329.4" y2="137.4" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="90" cy="60" r="30" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="90" y="66.5" font-size="18" fill="#20090f" text-anchor="middle"></text>
+<text x="90" y="65.5" font-size="16" fill="#20090f" text-anchor="middle">Ana</text>
+<circle cx="90" cy="240" r="30" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="90" y="246.5" font-size="18" fill="#20090f" text-anchor="middle"></text>
+<text x="90" y="245.5" font-size="16" fill="#20090f" text-anchor="middle">Bia</text>
+<circle cx="300" cy="150" r="30" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="300" y="156.5" font-size="18" fill="#20090f" text-anchor="middle"></text>
+<text x="300" y="155.5" font-size="16" fill="#20090f" text-anchor="middle">Caio</text>
+<circle cx="510" cy="60" r="30" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="510" y="66.5" font-size="18" fill="#20090f" text-anchor="middle"></text>
+<text x="510" y="65.5" font-size="16" fill="#20090f" text-anchor="middle">Davi</text>
+<circle cx="510" cy="240" r="30" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="510" y="246.5" font-size="18" fill="#20090f" text-anchor="middle"></text>
+<text x="510" y="245.5" font-size="16" fill="#20090f" text-anchor="middle">Eva</text>
+</svg>
