@@ -57,6 +57,12 @@ class Figura:
             f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{cor}" '
             f'stroke-width="{espessura}"{traco}{ponta}/>')
 
+    def arco(self, x1, y1, x2, y2, altura, cor=VINHO, espessura=2):
+        """Seta curva. `altura` negativa curva para cima; positiva, para baixo."""
+        self.partes.append(
+            f'<path d="M{x1} {y1} C{x1 + 40} {y1 + altura} {x2 - 40} {y2 + altura} {x2} {y2}" '
+            f'fill="none" stroke="{cor}" stroke-width="{espessura}" marker-end="url(#ponta)"/>')
+
     def ponto(self, x, y):
         self.partes.append(f'<circle cx="{x}" cy="{y}" r="4.5" fill="{VINHO}"/>')
 
@@ -1095,6 +1101,59 @@ def cadastros_repetidos():
     f.salvar("5-3-cadastros.svg")
 
 
+TAREFAS = {"Baixar": (70, 85), "Limpar": (235, 85), "Copiar": (235, 245), "Juntar": (415, 165),
+           "Prever": (595, 85), "Somar": (595, 245), "Enviar": (775, 165)}
+ANTES_DE = (("Baixar", "Limpar"), ("Copiar", "Juntar"), ("Juntar", "Prever"), ("Juntar", "Somar"),
+            ("Limpar", "Juntar"), ("Prever", "Enviar"), ("Somar", "Enviar"))
+RAIO_TAREFA = 38
+
+
+def tarefa(f, x, y, nome, fundo=CELULA):
+    f.circulo(x, y, "", fundo, RAIO_TAREFA)
+    f.texto(x, y + 5.5, nome, 16)
+
+
+def rotina_de_dados():
+    f = Figura(860, 330, "A rotina da madrugada, com sete tarefas e as suas dependências")
+    for u, v in ANTES_DE:
+        ligar_circulos(f, *TAREFAS[u], *TAREFAS[v], RAIO_TAREFA)
+    for nome, (x, y) in TAREFAS.items():
+        tarefa(f, x, y, nome, DESTAQUE if nome in ("Baixar", "Copiar") else CELULA)
+    f.salvar("5-4-rotina.svg")
+
+
+def rotina_em_linha():
+    f = Figura(860, 250, "A rotina da madrugada em uma ordem topológica")
+    ordem = ["Copiar", "Baixar", "Limpar", "Juntar", "Somar", "Prever", "Enviar"]
+    x = {nome: 70 + 120 * k for k, nome in enumerate(ordem)}
+    y = 125
+    for u, v in ANTES_DE:
+        if x[v] - x[u] == 120:
+            ligar_circulos(f, x[u], y, x[v], y, RAIO_TAREFA)
+        elif u == "Somar":
+            f.arco(x[u] + 14, y + 36, x[v] - 14, y + 38, 70)
+        else:
+            f.arco(x[u] + 14, y - 36, x[v] - 14, y - 38, -70)
+    for nome in ordem:
+        tarefa(f, x[nome], y, nome)
+    f.salvar("5-4-linha.svg")
+
+
+def rotina_com_ciclo():
+    f = Figura(860, 330, "A rotina com um ciclo entre Limpar, Juntar e Prever")
+    ciclo = ("Limpar", "Juntar", "Prever")
+    for u, v in ANTES_DE + (("Prever", "Limpar"),):
+        (x1, y1), (x2, y2) = TAREFAS[u], TAREFAS[v]
+        if u in ciclo and v in ciclo:
+            ligar_circulos(f, x1, y1, x2, y2, RAIO_TAREFA)
+        else:
+            f.linha(x1, y1, x2, y2, SUAVE, 1.5, seta=False, tracejado=True)
+    for nome, (x, y) in TAREFAS.items():
+        tarefa(f, x, y, nome, DESTAQUE if nome in ciclo else CELULA)
+    f.texto(415, 66, "seta nova", 15, SUAVE)
+    f.salvar("5-4-ciclo.svg")
+
+
 def quatro_arvores():
     """Para classificar na oficina da aula 18, sem fatores nem índices."""
     f = Figura(860, 330, "Quatro árvores com os códigos 10, 20, 30, 40 e 60, para classificar")
@@ -1145,6 +1204,7 @@ if __name__ == "__main__":
                      k_maiores, rede_de_lojas, seguidores, matriz_e_listas,
                      ondas_da_busca, anteriores_da_busca,
                      visita_em_profundidade, intervalos_da_busca, cadastros_repetidos,
+                     rotina_de_dados, rotina_em_linha, rotina_com_ciclo,
                      quatro_arvores, avl_da_revisao):
         desenhar()
     print("Figuras em", SAIDA)

@@ -146,6 +146,7 @@ body.quarto-dark .sim .sim-no.sim-preto circle { stroke: #cbaeb7; }
 @container (min-width: 640px) {
   .sim[data-sim="grafo"] .sim-bastidores, .sim[data-sim="busca-em-largura"] .sim-bastidores { grid-template-columns: 1fr 1fr; }
   .sim[data-sim="busca-em-profundidade"] .sim-bastidores { grid-template-columns: 5fr 7fr; }
+  .sim[data-sim="ordenacao-topologica"] .sim-bastidores { grid-template-columns: 1fr 1fr; }
 }
 
 /* Código e contas */
