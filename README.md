@@ -258,6 +258,17 @@ simuladores/busca-em-largura.html?grafo=lojas&origem=A&previsao=passo
 - `grafo`: `lojas`, `seguidores` (dirigido), `simples` ou `dirigido`; os dois últimos são sorteados e usam `semente`
 - `origem`: o nome do vértice, como `A` ou `Ana`; sem ele, o simulador escolhe um dos que alcançam mais vértices
 
+### Simulador de busca em profundidade
+
+O simulador é usado na seção 5.3. Visita o grafo inteiro e mostra a pilha, a ordem da visita e a de término. O aluno prevê se a busca avança ou volta, e para onde, de onde ela recomeça e quantos componentes o grafo tem:
+
+```
+simuladores/busca-em-profundidade.html?grafo=lojas&origem=D&previsao=passo
+```
+
+- `grafo`: `lojas`, `seguidores` (dirigido), `esparso` (dois componentes ou mais), `simples` ou `dirigido`; os três últimos são sorteados e usam `semente`
+- `origem`: o nome do vértice em que a busca começa; sem ele, o primeiro
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores e de grafos ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.

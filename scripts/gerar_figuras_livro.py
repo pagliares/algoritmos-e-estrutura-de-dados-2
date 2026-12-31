@@ -1031,6 +1031,70 @@ def anteriores_da_busca():
     f.salvar("5-2-anteriores.svg")
 
 
+def visita_em_profundidade():
+    f = Figura(860, 330, "A ordem da visita na busca em profundidade a partir de D")
+    anterior = {"B": "D", "A": "B", "C": "A", "E": "C", "F": "D"}
+    for u, v, _ in LIGACOES_DAS_LOJAS:
+        if anterior.get(v) == u:
+            ligar_circulos(f, *LOJAS[u], *LOJAS[v])
+        elif anterior.get(u) == v:
+            ligar_circulos(f, *LOJAS[v], *LOJAS[u])
+        else:
+            f.linha(*LOJAS[u], *LOJAS[v], SUAVE, 1.5, seta=False, tracejado=True)
+    for loja, (x, y) in LOJAS.items():
+        f.circulo(x, y, loja, DESTAQUE if loja == "D" else VAZIA if loja == "G" else CELULA)
+    for k, loja in enumerate("DBACEF", 1):
+        x, y = LOJAS[loja]
+        f.texto(x, y - 34 if y < 100 else y + 46, f"{k}ª", 16, TINTA, negrito=True)
+    f.texto(784, 215, "não alcançada", 14, SUAVE)
+    f.salvar("5-3-visita.svg")
+
+
+def intervalos_da_busca():
+    f = Figura(860, 370, "Quando cada loja abre e termina na busca a partir de D")
+    momentos = {"D": (1, 12), "B": (2, 9), "A": (3, 8), "C": (4, 7), "E": (5, 6), "F": (10, 11)}
+    x = lambda passo: 40 + 60 * passo
+    for passo in range(1, 13):
+        f.linha(x(passo), 24, x(passo), 316, "#dccbd0", 1, seta=False, tracejado=True)
+        f.texto(x(passo), 344, passo, 14, SUAVE)
+    f.texto(36, 344, "passo", 14, SUAVE)
+    for k, (loja, (abre, termina)) in enumerate(momentos.items()):
+        y = 24 + 48 * k
+        f.caixa(x(abre), y, x(termina) - x(abre), 34, DESTAQUE if loja == "D" else CELULA, raio=6)
+        f.texto((x(abre) + x(termina)) / 2, y + 23.5, loja, 18)
+    f.salvar("5-3-intervalos.svg")
+
+
+def cadastros_repetidos():
+    f = Figura(860, 380, "Cadastros ligados aos seus e-mails e telefones, em três componentes")
+    y_de = {101: 60, 102: 160, 104: 260}
+    ligacoes = [(101, "ana@", 40), (101, "9111", 110), (102, "9111", 110), (102, "ana.lima@", 210),
+                (104, "ana.lima@", 210), (104, "9333", 280)]
+    contatos = [(103, 420, 550, "rui@", "9222"), (105, 640, 770, "bia@", "9444")]
+    for codigo, _, y in ligacoes:
+        f.linha(80, y_de[codigo], 270, y, seta=False)
+    for _, x1, x2, _, _ in contatos:
+        f.linha(x1, 160, x2, 110, seta=False)
+        f.linha(x1, 160, x2, 210, seta=False)
+    for codigo, y in y_de.items():
+        f.caixa(48, y - 22, 64, 44, DESTAQUE, raio=22)
+        f.texto(80, y + 6, codigo, 17)
+    for contato, y in sorted({(contato, y) for _, contato, y in ligacoes}):
+        f.caixa(210, y - 17, 120, 34)
+        f.texto(270, y + 5.5, contato, 15)
+    for codigo, x1, x2, email, telefone in contatos:
+        f.caixa(x1 - 32, 138, 64, 44, DESTAQUE, raio=22)
+        f.texto(x1, 166, codigo, 17)
+        for contato, y in ((email, 110), (telefone, 210)):
+            f.caixa(x2 - 40, y - 17, 80, 34)
+            f.texto(x2, y + 5.5, contato, 15)
+    f.linha(364, 20, 364, 310, "#dccbd0", 1.5, seta=False, tracejado=True)
+    f.linha(599, 20, 599, 310, "#dccbd0", 1.5, seta=False, tracejado=True)
+    for x, texto in ((175, "um cliente"), (482, "outro"), (722, "outro")):
+        f.texto(x, 350, texto, 15, SUAVE)
+    f.salvar("5-3-cadastros.svg")
+
+
 def quatro_arvores():
     """Para classificar na oficina da aula 18, sem fatores nem índices."""
     f = Figura(860, 330, "Quatro árvores com os códigos 10, 20, 30, 40 e 60, para classificar")
@@ -1080,6 +1144,7 @@ if __name__ == "__main__":
                      rodadas_do_heapsort, descer_ou_subir, fila_de_prioridade,
                      k_maiores, rede_de_lojas, seguidores, matriz_e_listas,
                      ondas_da_busca, anteriores_da_busca,
+                     visita_em_profundidade, intervalos_da_busca, cadastros_repetidos,
                      quatro_arvores, avl_da_revisao):
         desenhar()
     print("Figuras em", SAIDA)
