@@ -64,7 +64,7 @@ Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **
 
 | Seção | Aulas | Situação |
 |---|:-:|:-:|
-| [5.1 O que é um grafo](5-1-grafos.qmd) | 21 | [Em breve]{.selo .selo-breve} |
+| [5.1 O que é um grafo](5-1-grafos.qmd) | 21 | [Em construção]{.selo .selo-construcao} |
 | [5.2 Busca em largura](5-2-busca-em-largura.qmd) | 22 | [Em breve]{.selo .selo-breve} |
 | [5.3 Busca em profundidade](5-3-busca-em-profundidade.qmd) | 23 | [Em breve]{.selo .selo-breve} |
 | [5.4 Ciclos e ordenação topológica](5-4-ordenacao-topologica.qmd) | 24 | [Em breve]{.selo .selo-breve} |
@@ -101,5 +101,6 @@ Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **
 | 30/12/2026 | Rascunho da seção 4.1, Heap, com simulador |
 | 30/12/2026 | Rascunho da seção 4.2, Construção do heap e heapsort, com simulador |
 | 30/12/2026 | Rascunho da seção 4.3, Filas de prioridade, com simulador |
+| 30/12/2026 | Rascunho da seção 5.1, O que é um grafo, com simulador |
 
 : {tbl-colwidths="[22,78]"}

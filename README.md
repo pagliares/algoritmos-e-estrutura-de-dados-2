@@ -236,9 +236,20 @@ simuladores/k-maiores.html?dados=figura&k=4&previsao=passo
 - `dados`: `figura`, `crescente`, `decrescente`, `repetidos` ou `sorteado`, que usa `semente`
 - `k`: `3`, `4`, `5` ou `6`
 
+### Simulador de matriz e lista de adjacência
+
+O simulador é usado na seção 5.1. Mostra o desenho do grafo, a matriz e as listas ao mesmo tempo. O aluno prevê o que cada aresta muda na matriz e nas listas e, na consulta, onde está cada resposta e quantas posições é preciso ler:
+
+```
+simuladores/grafo.html?etapa=montar&grafo=lojas&previsao=passo
+```
+
+- `etapa`: `montar` ou `consultar` (o grafo já está pronto)
+- `grafo`: `lojas` (com pesos), `seguidores` (dirigido), `simples` ou `dirigido`; os dois últimos são sorteados e usam `semente`
+
 ### Criar outro simulador
 
-A navegação, as perguntas, o resumo e o desenho de árvores ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.
+A navegação, as perguntas, o resumo e o desenho de árvores e de grafos ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.
 
 Na seção do livro, ponha `css: ../simuladores/comum.css` no cabeçalho e carregue `comum.js` e depois o arquivo do simulador, uma vez por página.
 

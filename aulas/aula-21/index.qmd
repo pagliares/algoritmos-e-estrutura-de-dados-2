@@ -12,6 +12,7 @@ Vértices, arestas, direção e peso; matriz e lista de adjacência.
 ## Materiais
 
 - Livro: [seção 5.1, O que é um grafo](../../livro/5-1-grafos.qmd)
+- [Simulador de matriz e lista de adjacência](../../simuladores/grafo.html)
 - Slides: em breve
 - Notebook: em breve
 

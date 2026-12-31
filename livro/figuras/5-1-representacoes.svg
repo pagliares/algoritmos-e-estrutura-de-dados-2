@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>A matriz e as listas de adjacência da rede de seguidores</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="330" rx="10" fill="#fcf6f8"/>
+<text x="22" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Matriz: uma posição por par</text>
+<text x="113.0" y="74" font-size="15" fill="#62575a" text-anchor="middle">Ana</text>
+<text x="72" y="112.0" font-size="15" fill="#62575a" text-anchor="end">Ana</text>
+<rect x="84" y="86" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="113.0" y="113.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="142" y="86" width="58" height="42" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="171.0" y="113.12" font-size="17" fill="#20090f" text-anchor="middle">1</text>
+<rect x="200" y="86" width="58" height="42" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="229.0" y="113.12" font-size="17" fill="#20090f" text-anchor="middle">1</text>
+<rect x="258" y="86" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="287.0" y="113.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="316" y="86" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="345.0" y="113.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<text x="171.0" y="74" font-size="15" fill="#62575a" text-anchor="middle">Bia</text>
+<text x="72" y="154.0" font-size="15" fill="#62575a" text-anchor="end">Bia</text>
+<rect x="84" y="128" width="58" height="42" rx="0" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="113.0" y="155.12" font-size="17" fill="#20090f" text-anchor="middle">1</text>
+<rect x="142" y="128" width="58" height="42" rx="0" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="171.0" y="155.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="200" y="128" width="58" height="42" rx="0" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="229.0" y="155.12" font-size="17" fill="#20090f" text-anchor="middle">1</text>
+<rect x="258" y="128" width="58" height="42" rx="0" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="287.0" y="155.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="316" y="128" width="58" height="42" rx="0" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="345.0" y="155.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<text x="229.0" y="74" font-size="15" fill="#62575a" text-anchor="middle">Caio</text>
+<text x="72" y="196.0" font-size="15" fill="#62575a" text-anchor="end">Caio</text>
+<rect x="84" y="170" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="113.0" y="197.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="142" y="170" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="171.0" y="197.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="200" y="170" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="229.0" y="197.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="258" y="170" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="287.0" y="197.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="316" y="170" width="58" height="42" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="345.0" y="197.12" font-size="17" fill="#20090f" text-anchor="middle">1</text>
+<text x="287.0" y="74" font-size="15" fill="#62575a" text-anchor="middle">Davi</text>
+<text x="72" y="238.0" font-size="15" fill="#62575a" text-anchor="end">Davi</text>
+<rect x="84" y="212" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="113.0" y="239.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="142" y="212" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="171.0" y="239.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="200" y="212" width="58" height="42" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="229.0" y="239.12" font-size="17" fill="#20090f" text-anchor="middle">1</text>
+<rect x="258" y="212" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="287.0" y="239.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="316" y="212" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="345.0" y="239.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<text x="345.0" y="74" font-size="15" fill="#62575a" text-anchor="middle">Eva</text>
+<text x="72" y="280.0" font-size="15" fill="#62575a" text-anchor="end">Eva</text>
+<rect x="84" y="254" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="113.0" y="281.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="142" y="254" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="171.0" y="281.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="200" y="254" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="229.0" y="281.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="258" y="254" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="287.0" y="281.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<rect x="316" y="254" width="58" height="42" rx="0" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="345.0" y="281.12" font-size="17" fill="#20090f" text-anchor="middle">0</text>
+<line x1="412" y1="20" x2="412" y2="310" stroke="#dccbd0" stroke-width="1"/>
+<text x="440" y="34" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Listas: só os vizinhos</text>
+<text x="506" y="112.0" font-size="15" fill="#62575a" text-anchor="end">Ana</text>
+<line x1="518" y1="107.0" x2="556" y2="107.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<rect x="564" y="90" width="66" height="34" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="597.0" y="112.4" font-size="15" fill="#20090f" text-anchor="middle">Bia</text>
+<rect x="638" y="90" width="66" height="34" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="671.0" y="112.4" font-size="15" fill="#20090f" text-anchor="middle">Caio</text>
+<text x="506" y="154.0" font-size="15" fill="#62575a" text-anchor="end">Bia</text>
+<line x1="518" y1="149.0" x2="556" y2="149.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<rect x="564" y="132" width="66" height="34" rx="0" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="597.0" y="154.4" font-size="15" fill="#20090f" text-anchor="middle">Ana</text>
+<rect x="638" y="132" width="66" height="34" rx="0" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="671.0" y="154.4" font-size="15" fill="#20090f" text-anchor="middle">Caio</text>
+<text x="506" y="196.0" font-size="15" fill="#62575a" text-anchor="end">Caio</text>
+<line x1="518" y1="191.0" x2="556" y2="191.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<rect x="564" y="174" width="66" height="34" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="597.0" y="196.4" font-size="15" fill="#20090f" text-anchor="middle">Eva</text>
+<text x="506" y="238.0" font-size="15" fill="#62575a" text-anchor="end">Davi</text>
+<line x1="518" y1="233.0" x2="556" y2="233.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<rect x="564" y="216" width="66" height="34" rx="0" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="597.0" y="238.4" font-size="15" fill="#20090f" text-anchor="middle">Caio</text>
+<text x="506" y="280.0" font-size="15" fill="#62575a" text-anchor="end">Eva</text>
+<line x1="518" y1="275.0" x2="556" y2="275.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="564" y="280.0" font-size="15" fill="#62575a" text-anchor="start">vazia</text>
+</svg>

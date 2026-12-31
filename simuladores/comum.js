@@ -1,4 +1,4 @@
-/* Base comum dos simuladores: navegação, previsão, resumo e desenho de árvores.
+/* Base comum dos simuladores: navegação, previsão, resumo e desenho de árvores e de grafos.
  *
  * Cada simulador fica num arquivo próprio, carregado depois deste, e se apresenta com
  *   Simulador.definir("nome", criar)
@@ -147,9 +147,48 @@
     return passos;
   }
 
+  /* ===== 3. Grafos ===== */
+
+  // Cada vértice é [nome, x, y]; cada aresta é [de, para] ou [de, para, peso].
+  // As arestas estão em ordem alfabética, e assim os vizinhos também ficam.
+  // `lojas` e `seguidores` são as figuras da seção 5.1 do livro.
+  const GRAFOS = {
+    lojas: {
+      nome: "Rede de lojas", dirigido: false,
+      vertices: [["A", 35, 115], ["B", 145, 35], ["C", 145, 195], ["D", 295, 35], ["E", 295, 195], ["F", 405, 115], ["G", 405, 205]],
+      arestas: [["A", "B", 7], ["A", "C", 3], ["B", "C", 2], ["B", "D", 6], ["C", "E", 9], ["D", "E", 4], ["D", "F", 5]],
+    },
+    seguidores: {
+      nome: "Quem segue quem", dirigido: true,
+      vertices: [["Ana", 45, 35], ["Bia", 45, 195], ["Caio", 225, 115], ["Davi", 405, 35], ["Eva", 405, 195]],
+      arestas: [["Ana", "Bia"], ["Ana", "Caio"], ["Bia", "Ana"], ["Bia", "Caio"], ["Caio", "Eva"], ["Davi", "Caio"]],
+    },
+    simples: { nome: "Sorteado, sem direção" },
+    dirigido: { nome: "Sorteado, com direção" },
+  };
+
+  // Seis lugares e as ligações que cabem entre eles sem se cruzar.
+  const LUGARES_DO_GRAFO = [["A", 40, 45], ["B", 40, 205], ["C", 210, 25], ["D", 210, 225], ["E", 380, 45], ["F", 380, 205]];
+  const LIGACOES_DO_GRAFO = ["AB", "AC", "AD", "BD", "CD", "CE", "CF", "DF", "EF"];
+
+  // Sorteia 7 arestas: com pesos de 1 a 9 sem direção, ou uma de ida e volta com direção.
+  function criarGrafo(qual, semente) {
+    if (GRAFOS[qual].arestas) return GRAFOS[qual];
+    const dirigido = qual === "dirigido";
+    const sortear = criarSorteio(semente);
+    const pares = embaralhar(LIGACOES_DO_GRAFO, semente).slice(0, dirigido ? 6 : 7).map((par) => [...par]);
+    const arestas = dirigido
+      ? pares.map(([u, v]) => (sortear(2) ? [u, v] : [v, u]))
+      : pares.map(([u, v]) => [u, v, 1 + sortear(9)]);
+    if (dirigido) arestas.push([arestas[0][1], arestas[0][0]]);
+    arestas.sort((a, b) => (a[0] + a[1] < b[0] + b[1] ? -1 : 1));
+    return { nome: GRAFOS[qual].nome, dirigido, vertices: LUGARES_DO_GRAFO, arestas };
+  }
+
   const logica = {
     criarSorteio, embaralhar, criarPerguntas, criarArvore, ARVORES, sortearArvore,
     FAIXA_DE_BUSCA, ARVORES_DE_BUSCA, criarArvoreDeBusca, caminhoDaBusca,
+    GRAFOS, criarGrafo,
   };
 
   if (typeof module !== "undefined" && module.exports) {
@@ -157,7 +196,7 @@
     return;
   }
 
-  /* ===== 3. Elementos da página ===== */
+  /* ===== 4. Elementos da página ===== */
 
   const SVG = "http://www.w3.org/2000/svg";
 
@@ -230,7 +269,53 @@
         vistas[k].nota ? svg("text", { class: "sim-nota-no", x: x(k), y: y(k) + raio + 15 }, vistas[k].nota) : null)).filter(Boolean));
   }
 
-  /* ===== 4. Navegação e previsão ===== */
+  // Desenha um grafo de criarGrafo num <svg>. `aparencia` tem duas funções, que
+  // devolvem { classe, nota, leitura } ou null, para não mostrar:
+  // vertice(nome) e aresta(k), com k a posição em grafo.arestas.
+  function desenharGrafo(quadro, grafo, aparencia) {
+    const longo = Math.max(...grafo.vertices.map(([nome]) => nome.length)) > 2;
+    const raio = longo ? 25 : 20;
+    const lugar = Object.fromEntries(grafo.vertices.map(([nome, x, y]) => [nome, [x, y]]));
+    const largura = Math.max(...grafo.vertices.map((v) => v[1])) + raio + 15;
+    const altura = Math.max(...grafo.vertices.map((v) => v[2])) + raio + 20;
+    quadro.setAttribute("viewBox", `0 0 ${largura} ${altura}`);
+    quadro.style.maxWidth = `${largura * 1.1}px`;
+    quadro.setAttribute("role", "img");
+    const lidas = [];
+    const linhas = grafo.arestas.flatMap(([u, v, peso], k) => {
+      const vista = aparencia.aresta(k);
+      if (!vista) return [];
+      lidas.push(`${u} ${grafo.dirigido ? "para" : "com"} ${v}${peso === undefined ? "" : `, peso ${peso}`}${vista.leitura ? ", " + vista.leitura : ""}`);
+      const [[x1, y1], [x2, y2]] = [lugar[u], lugar[v]];
+      const d = Math.hypot(x2 - x1, y2 - y1);
+      const [ux, uy] = [(x2 - x1) / d, (y2 - y1) / d];
+      // Com ida e volta, cada seta anda um pouco para o seu lado.
+      const volta = grafo.dirigido && grafo.arestas.some(([a, b]) => a === v && b === u);
+      const [dx, dy] = volta ? [-uy * 8, ux * 8] : [0, 0];
+      const recuo = raio + 1;
+      const [xi, yi] = [x1 + ux * recuo + dx, y1 + uy * recuo + dy];
+      const [xf, yf] = [x2 - ux * recuo + dx, y2 - uy * recuo + dy];
+      const partes = [svg("line", { x1: xi, y1: yi, x2: grafo.dirigido ? xf - ux * 8 : xf, y2: grafo.dirigido ? yf - uy * 8 : yf })];
+      if (grafo.dirigido) {
+        const [xb, yb] = [xf - ux * 12, yf - uy * 12];
+        partes.push(svg("polygon", { points: `${xf},${yf} ${xb - uy * 6},${yb + ux * 6} ${xb + uy * 6},${yb - ux * 6}` }));
+      }
+      if (peso !== undefined) partes.push(svg("text", { x: (x1 + x2) / 2, y: (y1 + y2) / 2 + 6 }, String(peso)));
+      return [svg("g", { class: `sim-aresta ${vista.classe || ""}` }, ...partes)];
+    });
+    const pontos = grafo.vertices.map(([nome, x, y]) => {
+      const vista = aparencia.vertice(nome);
+      return vista && svg("g", { class: `sim-no ${vista.classe || ""}` },
+        svg("circle", { cx: x, cy: y, r: raio }),
+        svg("text", { x, y: y + 6, style: longo ? "font-size: 15px" : null }, nome),
+        vista.nota ? svg("text", { class: "sim-nota-no", x, y: y + raio + 15 }, vista.nota) : null);
+    });
+    quadro.setAttribute("aria-label", `Grafo com os vértices ${grafo.vertices.map((v) => v[0]).join(", ")}. `
+      + (lidas.length ? `Arestas: ${lidas.join("; ")}.` : "Nenhuma aresta."));
+    quadro.replaceChildren(...linhas, ...pontos.filter(Boolean));
+  }
+
+  /* ===== 5. Navegação e previsão ===== */
 
   const PAUSA = 1800; // ms entre os passos em "Reproduzir"
   const definidos = new Map();
@@ -411,6 +496,6 @@
   global.Simulador = {
     definir: (nome, criar) => definidos.set(nome, criar),
     ...logica,
-    el, svg, titulo, botao, escolha, desenharCodigo, desenharArvore,
+    el, svg, titulo, botao, escolha, desenharCodigo, desenharArvore, desenharGrafo,
   };
 })(typeof window !== "undefined" ? window : globalThis);
