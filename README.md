@@ -289,6 +289,18 @@ simuladores/componentes-fortes.html?grafo=sorteado&semente=9&previsao=passo
 
 - `grafo`: `ruas` (as lojas com mão única), `seguidores` ou `sorteado`, que usa `semente` e tem de dois a quatro componentes
 
+### Simulador do algoritmo de Dijkstra
+
+O simulador é usado na seção 6.1. Mostra o grafo com os pesos, a tabela da busca e, na segunda etapa, as entradas do heap. O aluno prevê quem fecha, o que acontece com a distância de cada vizinho, se a entrada que sai do heap vale, que entradas são inseridas e, no fim, por onde passa o caminho:
+
+```
+simuladores/dijkstra.html?etapa=heap&grafo=sorteado&semente=3&previsao=passo
+```
+
+- `etapa`: `tabela` (parte 1 da seção) ou `heap` (parte 2)
+- `grafo`: `lojas`, `negativo` (em que o algoritmo erra) ou `sorteado`, que usa `semente` e tem pelo menos uma distância que melhora
+- `origem`: o nome do vértice; sem ele, o simulador escolhe um dos que têm mais melhoras
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores e de grafos ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.

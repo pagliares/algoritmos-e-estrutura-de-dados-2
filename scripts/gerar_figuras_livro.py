@@ -1209,6 +1209,93 @@ def ruas_transpostas():
     f.salvar("5-5-transposto.svg")
 
 
+def minutos(f, loja, valor, cor=TINTA):
+    """A distância em minutos, acima ou abaixo do vértice, fora das ligações."""
+    x, y = LOJAS[loja]
+    f.texto(x, y - 34 if y < 100 else y + 46, valor, 16, cor, negrito=True)
+
+
+def dois_caminhos():
+    f = Figura(860, 350, "O caminho mais barato da loja A até a loja F")
+    barato = ("AC", "CB", "BD", "DF")
+    for u, v, peso in LIGACOES_DAS_LOJAS:
+        usada = u + v in barato or v + u in barato
+        f.linha(*LOJAS[u], *LOJAS[v], VINHO if usada else SUAVE, 4 if usada else 1.5, seta=False,
+                tracejado=not usada)
+        peso_da_aresta(f, *LOJAS[u], *LOJAS[v], peso)
+    for loja, (x, y) in LOJAS.items():
+        f.circulo(x, y, loja, DESTAQUE if loja in "ACBDF" else CELULA)
+    f.texto(430, 330, "A, C, B, D, F: 3 + 2 + 6 + 5 = 16 minutos", 16, TINTA)
+    f.salvar("6-1-caminhos.svg")
+
+
+def relaxamento():
+    f = Figura(860, 300, "O relaxamento da ligação entre C e B, antes e depois")
+    for x0, titulo, valor, conta in ((0, "Antes", "7, por A", ""), (430, "Depois", "5, por C", "3 + 2 = 5, menor que 7")):
+        a, b, c = (x0 + 80, 160), (x0 + 270, 90), (x0 + 270, 230)
+        f.texto(x0 + 30, 36, titulo, 16, ancora="start", negrito=True)
+        for p, q, peso, usada in ((a, b, 7, x0 == 0), (a, c, 3, True), (c, b, 2, x0 > 0)):
+            f.linha(*p, *q, VINHO if usada else SUAVE, 4 if usada else 1.5, seta=False, tracejado=not usada)
+            peso_da_aresta(f, *p, *q, peso)
+        f.circulo(*a, "A")
+        f.circulo(*c, "C")
+        f.circulo(*b, "B", DESTAQUE)
+        f.texto(a[0], a[1] + 46, "0", 16, negrito=True)
+        f.texto(c[0] + 36, c[1] + 6, "3, por A", 16, ancora="start", negrito=True)
+        f.texto(b[0] + 36, b[1] + 6, valor, 16, ancora="start", negrito=True)
+        f.texto(c[0] + 10, 284, conta, 15, SUAVE)
+    f.linha(430, 20, 430, 280, "#dccbd0", 1, seta=False)
+    f.salvar("6-1-relaxamento.svg")
+
+
+def fechados_e_abertos():
+    f = Figura(860, 350, "A busca a partir de A, depois de fechar A, C e B")
+    f.caixa(30, 24, 282, 306, FUNDO, raio=16, tracejado=True)
+    for u, v, peso in LIGACOES_DAS_LOJAS:
+        f.linha(*LOJAS[u], *LOJAS[v], seta=False)
+        peso_da_aresta(f, *LOJAS[u], *LOJAS[v], peso)
+    for loja, (x, y) in LOJAS.items():
+        f.circulo(x, y, loja, CELULA if loja in "ABC" else DESTAQUE if loja in "DE" else VAZIA)
+    for loja, valor in (("A", "0"), ("B", "5"), ("C", "3"), ("D", "11"), ("E", "12")):
+        minutos(f, loja, valor)
+    f.texto(48, 48, "fechadas", 14, SUAVE, "start")
+    f.texto(470, 330, "abertas", 14, SUAVE)
+    f.texto(710, 235, "ainda não alcançadas", 14, SUAVE)
+    f.salvar("6-1-fechados.svg")
+
+
+def arvore_de_caminhos():
+    f = Figura(860, 350, "O anterior e a distância de cada loja, a partir de A")
+    anterior = {"C": "A", "B": "C", "D": "B", "E": "C", "F": "D"}
+    for u, v, peso in LIGACOES_DAS_LOJAS:
+        if anterior.get(v) == u:
+            ligar_circulos(f, *LOJAS[v], *LOJAS[u])
+        elif anterior.get(u) == v:
+            ligar_circulos(f, *LOJAS[u], *LOJAS[v])
+        else:
+            f.linha(*LOJAS[u], *LOJAS[v], SUAVE, 1.5, seta=False, tracejado=True)
+        peso_da_aresta(f, *LOJAS[u], *LOJAS[v], peso)
+    for loja, (x, y) in LOJAS.items():
+        f.circulo(x, y, loja, DESTAQUE if loja in "ACBDF" else VAZIA if loja == "G" else CELULA)
+    for loja, valor in (("A", 0), ("B", 5), ("C", 3), ("D", 11), ("E", 12), ("F", 16)):
+        minutos(f, loja, valor)
+    f.texto(784, 211, "não alcançada", 14, SUAVE)
+    f.salvar("6-1-arvore.svg")
+
+
+def peso_negativo():
+    f = Figura(620, 310, "Um grafo dirigido com uma seta de peso negativo")
+    lugar = {"A": (80, 150), "B": (300, 70), "C": (300, 240), "D": (520, 70)}
+    for u, v, peso in (("A", "B", 2), ("A", "C", 5), ("B", "D", 3), ("C", "B", -4)):
+        ligar_circulos(f, *lugar[u], *lugar[v])
+        x, y = (lugar[u][0] + lugar[v][0]) / 2, (lugar[u][1] + lugar[v][1]) / 2
+        f.partes.append(f'<circle cx="{x}" cy="{y}" r="17" fill="{FUNDO}"/>')
+        f.texto(x, y + 6, f"−{-peso}" if peso < 0 else peso, 17, VINHO, negrito=True)
+    for nome, (x, y) in lugar.items():
+        f.circulo(x, y, nome, DESTAQUE if nome in "BC" else CELULA)
+    f.salvar("6-1-negativo.svg")
+
+
 def quatro_arvores():
     """Para classificar na oficina da aula 18, sem fatores nem índices."""
     f = Figura(860, 330, "Quatro árvores com os códigos 10, 20, 30, 40 e 60, para classificar")
@@ -1261,6 +1348,7 @@ if __name__ == "__main__":
                      visita_em_profundidade, intervalos_da_busca, cadastros_repetidos,
                      rotina_de_dados, rotina_em_linha, rotina_com_ciclo,
                      ruas_de_mao_unica, componentes_das_ruas, mapa_dos_componentes, ruas_transpostas,
+                     dois_caminhos, relaxamento, fechados_e_abertos, arvore_de_caminhos, peso_negativo,
                      quatro_arvores, avl_da_revisao):
         desenhar()
     print("Figuras em", SAIDA)

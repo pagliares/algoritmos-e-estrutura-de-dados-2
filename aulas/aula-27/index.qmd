@@ -12,6 +12,7 @@ Implementação com `heapq`; custo; por que pesos negativos quebram a ideia.
 ## Materiais
 
 - Livro: [seção 6.1, Algoritmo de Dijkstra](../../livro/6-1-dijkstra.qmd)
+- [Simulador do algoritmo de Dijkstra, com o heap](../../simuladores/dijkstra.html?etapa=heap)
 - Slides: em breve
 - Notebook: em breve
 

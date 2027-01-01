@@ -1,15 +1,907 @@
 ---
 title: "6.1 Algoritmo de Dijkstra"
 subtitle: "Capítulo 6 · Caminhos mínimos e árvores geradoras"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha as aulas [26](../aulas/aula-26/index.qmd) e [27](../aulas/aula-27/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha as aulas [26](../aulas/aula-26/index.qmd) e [27](../aulas/aula-27/index.qmd).
 
-## Temas previstos
+Na [seção 5.2](5-2-busca-em-largura.qmd), o caminhão levava uma carga refrigerada, e só as paradas importavam. Hoje a carga é comum, e o que custa caro é o **tempo na estrada**. Qual é o trajeto mais rápido da loja A até a loja F?
 
-- Caminho de menor custo
-- Relaxamento
-- Execução no papel
-- Implementação com `heapq`
-- Custo
-- Por que pesos negativos quebram a ideia
+![A rede de lojas da seção 5.1, com o tempo de cada ligação, em minutos. Em destaque, o trajeto mais rápido de A até F.](figuras/6-1-caminhos.svg){fig-alt="Grafo sem direção com sete lojas. As ligações são A com B, 7 minutos; A com C, 3; B com C, 2; B com D, 6; C com E, 9; D com E, 4; e D com F, 5. G não tem ligações. O caminho A, C, B, D, F está em destaque, com a conta 3 + 2 + 6 + 5 = 16 minutos." width="100%"}
+
+A busca em largura responde A, B, D, F, com três ligações e 18 minutos. O trajeto em destaque tem quatro ligações e leva 16. Ela não erra: responde a outra pergunta, porque nunca olha os pesos.
+
+Na [seção 5.3](5-3-busca-em-profundidade.qmd), testamos todos os caminhos para achar o mais barato. Com 20 vértices, já seriam quatrilhões. O **algoritmo de Dijkstra** acha a resposta sem testar todos, e para todas as lojas de uma vez. Edsger Dijkstra o criou em 1956 e o publicou em 1959, em um artigo de três páginas. Ele continua a ser a base dos programas que calculam rotas.
+
+Este capítulo trata de grafos em que os **pesos** decidem. A seção tem duas partes, uma para cada aula:
+
+- a **ideia** do algoritmo, para fazer no papel, e uma primeira versão em Python, na parte 1;
+- a versão rápida, com o **heap** do capítulo 4, e o que acontece com **pesos negativos**, na parte 2.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 5.1](5-1-grafos.qmd), que `grafo[u][v]` é o peso da aresta, e a diferença entre **comprimento**, que conta arestas, e **custo**, que soma pesos. Da [seção 5.2](5-2-busca-em-largura.qmd), os dicionários `distancia` e `anterior` e a função `recuperar_caminho`. Da [seção 4.3](4-3-filas-de-prioridade.qmd), o módulo `heapq` e o exercício 3, em que uma entrada antiga fica no heap e é ignorada na saída.
+:::
+
+## Parte 1 · A ideia
+
+### 1. O conceito
+
+#### A distância agora soma pesos
+
+O **caminho mais barato**, ou **caminho mínimo**, de u até v é o de menor custo entre todos os que ligam os dois. Neste capítulo, **distância** é esse custo. Na seção 5.2, era o menor número de arestas.
+
+O que o peso mede depende do problema: minutos, quilômetros, reais. O algoritmo só exige que ele possa ser somado e que **não seja negativo**. A parte 2 mostra por quê.
+
+#### A melhor notícia até agora
+
+Na busca em largura, a primeira distância anotada já era a definitiva. Aqui, não. De A, a primeira notícia de B é a ligação direta, de 7 minutos. Só depois, passando por C, aparece um caminho de 5.
+
+Por isso, a distância anotada é **provisória**: é o custo do melhor caminho encontrado **até agora**. Ela pode melhorar, e nunca piora.
+
+Melhorar uma distância é a operação básica do algoritmo. Suponha que o caminho até u custa `distancia[u]` e que há uma aresta de u para v. Então dá para chegar a v, passando por u, com custo `distancia[u] + peso`. Há três casos:
+
+- v ainda não tem distância: **anote** a conta;
+- a conta é **menor** que a distância de v: **troque** a distância e o anterior;
+- a conta é igual ou maior: não mude nada.
+
+Isso se chama **relaxar** a aresta.
+
+![O relaxamento da aresta entre C e B. A conta por C é menor, e B muda de distância e de anterior.](figuras/6-1-relaxamento.svg){fig-alt="Dois painéis com A, B e C. Antes, B tem distância 7, por A, e C tem 3, por A. Depois, B tem distância 5, por C, porque 3 mais 2 é 5, menor que 7." width="100%"}
+
+O anterior muda **junto** com a distância. Se você trocar só o número, o caminho recuperado no fim será o antigo.
+
+#### Quando a distância é definitiva?
+
+Relaxar em qualquer ordem daria muito trabalho repetido. Se usássemos os 7 minutos de B para calcular D, depois de achar os 5 seria preciso calcular D de novo. O ideal é só partir de uma loja quando a distância dela já não puder melhorar.
+
+A ideia de Dijkstra é uma escolha simples:
+
+> Entre os vértices com distância provisória, o de **menor** distância já está certo. **Feche-o** e relaxe as arestas que saem dele.
+
+Em qualquer momento, cada vértice está em uma de três situações:
+
+| Situação | Tem distância? | A distância pode mudar? |
+|---|:-:|:-:|
+| Ainda não alcançado | não | |
+| **Aberto** | sim, provisória | sim |
+| **Fechado** | sim, definitiva | não |
+
+: {tbl-colwidths="[40,30,30]"}
+
+#### Por que o menor já está certo?
+
+Pare a busca a partir de A no momento em que A, C e B já fecharam. Estão abertas D, com 11, e E, com 12:
+
+![A busca depois de fechar A, C e B. A próxima a fechar é D.](figuras/6-1-fechados.svg){fig-alt="A rede de lojas. Um contorno tracejado reúne as fechadas: A, com 0, B, com 5, e C, com 3. As abertas, em destaque, são D, com 11, e E, com 12. F e G ainda não foram alcançadas." width="100%"}
+
+Será que existe um caminho até D com menos de 11 minutos? Todo caminho que começa em A precisa, em algum momento, **sair do contorno**. Ao sair, ele chega primeiro a uma loja aberta:
+
+- se chega a **D**, já gastou pelo menos 11, porque esse é o melhor custo para chegar a D vindo direto de uma loja fechada;
+- se chega a **E**, já gastou pelo menos 12. Falta ainda ir de E até D, e esse resto **não pode diminuir** a conta.
+
+Nos dois casos, o total é de 11 ou mais. A distância de D é definitiva.
+
+O argumento vale em qualquer passo. A aberta de menor distância ganha de todo caminho que passe por outra aberta, porque nenhum trecho tem custo negativo. Não vale para E: um caminho que sai por D, com 11, ainda poderia chegar a E com menos de 12, se a ligação entre as duas fosse de meio minuto.
+
+::: {.callout-warning}
+## Aberto não é definitivo
+B recebe a distância 7 no primeiro passo e fecha com 5. Parar quando o destino **recebe** uma distância funciona na busca em largura, mas aqui seria um erro. É preciso esperar que ele **feche**.
+:::
+
+#### No papel, passo a passo
+
+Faça uma tabela com uma linha por vértice e as colunas **distância**, **anterior** e **fechado**.
+
+1. Escreva 0 na distância da origem e um traço no anterior.
+2. Entre as linhas com distância e ainda não fechadas, escolha a de **menor distância**. Em um empate, siga a ordem alfabética. Marque-a como fechada. Ela é u.
+3. Para cada vizinho v de u que não está fechado, calcule a distância de u mais o peso da aresta. Se a linha de v está vazia, ou se a conta é menor, escreva a distância nova e o anterior u. **Risque** a distância velha, sem apagar.
+4. Repita os passos 2 e 3 até não haver linha com distância e sem fechar.
+5. As linhas vazias não foram alcançadas. Para o caminho, siga os anteriores a partir do destino e leia ao contrário, como na seção 5.2.
+
+Para conferir, veja a ordem em que os vértices fecharam. As distâncias deles **nunca diminuem** de um para o seguinte. Se uma diminuiu, há um erro de conta ou uma escolha errada no passo 2.
+
+### 2. Visualização
+
+#### A tabela, linha por linha
+
+::: {.content-visible when-format="html"}
+O simulador faz a busca a partir da loja A. Use **Avançar** e acompanhe a tabela e o desenho. Observe o momento em que a distância de B muda:
+
+```{=html}
+<div class="sim" data-sim="dijkstra" data-etapa="tabela" data-grafo="lojas" data-origem="A" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Depois, troque a origem para **F**. O caminho entre A e F é o mesmo, ao contrário, e custa os mesmos 16 minutos.
+:::
+
+::: {.content-visible when-format="typst"}
+Para ver o desenho e a tabela mudarem juntos, abra o [simulador no site](../simuladores/dijkstra.html?etapa=tabela&grafo=lojas&origem=A&previsao=nao).
+:::
+
+Cada linha desta tabela é um passo. Ela mostra quem fecha e como ficam as distâncias abertas, com o anterior entre parênteses:
+
+| Fecha | Distância | Contas | Abertas depois |
+|:-:|:-:|---|---|
+| A | 0 | B: 0 + 7 = 7; C: 0 + 3 = 3 | B 7 (A), C 3 (A) |
+| C | 3 | B: 3 + 2 = **5**, melhor que 7; E: 3 + 9 = 12 | B 5 (C), E 12 (C) |
+| B | 5 | D: 5 + 6 = 11 | D 11 (B), E 12 (C) |
+| D | 11 | E: 11 + 4 = 15, pior que 12; F: 11 + 5 = 16 | E 12 (C), F 16 (D) |
+| E | 12 | nenhuma: C e D já fecharam | F 16 (D) |
+| F | 16 | nenhuma: D já fechou | nenhuma |
+
+: {tbl-colwidths="[10,14,46,30]"}
+
+As distâncias na ordem em que as lojas fecham são 0, 3, 5, 11, 12 e 16. Nunca diminuem.
+
+#### A árvore dos caminhos
+
+![O anterior e a distância de cada loja. Em destaque, o caminho até F.](figuras/6-1-arvore.svg){fig-alt="A rede de lojas com setas de cada loja para a sua anterior: C para A, B para C, D para B, E para C e F para D. As distâncias são A 0, B 5, C 3, D 11, E 12 e F 16. As ligações entre A e B e entre D e E estão tracejadas. G não foi alcançada." width="100%"}
+
+Como na busca em largura, os anteriores formam uma árvore com a origem na raiz. A diferença está em **quais** arestas ficam de fora. A ligação direta entre A e B, a primeira que a outra busca usou, não serve a nenhum caminho mais barato a partir de A.
+
+Repare em B, que está no caminho até F. O trecho de A até B é também o caminho mais barato até B. Tem de ser assim: se houvesse um melhor, ele melhoraria o de F. Por isso basta guardar **um** anterior por vértice.
+
+#### As duas buscas, lado a lado
+
+| | Busca em largura | Dijkstra |
+|---|---|---|
+| Distância | número de arestas | soma dos pesos |
+| Quem sai primeiro | quem chegou antes | quem tem a menor distância |
+| A distância é definitiva quando o vértice | entra na fila | fecha |
+| O anterior pode mudar? | não | sim, até fechar |
+| Estrutura | fila | tabela, ou fila de prioridade |
+
+: {tbl-colwidths="[36,28,36]"}
+
+Se todos os pesos são iguais, as duas encontram caminhos do mesmo tamanho. A onda de Dijkstra avança por **minutos**, e não por arestas.
+
+### 3. Previsão do próximo passo
+
+#### Primeiro, no papel {#sec-anote-6-1a}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Faça a busca na rede de lojas a partir de **D**. Em que ordem as lojas fecham, e com que distâncias?
+2. Na mesma busca, que lojas recebem uma distância e depois a trocam por uma menor?
+3. Ainda a partir de D, qual é o caminho até A que os anteriores dão?
+4. A partir de A, depois do primeiro passo, B tem 7 e C tem 3. Um colega quer ganhar tempo e fechar as duas de uma vez. Para C, isso está certo. Por que não está para B?
+5. Com chuva, todos os trechos demoram o **dobro**. O caminho mais barato de A até F muda? E se cada trecho ganhar **3 minutos** a mais?
+6. Um vértice fechou com distância 20. Pode haver outro, fechado antes dele, com distância 25?
+7. O que este programa imprime?
+
+```python
+distancia = {"P": 0, "Q": 4, "R": 9}
+for u, v, peso in [("Q", "R", 3), ("P", "R", 8), ("R", "S", 2)]:
+    novo = distancia[u] + peso
+    if v not in distancia or novo < distancia[v]:
+        distancia[v] = novo
+print(distancia)
+```
+
+#### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+O grafo é sorteado. Diga quem fecha e o que acontece com cada vizinho. No fim, recupere o caminho. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="dijkstra" data-etapa="tabela" data-grafo="sorteado" data-semente="7" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Use **Sortear outro** até acertar uma busca inteira. Em todos os grafos sorteados, pelo menos uma distância melhora no caminho.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/dijkstra.html?etapa=tabela&grafo=sorteado&semente=7&previsao=passo). Ele só avança depois que você disser quem fecha e o que acontece com cada vizinho.
+
+Sem internet, desenhe um grafo com seis vértices e oito arestas, com pesos de 1 a 9, e faça a busca a partir de dois vértices diferentes. Confira: a distância de um até o outro precisa ser igual nas duas.
+:::
+
+### 4. Implementação em Python
+
+#### Da tabela ao código
+
+Os exemplos usam `criar_grafo` e o grafo `lojas`, da [seção 5.1](5-1-grafos.qmd), e `recuperar_caminho`, da [5.2](5-2-busca-em-largura.qmd). Esta versão faz o que fizemos no papel. Os dicionários são as colunas da tabela, e `fechados` é a coluna das marcas:
+
+```python
+def dijkstra_simples(grafo, origem):
+    distancia = {origem: 0}
+    anterior = {origem: None}
+    fechados = set()
+    while len(fechados) < len(distancia):
+        abertos = [v for v in distancia if v not in fechados]
+        u = min(abertos, key=lambda v: (distancia[v], v))
+        fechados.add(u)
+        for v, peso in grafo[u].items():
+            novo = distancia[u] + peso
+            if v not in distancia or novo < distancia[v]:
+                distancia[v] = novo
+                anterior[v] = u
+    return distancia, anterior
+
+distancia, anterior = dijkstra_simples(lojas, "A")
+print(distancia)
+print(anterior)
+print(recuperar_caminho(anterior, "F"))
+print("G" in distancia)
+```
+
+```
+{'A': 0, 'B': 5, 'C': 3, 'E': 12, 'D': 11, 'F': 16}
+{'A': None, 'B': 'C', 'C': 'A', 'E': 'C', 'D': 'B', 'F': 'D'}
+['A', 'C', 'B', 'D', 'F']
+False
+```
+
+- **A forma da resposta é a da busca em largura**: dois dicionários, sem quem não foi alcançado. Por isso `recuperar_caminho` funciona sem mudar nada.
+- **Repare no `<`**. Com um empate, fica o caminho que apareceu primeiro. Trocar por `<=` daria outro caminho de mesmo custo e trabalho à toa.
+- **O `while` termina** quando todos os vértices com distância estão fechados. Os não alcançados nunca entram na conta.
+- **A tupla em `key`** compara a distância e, só no empate, o nome. É a regra da ordem alfabética do papel.
+- **O laço também olha os vizinhos fechados.** No papel, nós os pulamos. Aqui não faz diferença: um fechado já tem a menor distância, e a conta nunca é menor.
+
+A ordem das chaves em `distancia` é a de quando cada loja **apareceu**, e não a de quando fechou. Em `busca_em_largura`, as duas eram a mesma.
+
+::: {.callout-note}
+## E o infinito?
+Muitos livros começam com a distância **infinita** em todos os vértices, menos na origem. Em Python, seria `float("inf")`. A conta do relaxamento fica mais curta, mas os não alcançados aparecem na resposta. Neste livro, quem não foi alcançado fica de fora, como na seção 5.2.
+:::
+
+### 5. Testes e análise de complexidade
+
+#### Testes
+
+O melhor gabarito é a definição: entre **todos** os caminhos, o de menor custo. As funções `todos_os_caminhos` e `custo` são do desafio da [seção 5.3](5-3-busca-em-profundidade.qmd). Elas são lentas, e por isso os grafos do teste são pequenos:
+
+```python
+import random
+
+def sortear_grafo(n, maior_peso=9):
+    dirigido = random.random() < 0.5
+    pares = [(u, v) for u in range(n) for v in range(n)
+             if (u != v if dirigido else u < v)]
+    m = random.randint(0, min(len(pares), 2 * n))
+    return criar_grafo([(u, v, random.randint(0, maior_peso))
+                        for u, v in random.sample(pares, m)],
+                       vertices=range(n), dirigido=dirigido)
+
+random.seed(6)
+for _ in range(2000):
+    grafo = sortear_grafo(random.randint(1, 7))
+    distancia, anterior = dijkstra_simples(grafo, 0)
+    for v in grafo:
+        caminhos = todos_os_caminhos(grafo, 0, v)
+        assert (v in distancia) == (len(caminhos) > 0)
+        if caminhos:
+            assert distancia[v] == min(custo(grafo, c) for c in caminhos)
+            assert distancia[v] == custo(grafo, recuperar_caminho(anterior, v))
+print("2000 grafos conferidos")
+```
+
+```
+2000 grafos conferidos
+```
+
+O último `assert` liga os dois dicionários: o caminho recuperado custa exatamente a distância anunciada. Os pesos sorteados incluem o 0, que é permitido.
+
+#### Quanto custa
+
+- **Relaxar:** cada vértice fecha uma vez, e os vizinhos dele são olhados uma vez. No total, O(n + m), como nas buscas.
+- **Escolher o menor:** a cada fechamento, percorremos todas as distâncias anotadas, até n. Como são até n fechamentos, O(n²).
+
+Em um grafo simples, m não passa de n². Então a soma dá **O(n²)**, em média, por causa dos dicionários. A memória extra é O(n).
+
+Para sete lojas, tanto faz. Em uma cidade com 10 mil cruzamentos, n² são 100 milhões, e as ruas são só 20 mil. Quase todo o tempo vai para **procurar o menor**. Você já conhece uma estrutura feita para isso.
+
+#### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-6-1a).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. **D 0, E 4, F 5, B 6, C 8, A 11.** G não é alcançada.
+2. **C e A.** C recebe 13 por E e troca por 8, por B. A recebe 13 por B e troca por 11, por C.
+3. **D, B, C, A.** O caminho direto de B a A custaria 6 + 7 = 13.
+4. Há uma aberta com distância menor, C, e um caminho por ela pode chegar a B com menos de 7. É o que acontece. Só a **menor** das abertas está garantida.
+5. Com o **dobro**, não muda: o custo de todos os caminhos dobra, e a ordem entre eles é a mesma. Com **3 minutos a mais por trecho**, muda. O caminho A, C, B, D, F tem quatro trechos e vai a 16 + 12 = 28. O A, B, D, F tem três e vai a 18 + 9 = 27. Somar por trecho castiga quem tem mais trechos.
+6. **Não.** Os vértices fecham em ordem de distância.
+7. `{'P': 0, 'Q': 4, 'R': 7, 'S': 9}`. A segunda conta, 0 + 8, não melhora o 7. A terceira usa o 7, e não o 9.
+:::
+
+## Parte 2 · A versão com heap e os pesos negativos
+
+### 1. O conceito
+
+#### Uma fila de prioridade de abertos
+
+Os vértices abertos entram a qualquer momento, e sempre sai o de menor distância. É o serviço de uma **fila de prioridade**, da [seção 4.3](4-3-filas-de-prioridade.qmd). Guardamos no heap pares `(distância, vértice)`, e o `heappop` entrega o próximo a fechar em O(log n), sem olhar os outros.
+
+Falta um detalhe. Quando a distância de B melhora de 7 para 5, a entrada `(7, B)` já está no meio do heap. O `heapq` não tem uma função para mudar a prioridade de quem está lá dentro, e procurar a entrada custaria O(n).
+
+#### A entrada velha fica no heap
+
+Você já resolveu este problema no exercício 3 da seção 4.3. **Não procure**: insira `(5, B)` e deixe `(7, B)` onde está. A menor sai primeiro, e B fecha com 5. Quando `(7, B)` chegar ao topo, B já estará fechado, e a entrada é **ignorada**.
+
+Lá, um dicionário dizia qual entrada valia. Aqui, basta a pergunta "este vértice já fechou?". Como a distância só diminui, a melhor entrada de um vértice sempre sai antes das velhas.
+
+| | Fila da busca em largura | Heap do Dijkstra |
+|---|---|---|
+| O mesmo vértice pode entrar mais de uma vez? | não | **sim**, a cada melhora |
+| Quando um vértice conta como visitado? | ao entrar | ao **sair**, na primeira vez |
+| O que fazer com um repetido? | não há repetidos | ignorar na saída |
+
+: {tbl-colwidths="[44,26,30]"}
+
+Na seção 5.2, marcar na entrada era o certo. Aqui, seria o erro: a primeira distância ainda pode melhorar.
+
+Quantas entradas pode haver? Cada aresta faz no máximo **uma** inserção, mesmo sem direção: quando a segunda ponta fecha, a primeira já está fechada e não melhora mais. Com a da origem, são até **m + 1**.
+
+#### Quando um peso é negativo
+
+Um peso negativo não é absurdo. Suponha que o peso seja o **gasto** em cada trecho, em centenas de reais. De C para B, o caminhão leva uma carga de outra empresa e recebe mais do que gasta: o trecho "custa" −4.
+
+![De A até B, o caminho por C custa 5 − 4 = 1, menos que os 2 do trecho direto.](figuras/6-1-negativo.svg){fig-alt="Grafo dirigido com quatro vértices. As setas são de A para B, com peso 2; de A para C, com 5; de C para B, com menos 4; e de B para D, com 3." width="70%"}
+
+Siga o algoritmo. A fecha, B recebe 2, e C recebe 5. A menor das abertas é B, que **fecha com 2**. D recebe 5. Só depois C fecha e revela o caminho até B que custa 5 − 4 = 1. Tarde demais: B já fechou, e D já foi calculado a partir do 2.
+
+Volte ao argumento da parte 1. Um caminho que sai por outra aberta já gastou mais que a menor, e "o resto não pode diminuir a conta". Com um peso negativo, **pode**. A garantia de que o menor está certo desaparece.
+
+Somar um número a todos os pesos, para que nenhum seja negativo, não conserta. Na questão 5 da parte 1, somar 3 a cada trecho mudou o caminho mais barato. A questão 5 desta parte volta a isso.
+
+> O algoritmo de Dijkstra exige **pesos não negativos**. Com um só peso negativo, a resposta pode sair errada, e **sem nenhum aviso**.
+
+O algoritmo para esse caso é o de [Bellman-Ford](6-2-bellman-ford.qmd), da próxima seção.
+
+### 2. Visualização
+
+#### O heap, entrada por entrada
+
+::: {.content-visible when-format="html"}
+O mesmo exemplo da parte 1, agora com o heap. Use **Avançar** e acompanhe a entrada `7 B`, que fica velha no meio da busca:
+
+```{=html}
+<div class="sim" data-sim="dijkstra" data-etapa="heap" data-grafo="lojas" data-origem="A" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+O simulador mostra as entradas em ordem, para facilitar a leitura. No array do heap, só o primeiro lugar é garantido.
+:::
+
+::: {.content-visible when-format="typst"}
+Para acompanhar o heap e o desenho juntos, abra o [simulador no site](../simuladores/dijkstra.html?etapa=heap&grafo=lojas&origem=A&previsao=nao).
+:::
+
+Na tabela, as entradas do heap estão em ordem, da menor para a maior. No array, só o primeiro lugar é garantido:
+
+| Sai | O que acontece | Entram | Heap depois |
+|:-:|---|---|---|
+| 0 A | fecha A | 7 B, 3 C | 3 C · 7 B |
+| 3 C | fecha C | 5 B, 12 E | 5 B · 7 B · 12 E |
+| 5 B | fecha B | 11 D | 7 B · 11 D · 12 E |
+| **7 B** | **B já fechou: ignorada** | | 11 D · 12 E |
+| 11 D | fecha D | 16 F | 12 E · 16 F |
+| 12 E | fecha E | | 16 F |
+| 16 F | fecha F | | vazio |
+
+: {tbl-colwidths="[12,34,20,34]"}
+
+São sete entradas para seis lojas. A que sobra é a da melhora de B.
+
+#### Com um peso negativo
+
+::: {.content-visible when-format="html"}
+Este é o grafo da figura. Avance até C fechar e veja o que acontece com B. No fim, compare a distância de D com o caminho até ele:
+
+```{=html}
+<div class="sim" data-sim="dijkstra" data-etapa="heap" data-grafo="negativo" data-origem="A" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+:::
+
+::: {.content-visible when-format="typst"}
+Este é o grafo da figura. O [simulador no site](../simuladores/dijkstra.html?etapa=heap&grafo=negativo&origem=A&previsao=nao) também o mostra.
+:::
+
+| Sai | O que acontece | Distâncias depois |
+|:-:|---|---|
+| 0 A | fecha A | A 0, B 2, C 5 |
+| 2 B | fecha B | A 0, **B 2**, C 5, **D 5** |
+| 5 C | fecha C e melhora B, que já fechou | A 0, **B 1**, C 5, D 5 |
+| 1 B | B já fechou: ignorada | as mesmas |
+| 5 D | fecha D | as mesmas |
+
+: {tbl-colwidths="[12,46,42]"}
+
+A distância de D devia ser 1 + 3 = 4 e ficou em 5. B recebeu o número certo no fim, mas ninguém refez a conta de D.
+
+### 3. Previsão do próximo passo
+
+#### Primeiro, no papel {#sec-anote-6-1b}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Na busca a partir de **D**, da parte 1, que entradas há no heap logo depois de B fechar e relaxar os vizinhos? Alguma delas já está velha?
+2. Na mesma busca inteira, quantas entradas são inseridas? Quantas são ignoradas?
+3. Um colega apaga as linhas que ignoram o vértice já fechado. Com pesos não negativos, as distâncias saem erradas?
+4. Um grafo tem mil vértices e 5 mil arestas. Quantas entradas o heap recebe, no máximo?
+5. No grafo do peso negativo, um colega soma 4 a todos os pesos, para que nenhum seja negativo, e roda o algoritmo. Que caminho ele acha até D? Ele é o mais barato no grafo original?
+6. O que este programa imprime?
+
+```python
+import heapq
+
+heap, fechados = [(4, "R"), (6, "Q"), (9, "R")], set()
+heapq.heappush(heap, (5, "Q"))
+while heap:
+    d, u = heapq.heappop(heap)
+    if u in fechados:
+        continue
+    fechados.add(u)
+    print(d, u, end=" ")
+```
+
+#### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+Agora com o heap. Diga que entrada sai, se ela vale e que entradas são inseridas.
+
+```{=html}
+<div class="sim" data-sim="dijkstra" data-etapa="heap" data-grafo="sorteado" data-semente="3" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/dijkstra.js"></script>
+```
+
+Use **Sortear outro** até acertar uma busca inteira, com pelo menos uma entrada velha.
+:::
+
+::: {.content-visible when-format="typst"}
+Abra o [simulador com previsão](../simuladores/dijkstra.html?etapa=heap&grafo=sorteado&semente=3&previsao=passo). Você diz que entrada sai, se ela vale e que entradas são inseridas.
+
+Sem internet, refaça com o heap o grafo que você desenhou na parte 1. As distâncias precisam ser as mesmas.
+:::
+
+### 4. Implementação em Python
+
+#### O algoritmo com `heapq`
+
+Compare com `dijkstra_simples`. Só muda o modo de achar o próximo u:
+
+```python
+import heapq
+
+def dijkstra(grafo, origem):
+    distancia = {origem: 0}
+    anterior = {origem: None}
+    fechados = set()
+    heap = [(0, origem)]
+    while heap:
+        _, u = heapq.heappop(heap)
+        if u in fechados:
+            continue
+        fechados.add(u)
+        for v, peso in grafo[u].items():
+            novo = distancia[u] + peso
+            if v not in distancia or novo < distancia[v]:
+                distancia[v] = novo
+                anterior[v] = u
+                heapq.heappush(heap, (novo, v))
+    return distancia, anterior
+
+distancia, anterior = dijkstra(lojas, "A")
+print(distancia)
+print(recuperar_caminho(anterior, "F"), distancia["F"])
+print(recuperar_caminho(anterior, "G"))
+```
+
+```
+{'A': 0, 'B': 5, 'C': 3, 'E': 12, 'D': 11, 'F': 16}
+['A', 'C', 'B', 'D', 'F'] 16
+None
+```
+
+- **A distância vem primeiro na tupla**, porque é por ela que o heap compara. Com `(v, novo)`, sairia o primeiro em ordem alfabética.
+- **O `continue` ignora a entrada velha** e passa à próxima.
+- **O `heappush` fica dentro do `if`.** Cada distância anotada gera uma entrada. Uma conta que não melhora nada não gera nenhuma.
+- **O primeiro valor da tupla não é usado** depois de sair, e por isso se chama `_`. Quando u ainda não fechou, ele é igual a `distancia[u]`.
+
+::: {.callout-note}
+## E o número de chegada?
+Na seção 4.3, um contador desfazia os empates. Aqui, a ordem entre vértices de mesma distância não muda as distâncias, e o Python compara os nomes, como fazemos no papel. Se os seus vértices **não puderem ser comparados** entre si, como textos misturados com números, ponha o contador no meio da tupla: `(novo, chegada, v)`.
+:::
+
+::: {.callout-note}
+## Outra forma comum
+Muitos programas não usam `fechados` e ignoram a entrada quando a distância que saiu do heap é **maior** que a anotada: `if d > distancia[u]: continue`. Com pesos não negativos, as duas formas dão a mesma resposta.
+:::
+
+#### O erro silencioso
+
+O grafo dos gastos, com o trecho de −4:
+
+```python
+gastos = criar_grafo([("A", "B", 2), ("A", "C", 5), ("B", "D", 3),
+                      ("C", "B", -4)], dirigido=True)
+distancia, anterior = dijkstra(gastos, "A")
+caminho = recuperar_caminho(anterior, "D")
+print(distancia["D"], caminho, custo(gastos, caminho))
+```
+
+```
+5 ['A', 'C', 'B', 'D'] 4
+```
+
+A função diz que D está a 5 e devolve um caminho que custa 4. Nenhum erro apareceu. Em um grafo grande, ninguém perceberia.
+
+Se os pesos vêm de um arquivo, confira antes de usar:
+
+```python
+def tem_peso_negativo(grafo):
+    return any(peso < 0 for vizinhos in grafo.values()
+               for peso in vizinhos.values())
+
+print(tem_peso_negativo(lojas), tem_peso_negativo(gastos))
+```
+
+```
+False True
+```
+
+São O(n + m), menos do que a própria busca.
+
+### 5. Testes e análise de complexidade
+
+#### Testes
+
+O gabarito agora é `dijkstra_simples`, que já conferimos e aguenta grafos maiores. Aproveitamos para testar outra afirmação: com todos os pesos iguais a 1, o resultado é o da busca em largura.
+
+```python
+random.seed(6)
+for _ in range(2000):
+    grafo = sortear_grafo(random.randint(1, 30))
+    assert dijkstra(grafo, 0) == dijkstra_simples(grafo, 0)
+
+    sem_pesos = {u: {v: 1 for v in grafo[u]} for u in grafo}
+    assert dijkstra(sem_pesos, 0)[0] == busca_em_largura(sem_pesos, 0)[0]
+print("2000 grafos conferidos")
+```
+
+```
+2000 grafos conferidos
+```
+
+O primeiro `assert` compara os dois dicionários, inclusive os anteriores. As duas versões fecham os vértices na mesma ordem, até nos empates.
+
+#### Quanto custa
+
+- **O heap** recebe até m + 1 entradas, e cada uma entra e sai uma vez. Cada operação custa O(log m). Como m não passa de n², log m não passa de 2 log n, e a constante some: O(log n).
+- **Relaxar** continua O(n + m), somando tudo.
+
+| | `dijkstra_simples` | `dijkstra` |
+|---|:-:|:-:|
+| Tempo | O(n²) | **O((n + m) log n)** |
+| Grafo esparso, com m perto de n | O(n²) | **O(n log n)** |
+| Grafo denso, com m perto de n² | **O(n²)** | O(n² log n) |
+| Memória extra | O(n) | O(n + m) |
+
+: {tbl-colwidths="[40,26,34]"}
+
+Os tempos são em média, por causa dos dicionários.
+
+No pior caso, a versão simples ganha em grafos **densos**. A memória extra do heap são as entradas velhas. Existem heaps que mudam a prioridade no lugar e não as guardam, mas o código fica bem mais longo.
+
+#### Na prática: uma cidade
+
+Vamos montar uma cidade com 100 ruas em cada sentido e 10 mil cruzamentos. Cada quarteirão leva de 1 a 9 minutos, por sorteio. Queremos ir de um canto ao canto oposto:
+
+```python
+def criar_cidade(lado):
+    quarteiroes = []
+    for i in range(lado):
+        for j in range(lado):
+            if j + 1 < lado:
+                quarteiroes.append(((i, j), (i, j + 1), random.randint(1, 9)))
+            if i + 1 < lado:
+                quarteiroes.append(((i, j), (i + 1, j), random.randint(1, 9)))
+    return criar_grafo(quarteiroes)
+
+random.seed(1)
+cidade = criar_cidade(100)
+for busca in [busca_em_largura, dijkstra]:
+    caminho = recuperar_caminho(busca(cidade, (0, 0))[1], (99, 99))
+    print(len(caminho) - 1, "quarteirões,", custo(cidade, caminho), "minutos")
+```
+
+```
+198 quarteirões, 947 minutos
+200 quarteirões, 531 minutos
+```
+
+Com **dois** quarteirões a mais, o tempo cai quase pela metade. Há muitíssimos caminhos com 198 quarteirões, e a busca em largura fica com um deles sem saber que outros são mais rápidos.
+
+E o heap, quanto trabalha? A função conta as entradas inseridas, as ignoradas e, para comparar, quantas distâncias a versão simples percorre para escolher cada u:
+
+```python
+def medir(grafo, origem):
+    distancia, fechados, heap = {origem: 0}, set(), [(0, origem)]
+    entradas, ignoradas, percorridas = 1, 0, 0
+    while heap:
+        _, u = heapq.heappop(heap)
+        if u in fechados:
+            ignoradas += 1
+            continue
+        percorridas += len(distancia)
+        fechados.add(u)
+        for v, peso in grafo[u].items():
+            novo = distancia[u] + peso
+            if v not in distancia or novo < distancia[v]:
+                distancia[v] = novo
+                heapq.heappush(heap, (novo, v))
+                entradas += 1
+    return entradas, ignoradas, percorridas
+
+from itertools import combinations
+
+print(medir(cidade, (0, 0)))
+densa = criar_grafo([(u, v, random.randint(1, 1000000))
+                     for u, v in combinations(range(1000), 2)])
+print(medir(densa, 0))
+```
+
+A tabela organiza a saída. A rede densa tem mil vértices, todos vizinhos de todos:
+
+| Rede | n | m | Entradas | Ignoradas | Percorridas na versão simples |
+|---|--:|--:|--:|--:|--:|
+| Cidade | 10 000 | 19 800 | 12 471 | 2471 | 51 137 888 |
+| Densa | 1000 | 499 500 | 6409 | 5409 | 999 001 |
+
+: {tbl-colwidths="[13,12,13,15,16,31]"}
+
+- **Na cidade, o heap ganha com muita folga.** São pouco mais de 12 mil entradas, cada uma com poucas comparações, contra 51 milhões de distâncias percorridas.
+- **Na rede densa, a vantagem quase some.** As duas versões precisam olhar os vizinhos de todos, que somam 999 mil. Procurar o menor custa outro tanto na versão simples.
+- **O pior caso ficou longe.** Com pesos sorteados, o heap recebeu bem menos que m + 1 entradas, sobretudo na rede densa. Nela, quase todas são velhas, mas ainda são poucas perto das 499 501 possíveis.
+
+Programas de rotas lidam com milhões de cruzamentos e usam variações do Dijkstra que evitam explorar o mapa inteiro. A mais conhecida, o **A\*** (lê-se "A estrela"), dá preferência aos vértices que parecem estar na direção do destino.
+
+| Situação | O que usar |
+|---|---|
+| Menor número de arestas, ou pesos todos iguais | [busca em largura](5-2-busca-em-largura.qmd) |
+| Menor soma de pesos, nenhum negativo | `dijkstra` |
+| Só um destino interessa | `dijkstra`, parando quando ele fecha: exercício 2 |
+| Há pesos negativos | [Bellman-Ford](6-2-bellman-ford.qmd) |
+| Distâncias entre todos os pares | um `dijkstra` por origem, ou o método da [seção 6.4](6-4-grafos-na-pratica.qmd) |
+
+: {tbl-colwidths="[52,48]"}
+
+#### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-6-1b).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. **(8, C), (13, A) e (13, C).** A última está velha: C já tem distância 8.
+2. São **8** entradas, para 6 lojas. As **2** ignoradas são (13, C) e (13, A).
+3. **Não.** A entrada velha relaxaria de novo os vizinhos, com a distância certa, e nada melhoraria. O que se perde é tempo, que pode ser muito em um vértice com muitos vizinhos.
+4. **5001**: uma por aresta, no máximo, e a da origem.
+5. Os pesos viram 6, 9, 0 e 7. Ele acha **A, B, D**, com 13, contra 16 do caminho por C. No grafo original, A, B, D custa 5, e A, C, B, D custa **4**. O caminho de três trechos pagou 4 a mais três vezes, e o de dois, só duas.
+6. `4 R 5 Q`. As entradas (6, Q) e (9, R) são ignoradas.
+:::
+
+## Pratique
+
+1. A rua entre **B e D** fechou para obras. No papel, refaça a busca a partir de A. Que distâncias mudam? Antes de calcular, diga por que as de B, C e E não podem mudar.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+abertas = [(u, v, peso) for u, v, peso in ligacoes if (u, v) != ("B", "D")]
+obras = criar_grafo(abertas, vertices="ABCDEFG")
+distancia, anterior = dijkstra(obras, "A")
+print(distancia)
+print(recuperar_caminho(anterior, "F"))
+```
+
+```
+{'A': 0, 'B': 5, 'C': 3, 'E': 12, 'D': 16, 'F': 21}
+['A', 'C', 'E', 'D', 'F']
+```
+
+Mudam **D**, de 11 para 16, e **F**, de 16 para 21. Os caminhos mais baratos até B, C e E não usavam a rua fechada. Eles continuam a existir, e fechar uma rua não cria caminhos novos, que pudessem ser melhores.
+:::
+
+2. Para ir só de A até B, não é preciso fechar todas as lojas. Escreva `mais_barato(grafo, origem, destino)`, que devolve o custo e o caminho, ou `None`, e para assim que puder. Em que linha é seguro parar? Na cidade da etapa 5, quantos cruzamentos ela fecha para ir de (0, 0) a (10, 10)?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Quando o destino **sai do heap** pela primeira vez. Parar quando ele entra devolveria 7 para a loja B:
+
+```python
+def mais_barato(grafo, origem, destino):
+    distancia, anterior = {origem: 0}, {origem: None}
+    fechados, heap = set(), [(0, origem)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u == destino:
+            return d, recuperar_caminho(anterior, destino)
+        if u in fechados:
+            continue
+        fechados.add(u)
+        for v, peso in grafo[u].items():
+            novo = d + peso
+            if v not in distancia or novo < distancia[v]:
+                distancia[v] = novo
+                anterior[v] = u
+                heapq.heappush(heap, (novo, v))
+    return None
+
+print(mais_barato(lojas, "A", "B"))
+print(mais_barato(lojas, "A", "G"))
+
+d, _ = mais_barato(cidade, (0, 0), (10, 10))
+distancia, _ = dijkstra(cidade, (0, 0))
+print(d, sum(distancia[v] < d for v in distancia))
+```
+
+```
+(5, ['A', 'C', 'B'])
+None
+53 148
+```
+
+Os vértices fecham em ordem de distância. Então, antes do destino, fecham todos os que estão mais perto que ele e, no empate, alguns com a mesma distância. São cerca de 150 dos 10 mil cruzamentos. O pior caso continua o mesmo: o destino pode ser o último.
+:::
+
+3. Um colega adaptou a busca em largura: trocou a fila por um heap e manteve a marca **na entrada**. Teste a partir da loja A. Que distâncias saem erradas? Em que grafos a função acerta sempre?
+
+```python
+def apressado(grafo, origem):
+    distancia = {origem: 0}
+    heap = [(0, origem)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        for v, peso in grafo[u].items():
+            if v not in distancia:
+                distancia[v] = d + peso
+                heapq.heappush(heap, (d + peso, v))
+    return distancia
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+certo, _ = dijkstra(lojas, "A")
+for v, d in apressado(lojas, "A").items():
+    print(v, d, "certo" if d == certo[v] else f"devia ser {certo[v]}")
+```
+
+```
+A 0 certo
+B 7 devia ser 5
+C 3 certo
+E 12 certo
+D 13 devia ser 11
+F 18 devia ser 16
+```
+
+B fica com a primeira notícia, 7, e o erro passa para D e F, que dependem de B.
+
+Ela sempre acerta quando todos os pesos são **iguais**, porque aí a primeira notícia já é a melhor. Também acerta em uma árvore, em que só há um caminho até cada vértice. Falta a troca: `or d + peso < distancia[v]`.
+:::
+
+4. Na seção 5.2, `deposito_mais_proximo` achava, para cada loja, o depósito a menos **ligações**. Escreva `deposito_mais_rapido(grafo, depositos)`, que usa os **minutos** e faz uma só busca. Devolva dois dicionários: a distância e o depósito de cada loja.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Todos os depósitos começam no heap, com distância 0. Cada vértice herda o depósito de quem o alcançou, e a herança muda quando a distância melhora:
+
+```python
+def deposito_mais_rapido(grafo, depositos):
+    distancia = {d: 0 for d in depositos}
+    deposito = {d: d for d in depositos}
+    heap = [(0, d) for d in depositos]
+    heapq.heapify(heap)
+    fechados = set()
+    while heap:
+        _, u = heapq.heappop(heap)
+        if u in fechados:
+            continue
+        fechados.add(u)
+        for v, peso in grafo[u].items():
+            novo = distancia[u] + peso
+            if v not in distancia or novo < distancia[v]:
+                distancia[v] = novo
+                deposito[v] = deposito[u]
+                heapq.heappush(heap, (novo, v))
+    return distancia, deposito
+
+for resposta in deposito_mais_rapido(lojas, ["C", "F"]):
+    print(resposta)
+```
+
+```
+{'C': 0, 'F': 0, 'A': 3, 'B': 2, 'E': 9, 'D': 5}
+{'C': 'C', 'F': 'F', 'A': 'C', 'B': 'C', 'E': 'C', 'D': 'F'}
+```
+
+O custo é o de uma busca, seja qual for o número de depósitos. A loja E está a 9 minutos dos dois: de C, direto, e de F, por D. Com o `<`, fica o depósito que chegou primeiro.
+:::
+
+5. Em uma rede de computadores, o peso de cada ligação é a **probabilidade** de a mensagem passar sem falhar. A de um caminho é o **produto** das probabilidades das suas ligações, se as falhas são independentes. Use `dijkstra`, sem mudar nada nele, para achar o caminho mais **confiável** de P até S. Dica: o logaritmo transforma produto em soma.
+
+```python
+confianca = [("P", "Q", 0.9), ("P", "R", 0.99), ("Q", "R", 0.95),
+             ("Q", "S", 0.9), ("R", "S", 0.8)]
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+O logaritmo de um produto é a soma dos logaritmos. Queremos o **maior** produto, e o algoritmo acha a **menor** soma, então trocamos o sinal: o peso é −log p.
+
+```python
+import math
+
+seguranca = criar_grafo([(u, v, -math.log(p)) for u, v, p in confianca])
+distancia, anterior = dijkstra(seguranca, "P")
+print(recuperar_caminho(anterior, "S"), round(math.exp(-distancia["S"]), 4))
+```
+
+```
+['P', 'R', 'Q', 'S'] 0.8464
+```
+
+Três ligações boas ganham das duas de P, Q, S, com 0,81, e das duas de P, R, S, com 0,792.
+
+O Dijkstra serve aqui porque uma probabilidade não passa de 1. O logaritmo dela é no máximo 0, e −log p **nunca é negativo**. Uma ligação com probabilidade 0 não teria logaritmo: deixe-a fora do grafo.
+:::
+
+6. **Desafio.** O motorista ganhou **um** passe para a faixa exclusiva. Em um só trecho da viagem, à escolha dele, o tempo cai pela metade. Escreva `com_passe(grafo, origem, destino)`, que devolve o menor tempo e o caminho. Não mude `dijkstra`: mude o **grafo**. Dica: a situação do motorista não é só a loja em que ele está.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+A situação é um par: a loja e se o passe **já foi usado**. Cada loja vira dois vértices, `(loja, 0)` e `(loja, 1)`. É como ter duas cópias do mapa, com setas que só vão da primeira para a segunda:
+
+```python
+def com_passe(grafo, origem, destino):
+    setas = []
+    for u in grafo:
+        for v, peso in grafo[u].items():
+            setas.append(((u, 0), (v, 0), peso))
+            setas.append(((u, 1), (v, 1), peso))
+            setas.append(((u, 0), (v, 1), peso / 2))
+    situacoes = [(v, k) for v in grafo for k in (0, 1)]
+    dobrado = criar_grafo(setas, vertices=situacoes, dirigido=True)
+    distancia, anterior = dijkstra(dobrado, (origem, 0))
+    chegadas = [(destino, k) for k in (0, 1) if (destino, k) in distancia]
+    if not chegadas:
+        return None
+    fim = min(chegadas, key=lambda v: distancia[v])
+    return distancia[fim], recuperar_caminho(anterior, fim)
+
+print(com_passe(lojas, "A", "F"))
+```
+
+```
+(13.0, [('A', 0), ('C', 0), ('B', 0), ('D', 1), ('F', 1)])
+```
+
+O passe foi usado entre B e D, onde o segundo número muda de 0 para 1. São 16 − 3 = 13 minutos.
+
+O grafo novo tem 2n vértices e 6m setas. São constantes, e o custo continua O((n + m) log n). Incluir a **situação** no vértice resolve muitos problemas: quanto combustível resta, em que linha de metrô se está, quantas paradas já foram feitas.
+:::
+
+## Resumo
+
+- Com pesos, a distância é o menor **custo**. A busca em largura acha o menor número de arestas, que pode ser outro caminho.
+- Relaxar a aresta de u para v é ver se passar por u melhora a distância de v. Se melhora, mudam a distância **e** o anterior.
+- O algoritmo de Dijkstra fecha sempre o vértice aberto de **menor distância** e relaxa as arestas dele. A distância só é definitiva quando o vértice fecha.
+- As funções devolvem `distancia` e `anterior`, como na busca em largura, e `recuperar_caminho` serve sem mudanças.
+- Com um heap, uma melhora insere uma entrada nova. A velha fica lá e é ignorada na saída, porque o vértice já fechou.
+- O tempo é O((n + m) log n), em média. Procurando o menor na tabela, é O(n²), que só compensa em grafos densos.
+- Com pesos negativos, a resposta pode sair errada, sem aviso. Somar uma constante a todos os pesos não conserta.
