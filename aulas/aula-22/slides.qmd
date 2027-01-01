@@ -1,0 +1,367 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 22 · Busca em largura"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Busca em largura {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 22
+:::
+
+::: {.secao-livro}
+Livro · seção 5.2
+:::
+
+## Roteiro da aula
+
+- O trajeto com menos paradas
+- Visitar em ondas, com uma fila e a lembrança de quem já apareceu
+- Anotar de quem cada um veio e recuperar o caminho
+- Laboratório: as ondas, o robô do depósito e duas turmas
+- Quantas amizades separam duas pessoas?
+
+::: {.notes}
+Sugestão de tempo: problema, ondas e fila, 20 min; anteriores, menor caminho e visualização, 15 min; previsão no papel e no simulador, 25 min; implementação, 10 min; laboratório, 20 min; custo, prática e resumo, 10 min. Os itens 4 e 5 do laboratório podem ir para casa.
+:::
+
+## A carga refrigerada
+
+O caminhão leva uma carga refrigerada da loja A à loja F. Em cada parada, a porta abre e a temperatura sobe. O que estraga a carga são as **paradas**, e não o tempo de estrada.
+
+Qual é o trajeto com **menos ligações**?
+
+- Com sete lojas, basta olhar o desenho. E com sete mil?
+- Testar todos os trajetos serve?
+
+::: {.fragment}
+A **busca em largura** passa uma só vez por cada loja. Na mesma passada, responde para **todos** os destinos.
+
+> Visite primeiro quem está perto e só depois quem está longe.
+:::
+
+::: {.notes}
+Testar todos não serve, porque a quantidade de trajetos explode. O desafio da seção 5.3 conta: com 9 lojas, todas ligadas entre si, já são quase 14 mil entre duas delas. No PDF, a resposta já está visível.
+:::
+
+## Em ondas
+
+![](../../livro/figuras/5-2-ondas.svg){.nostretch fig-alt="A rede de lojas, dividida em colunas. Na distância 0, A. Na distância 1, B e C. Na distância 2, D e E. Na distância 3, F. A loja G, sem ligações, fica à parte, marcada como não alcançada." width="66%" fig-align="center"}
+
+A busca parte da **origem** e avança uma aresta de cada vez.
+
+A **distância** é o menor número de **arestas** desde a origem.
+
+Qual é a distância de A até F? E até G?
+
+::: {.notes}
+Até F, 3. Até G, a distância não existe, porque não há caminho. Os pesos não entram na conta, e por isso não estão no desenho. A imagem é a da pedra jogada em um lago.
+:::
+
+## A fila voltou
+
+O percurso **por nível** da aula 4 já visitava em ondas. Basta trocar "filhos" por "vizinhos"?
+
+| | Árvore, por nível | Grafo, em largura |
+|---|---|---|
+| Começa em | raiz | qualquer vértice, a origem |
+| Entram na fila | os filhos | os vizinhos **ainda não visitados** |
+| Precisa de visitados? | não | **sim** |
+| Alcança tudo? | sim | só quem tem caminho desde a origem |
+
+> Retire o primeiro da fila. Cada vizinho que ainda não foi visitado é **marcado e entra no fim da fila**, nessa mesma hora.
+
+O que acontece se ninguém for marcado?
+
+::: {.notes}
+A é vizinho de B, e B é vizinho de A: um poria o outro na fila para sempre. Em uma árvore, só se chega a um nó por um caminho, e por isso a marca não fazia falta.
+:::
+
+## Marque na entrada, não na saída
+
+Um colega só marca o vértice quando ele **sai** da fila:
+
+1. A sai e põe B e C na fila.
+2. B sai, olha os vizinhos e encontra C, ainda **sem marca**.
+3. C entra **outra vez**.
+
+Com a marca na entrada, cada vértice entra **uma só vez**:
+
+| Situação | Está marcado? | Está na fila? |
+|---|:-:|:-:|
+| Ainda não apareceu | não | não |
+| Esperando a vez | sim | sim |
+| Terminado: os vizinhos já foram olhados | sim | não |
+
+::: {.notes}
+É o erro mais comum nesta busca. O resultado pode até sair certo, mas a fila se enche de repetidos: com mil vértices, todos vizinhos de todos, são 499 501 entradas em vez de 1000. O livro de Cormen chama as três situações de branco, cinza e preto.
+:::
+
+## De quem ele veio
+
+![](../../livro/figuras/5-2-anteriores.svg){.nostretch fig-alt="A rede de lojas. As setas vão de B para A, de C para A, de D para B, de E para C e de F para D. As ligações entre B e C e entre D e E estão tracejadas. A, B, D e F estão em destaque." width="72%" fig-align="center"}
+
+Para cada vértice, anote só **quem o pôs na fila**: o **anterior**.
+
+Para achar o caminho até F, siga as setas a partir do **fim** e leia ao contrário.
+
+O que são as linhas tracejadas?
+
+::: {.notes}
+F veio de D, D veio de B, B veio de A. Ao contrário: A, B, D, F. As tracejadas são ligações que a busca olhou e não usou, porque o vizinho já estava marcado. As setas formam uma árvore, com a origem na raiz: a árvore da busca. Guardar o caminho inteiro de cada vértice gastaria muita memória.
+:::
+
+## Por que é o menor caminho?
+
+**A fila sai em ordem de distância.** Quem está na distância 1 entra antes de qualquer um da distância 2, e o primeiro a entrar é o primeiro a sair.
+
+O vértice v acaba de entrar, trazido por u. E se houvesse um caminho mais curto até v?
+
+::: {.fragment}
+- Ele passaria por um vizinho de v **mais próximo** da origem que u.
+- Esse vizinho teria saído da fila **antes** de u e já teria trazido v.
+- Mas v ainda não tinha aparecido. Então esse vizinho não existe.
+:::
+
+Pode haver outro caminho **igualmente** curto. A busca devolve um deles.
+
+::: {.notes}
+Deixe a turma pensar antes do clique. Qual dos caminhos empatados aparece depende da ordem dos vizinhos. Em nenhum momento a fila mistura mais de duas distâncias, e elas são seguidas: é a pergunta 1 da segunda previsão. No PDF, a resposta já está visível.
+:::
+
+## Dois cuidados
+
+**Menos arestas não é menor custo.** A busca não olha os pesos:
+
+| Caminho de A até F | Ligações | Minutos |
+|---|:-:|:-:|
+| A, B, D, F | **3** | 18 |
+| A, C, B, D, F | 4 | **16** |
+
+**Com direção, a origem muda tudo.** Os vizinhos são os que a seta alcança:
+
+| Origem | Distância 1 | Distância 2 | Não alcançados |
+|---|---|---|---|
+| Ana | Bia, Caio | Eva | Davi |
+| Davi | Caio | Eva | Ana, Bia |
+| Eva | | | Ana, Bia, Caio, Davi |
+
+Para o caminho de menor custo, o algoritmo é outro, o de Dijkstra, na aula 26.
+
+::: {.notes}
+A segunda tabela usa a rede de seguidores da aula 21: Ana segue Bia e Caio; Bia segue Ana e Caio; Caio segue Eva; Davi segue Caio. De Ana até Eva são duas setas, e de Eva até Ana não há caminho.
+:::
+
+## Visualização: a fila, passo a passo
+
+| Sai | Vizinhos | Entram | Distância | Fila depois |
+|:-:|---|---|:-:|---|
+| | | A | 0 | A |
+| A | B, C | B, C | 1 | B C |
+| B | A, C, D | D | 2 | C D |
+| C | A, B, E | E | 2 | D E |
+| D | B, E, F | F | 3 | E F |
+| E | C, D | ninguém | | F |
+| F | D | ninguém | | vazia |
+
+Quando B sai, por que C não entra?
+
+Acompanhe [no simulador](../../simuladores/busca-em-largura.html?grafo=lojas&origem=A&previsao=nao). Depois, troque a origem para F e para G.
+
+::: {.notes}
+C já foi marcado quando A saiu. Construa a tabela no quadro, com a turma ditando a fila. Com origem em F, as distâncias mudam, mas a de F até A continua 3. Com origem em G, a busca termina logo: só G é visitada.
+:::
+
+## Previsão: na rede de lojas
+
+1. Faça a busca a partir de **D**. Em que ordem as lojas saem da fila? Quais são as distâncias?
+2. Na mesma busca, qual é o caminho até A que os anteriores dão?
+3. Um colega olha os vizinhos na ordem alfabética **inversa**. As distâncias mudam? E os anteriores?
+
+No papel: uma linha por loja, com **distância** e **anterior**. Ao lado, a fila.
+
+::: {.notes}
+Os vizinhos de D são B, E e F, e os de C são A, B e E. A própria tabela diz quem já foi visitado: é quem tem a linha preenchida.
+:::
+
+## Conferindo: na rede de lojas
+
+1. A ordem é **D, B, E, F, A, C**:
+
+| Loja | D | B | E | F | A | C | G |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Distância | 0 | 1 | 1 | 1 | 2 | 2 | |
+| Anterior | – | D | D | D | B | B | |
+
+2. **D, B, A.** O anterior de A é B, e o de B é D.
+3. **As distâncias não mudam**: são as menores, em qualquer ordem. **Os anteriores podem mudar.** O de C passa a ser E, em vez de B.
+
+::: {.notes}
+Na ordem inversa, F e E saem da fila antes de B, e é E quem traz C. As lojas B e E estão à mesma distância de D, e C é vizinha das duas. G não é alcançada, e a linha dela fica em branco.
+:::
+
+## Previsão: a fila e um programa
+
+1. Durante uma busca, a fila pode ter ao mesmo tempo um vértice na distância 3 e outro na distância 5?
+2. Em um grafo sem direção, a busca deu distância 2 para P e 4 para Q. Pode haver uma aresta entre P e Q?
+3. Um grafo tem mil vértices e nenhuma aresta. Quantos vértices entram na fila?
+4. O que este programa imprime?
+
+```{.python code-line-numbers="false"}
+anterior = {"P": None, "Q": "P", "R": "P", "S": "R"}
+v = "S"
+while v is not None:
+    print(v, end=" ")
+    v = anterior[v]
+```
+
+## Conferindo: a fila e um programa
+
+1. **Não.** A fila só tem uma distância ou duas seguidas. Os de distância 5 só entram quando saem os de distância 4.
+2. **Não.** Se houvesse, Q estaria no máximo a 2 + 1 = 3.
+3. **Um**, a origem. Ela sai, não tem vizinhos, e a busca termina.
+4. `S R P`: é o caminho de P até S, de trás para a frente.
+
+No item 2, e se o grafo tiver direção?
+
+::: {.notes}
+Com direção, uma seta de Q para P é possível. De P para Q, não. No item 4, falta inverter: é o que a função recuperar_caminho faz.
+:::
+
+## Previsão: no simulador
+
+1. [Faça uma busca sorteada, com perguntas](../../simuladores/busca-em-largura.html?grafo=simples&semente=7&previsao=passo). Quem sai da fila? Quem entra? A que distância?
+2. No fim, recupere o caminho, de trás para a frente.
+3. Use **Sortear outro** até acertar uma busca inteira.
+4. Repita com um grafo [com direção](../../simuladores/busca-em-largura.html?grafo=dirigido&semente=7&previsao=passo).
+
+::: {.notes}
+Em duplas: um cuida da fila, e o outro, da tabela. No item 4, o erro comum é andar contra a seta. Quem errar deve ler a explicação antes de avançar.
+:::
+
+## Implementação: a busca
+
+```python
+from collections import deque
+
+def busca_em_largura(grafo, origem):
+    distancia = {origem: 0}
+    anterior = {origem: None}
+    fila = deque([origem])
+    while fila:
+        u = fila.popleft()
+        for v in grafo[u]:
+            if v not in distancia:
+                distancia[v] = distancia[u] + 1
+                anterior[v] = u
+                fila.append(v)
+    return distancia, anterior
+```
+
+- Onde está o conjunto de visitados?
+- Onde aparece o **peso** da aresta?
+
+::: {.notes}
+O dicionário distancia faz os dois papéis: quem tem distância já foi visitado. O peso, grafo[u][v], não aparece em nenhuma linha. A origem é marcada antes do laço; sem isso, voltaria à fila pelo primeiro vizinho. Quem não foi alcançado não é chave de nenhum dos dois dicionários. Para testar, use "G" in distancia.
+:::
+
+## Implementação: recuperar o caminho
+
+```python
+def recuperar_caminho(anterior, destino):
+    if destino not in anterior:
+        return None
+    caminho = []
+    v = destino
+    while v is not None:
+        caminho.append(v)
+        v = anterior[v]
+    caminho.reverse()
+    return caminho
+```
+
+```{.python code-line-numbers="false"}
+distancia, anterior = busca_em_largura(lojas, "A")
+print(recuperar_caminho(anterior, "F"))              # ['A', 'B', 'D', 'F']
+print(recuperar_caminho(anterior, "A"))
+print(recuperar_caminho(anterior, "G"))
+```
+
+O que imprimem as duas últimas linhas?
+
+::: {.notes}
+['A'], um caminho com um vértice e nenhuma aresta, e None, porque não há caminho. A função não sabe que busca preencheu o dicionário. Ela vai servir, sem mudar nada, no Dijkstra e no Bellman-Ford. Uma busca responde sobre todos os destinos, mas a partir de uma só origem.
+:::
+
+## No laboratório
+
+1. Programe `busca_em_largura` e `recuperar_caminho`. Compare com a `distancias_devagar`, do livro, em grafos sorteados.
+2. Escreva `ondas(grafo, origem)`, com uma lista por distância.
+3. Escreva `menor_caminho`, que recebe também o destino e para assim que puder. Quando já é seguro parar?
+4. Um robô anda em um depósito, em que `#` é uma prateleira. Escreva `passos(planta, inicio, fim)`, **sem montar o grafo**.
+5. **Desafio:** divida os alunos em **duas turmas**, sem juntar dois que brigaram, ou devolva `None`.
+
+::: {.notes}
+As funções da aula 21 precisam estar no arquivo. Item 1: etapas 4 e 5 da seção 5.2. Item 3: assim que o destino entra na fila; no Dijkstra, isso seria um erro. Item 4: calcule na hora os vizinhos livres de cada posição; a planta está no livro. Item 5: a função é duas_turmas(grafo); as ondas alternam as turmas, e um grafo assim se chama bipartido. Soluções dos itens 2 a 5 nos exercícios 2, 3, 4 e 6. Quem terminar pode fazer o exercício 5, com várias origens de uma vez.
+:::
+
+## Quanto custa
+
+- Cada vértice entra na fila **no máximo uma vez**.
+- Os vizinhos de cada vértice são olhados **uma só vez**. A soma deles é 2m, sem direção, ou m, com direção.
+
+| O que muda | Tempo | Memória extra |
+|---|:-:|:-:|
+| **Como escrevemos** | **O(n + m)** | **O(n)** |
+| Grafo guardado em matriz | O(n²) | O(n) |
+| Visitados em uma lista | O(n · m) | O(n) |
+| Marcar só na saída | O(n + m) | O(n + m) |
+
+Por que uma lista de visitados sai tão cara?
+
+::: {.notes}
+A pergunta "v já foi visitado?" é feita para cada vizinho, e em uma lista ela pode percorrer todos os visitados. No dicionário, custa O(1), em média. O O(n · m) supõe um grafo com pelo menos tantas arestas quanto vértices. O O(n + m) também é em média. Recuperar o caminho custa o comprimento dele.
+:::
+
+## Na prática: poucas amizades de distância
+
+Uma rede sorteada, com 10 mil pessoas e 10 amigos por pessoa, em média. Quantas estão a cada distância da pessoa 0?
+
+| Distância | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Pessoas | 1 | 12 | 128 | 1186 | 6032 | 2636 | 3 |
+
+Duas pessoas não são alcançadas.
+
+- Por que a onda cresce tão depressa e depois para?
+- Por que uma sugestão de amizade só olha os amigos dos amigos?
+
+::: {.notes}
+Cada pessoa traz perto de 10 novas, até que quase todos já tenham sido visitados. Com mais dois passos além dos amigos dos amigos, a lista já teria quase três quartos da rede. Em 2016, o Facebook estimou uma média de três intermediários e meio entre duas pessoas da rede dele; a referência está na seção 5.2. As medidas são da etapa 5 do livro, com a semente 1.
+:::
+
+## Resumo
+
+- A busca em largura visita em **ondas**, com uma **fila**.
+- O vértice é marcado quando **entra** na fila.
+- A distância é o menor número de **arestas**. Os pesos não contam.
+- Seguindo os **anteriores** a partir do destino e invertendo, temos um menor caminho.
+- O custo é O(n + m), em média, com O(n) de memória extra.
+
+E se, em vez de se espalhar, a busca avançasse enquanto desse? Na próxima aula: a **busca em profundidade**.
+
+**Para estudar:** [seção 5.2 do livro](../../livro/5-2-busca-em-largura.qmd).

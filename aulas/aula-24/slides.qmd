@@ -1,0 +1,366 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 24 · Ciclos e ordenação topológica"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Ciclos e ordenação topológica {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 24
+:::
+
+::: {.secao-livro}
+Livro · seção 5.4
+:::
+
+## Roteiro da aula
+
+- Tarefas que esperam por outras
+- Quando não existe nenhuma ordem: os ciclos
+- A ordem de término ao contrário
+- Outro jeito: começar por quem está livre
+- Laboratório: um curso, tarefas ao mesmo tempo e o caminho crítico
+
+::: {.notes}
+Sugestão de tempo: problema, setas e ciclos, 20 min; os dois métodos e a visualização, 20 min; previsão no papel e no simulador, 25 min; implementação, 5 min; laboratório, 20 min; custo e resumo, 10 min. Comece retomando a ordem de término da aula 23. Os itens 4 e 5 do laboratório podem ir para casa.
+:::
+
+## A rotina da madrugada
+
+| Tarefa | O que faz | Só pode começar depois de |
+|---|---|---|
+| Baixar | traz as vendas do dia | – |
+| Copiar | traz o cadastro das lojas | – |
+| Enviar | manda o relatório aos gerentes | Prever e Somar |
+| Juntar | cruza as vendas com o cadastro | Copiar e Limpar |
+| Limpar | corrige os erros das vendas | Baixar |
+| Prever | estima as vendas de amanhã | Juntar |
+| Somar | calcula o total de cada loja | Juntar |
+
+O computador faz uma tarefa de cada vez.
+
+- Em que ordem? A alfabética serve?
+- **Existe** sempre alguma ordem que sirva?
+
+::: {.notes}
+Na ordem alfabética, o relatório seria enviado antes de existir. São 5040 filas possíveis, e quase todas quebram alguma dependência. Nem sempre há uma ordem: se uma tarefa espera a outra, e a outra espera a primeira, nenhuma das duas começa.
+:::
+
+## Dependências são setas
+
+![](../../livro/figuras/5-4-rotina.svg){.nostretch fig-alt="Grafo dirigido com sete tarefas. As setas vão de Baixar para Limpar, de Limpar para Juntar, de Copiar para Juntar, de Juntar para Prever, de Juntar para Somar, de Prever para Enviar e de Somar para Enviar." width="72%" fig-align="center"}
+
+> A seta de u para v quer dizer: **u vem antes de v**.
+
+Outros materiais leem a seta como "u **depende de** v". O que acontece com a resposta se você trocar uma leitura pela outra?
+
+::: {.notes}
+Sai ao contrário, sem nenhum aviso. As duas leituras são usadas, e o módulo graphlib do Python usa a outra. Diante de dados novos, a primeira pergunta é para que lado as setas apontam. Com a nossa leitura, o grau de entrada é o número de tarefas que faltam.
+:::
+
+## Uma ordem topológica
+
+![](../../livro/figuras/5-4-linha.svg){.nostretch fig-alt="As sete tarefas em linha: Copiar, Baixar, Limpar, Juntar, Somar, Prever e Enviar. As sete setas apontam para a direita." width="78%" fig-align="center"}
+
+É uma fila com todos os vértices em que, para cada seta de u para v, u está antes de v. **Todas as setas apontam para a direita.**
+
+- Ela é única? Quais tarefas poderiam trocar de lugar?
+- Em que ela é diferente da ordenação do heapsort?
+
+::: {.notes}
+Não é única: Baixar poderia vir antes de Copiar, e Prever, antes de Somar. Não comparamos valores, e duas tarefas podem não ter relação nenhuma, como Copiar e Limpar.
+:::
+
+## Quando não há ordem
+
+![](../../livro/figuras/5-4-ciclo.svg){.nostretch fig-alt="A rotina com uma seta a mais, de Prever para Limpar. Limpar, Juntar e Prever estão em destaque e formam um ciclo." width="64%" fig-align="center"}
+
+A equipe quer usar a previsão durante a limpeza. Agora, Limpar também espera Prever, e há um **ciclo**: Limpar, Juntar, Prever, Limpar.
+
+> Um grafo dirigido tem ordem topológica **se, e somente se,** não tem ciclos.
+
+::: {.notes}
+Em uma fila, Limpar teria de estar antes dela mesma. Isso prova a ida: com ciclo, não há ordem. A volta, que sem ciclo sempre há uma, sai da busca em profundidade, em dois slides. Um grafo dirigido sem ciclos se chama acíclico, ou DAG, de directed acyclic graph. A sigla é comum em ferramentas que agendam rotinas de dados.
+:::
+
+## O que uma seta pode encontrar
+
+Na busca em profundidade, u está no topo da pilha, e olhamos a seta de u para v:
+
+| Como está v | O que a busca faz | Quem termina primeiro |
+|---|---|:-:|
+| **Novo**, ainda não visitado | avança para v | v |
+| **Terminado** | nada: segue para a próxima seta | v |
+| **Aberto**, ainda na pilha | achou um **ciclo** | u |
+
+- Por que um vértice **aberto** é um ciclo?
+- Somar aponta para Enviar, que já **terminou**. Por que isso não é um ciclo?
+
+::: {.notes}
+A pilha, do fundo ao topo, é um caminho. Se v está nela, há caminho de v até u, e a seta de u para v fecha a volta. No segundo caso, são dois caminhos para o mesmo lugar, um por Prever e outro por Somar. Tomar por ciclo qualquer vértice já visitado é o engano mais comum. Nenhum ciclo passa despercebido: o primeiro vértice dele a abrir continua aberto até que todos os outros terminem.
+:::
+
+## A ordem de término ao contrário
+
+Sem ciclos, em toda seta de u para v, **v termina antes de u**. E queremos u antes de v.
+
+> A ordem de término **invertida** é uma ordem topológica.
+
+| Na rotina | |
+|---|---|
+| Término | Enviar, Prever, Somar, Juntar, Limpar, Baixar, Copiar |
+| Invertida | Copiar, Baixar, Limpar, Juntar, Somar, Prever, Enviar |
+
+A ordem da **visita** é Baixar, Limpar, Juntar, Prever, Enviar, Somar, Copiar. Ela serviria?
+
+::: {.notes}
+Não: Enviar está antes de Somar, e Juntar, antes de Copiar. Ao abrir uma tarefa, a busca não sabe se há outras que deveriam vir antes. Ao terminar, sabe que tudo o que vem depois dela já foi resolvido. Isso prova a volta que faltava: sem ciclo, a busca sempre dá uma ordem.
+:::
+
+## Outro jeito: quem está livre
+
+Quem não espera ninguém pode ir agora. Feita a tarefa, **desconte 1** das que esperavam por ela, e outras podem ficar livres. É o **algoritmo de Kahn**, de 1962.
+
+| | Pela ordem de término | Pelo grau de entrada |
+|---|---|---|
+| Constrói a fila | do fim para o começo | do começo para o fim |
+| Usa | a pilha da busca em profundidade | uma fila com as tarefas livres |
+| Percebe um ciclo quando | uma seta leva a um vértice aberto | sobram vértices, e nenhum está livre |
+| Mostra qual é o ciclo? | sim | não, só quem ficou preso |
+
+Na rotina, quais tarefas estão livres no começo?
+
+::: {.notes}
+Baixar e Copiar, as de grau de entrada zero. Os dois métodos podem dar ordens diferentes, e as duas estão certas.
+:::
+
+## Visualização: seta por seta
+
+| Topo | Seta para | Como está | O que acontece | Ordem |
+|---|---|---|---|---|
+| Baixar | Limpar | novo | abre Limpar | |
+| Limpar | Juntar | novo | abre Juntar | |
+| Juntar | Prever | novo | abre Prever | |
+| Prever | Enviar | novo | abre Enviar | |
+| Enviar | – | | termina Enviar | Enviar |
+| Prever | – | | termina Prever | Prever, Enviar |
+| Juntar | Somar | novo | abre Somar | Prever, Enviar |
+| Somar | Enviar | **terminado** | nada | Prever, Enviar |
+
+A ordem cresce pela **esquerda**. Continue no caderno ou [no simulador](../../simuladores/ordenacao-topologica.html?grafo=rotina&previsao=nao).
+
+Na [rotina com ciclo](../../simuladores/ordenacao-topologica.html?grafo=ciclo&previsao=nao), quem está na pilha quando a busca para?
+
+::: {.notes}
+Terminam Somar, Juntar, Limpar e Baixar. Depois, Copiar abre, encontra Juntar terminado e termina. No fim: Copiar, Baixar, Limpar, Juntar, Somar, Prever, Enviar. Na rotina com ciclo, a pilha é Baixar, Limpar, Juntar, Prever, e a seta de Prever leva a Limpar, que está nela. Baixar está na pilha, mas não no ciclo.
+:::
+
+## Visualização: as tarefas livres
+
+| Sai | Enviar | Juntar | Limpar | Prever | Somar | Fila depois |
+|---|:-:|:-:|:-:|:-:|:-:|---|
+| (início) | 2 | 2 | 1 | 1 | 1 | Baixar, Copiar |
+| Baixar | 2 | 2 | – | 1 | 1 | Copiar, Limpar |
+| Copiar | 2 | 1 | – | 1 | 1 | Limpar |
+| Limpar | 2 | – | – | 1 | 1 | Juntar |
+| Juntar | 2 | – | – | – | – | Prever, Somar |
+| Prever | 1 | – | – | – | – | Somar |
+| Somar | – | – | – | – | – | Enviar |
+| Enviar | – | – | – | – | – | vazia |
+
+A primeira coluna é a ordem. Os números são as esperas que faltam.
+
+Com a seta de Prever para Limpar, quando a fila esvazia? Quem sobra?
+
+::: {.notes}
+Limpar começaria com 2 esperas. Depois de Baixar e Copiar, a fila fica vazia, com cinco tarefas de fora. Entre elas estão Somar e Enviar, que não fazem parte do ciclo, mas dependem dele. O traço marca quem já entrou na fila.
+:::
+
+## Previsão: as ordens da rotina
+
+1. Faça a busca na rotina com Copiar como **primeira** origem. Depois, recomece na ordem alfabética. Que ordem topológica aparece?
+2. Quais destas filas são ordens topológicas da rotina?
+    a. Copiar, Baixar, Limpar, Juntar, Prever, Somar, Enviar
+    b. Baixar, Limpar, Juntar, Copiar, Prever, Somar, Enviar
+    c. Baixar, Copiar, Limpar, Juntar, Somar, Prever, Enviar
+3. Quantas ordens topológicas a rotina tem, ao todo?
+
+::: {.notes}
+Deixe a figura da rotina no quadro. No item 3, dê a dica só se a turma travar: que tarefas têm ordem fixa entre si?
+:::
+
+## Conferindo: as ordens da rotina
+
+1. **Baixar, Limpar, Copiar, Juntar, Somar, Prever, Enviar.**
+    - A partir de Copiar, terminam Enviar, Prever, Somar, Juntar e Copiar.
+    - Depois, Baixar abre Limpar, que encontra Juntar terminado.
+2. **a** e **c**. Na **b**, Juntar está antes de Copiar.
+3. **Seis.**
+    - Baixar, Limpar e Juntar têm ordem fixa entre si, e Copiar cabe em 3 lugares antes de Juntar.
+    - Depois, Prever e Somar podem trocar: 3 × 2 = 6.
+
+::: {.notes}
+No item 2, o jeito de conferir é percorrer a lista de setas e ver se cada uma vai da esquerda para a direita. É o que a função respeita, do livro, faz nos testes.
+:::
+
+## Previsão: ciclos e um programa {.codigo-compacto}
+
+:::: {.columns}
+::: {.column width="50%"}
+1. Que seta cria um ciclo na rotina: Copiar para Limpar, Enviar para Copiar ou Somar para Prever?
+2. Quantas setas cabem em um grafo dirigido sem ciclos com 5 vértices?
+3. Em um grafo dirigido, todos recebem uma seta. Ele pode ser acíclico?
+:::
+::: {.column width="50%"}
+4. O que este programa imprime?
+
+```{.python code-line-numbers="false"}
+g = {"P": ["Q"], "Q": ["R"], "R": ["P"],
+     "S": ["P", "T"], "T": []}
+faltam = {v: 0 for v in g}
+for u in g:
+    for v in g[u]:
+        faltam[v] += 1
+livres = [v for v in g if faltam[v] == 0]
+while livres:
+    u = livres.pop()
+    print(u, end=" ")
+    for v in g[u]:
+        faltam[v] -= 1
+        if faltam[v] == 0:
+            livres.append(v)
+print(faltam["P"])
+```
+:::
+::::
+
+## Conferindo: ciclos e um programa
+
+1. **De Enviar para Copiar.** Uma seta de u para v fecha um ciclo quando já há caminho de v até u, e Copiar chega a Enviar por Juntar.
+2. **Dez**, ou n(n − 1)/2. Em uma ordem topológica, cada um só aponta para quem está à direita: 4 + 3 + 2 + 1 + 0.
+3. **Não.** Em uma ordem topológica, ninguém aponta para o primeiro.
+4. `S T 1`. P esperava R e S. S foi descontado, mas R nunca fica livre, porque espera Q, que espera P.
+
+::: {.notes}
+O item 2 é metade do que cabe em um grafo dirigido. O item 3 explica por que o algoritmo de Kahn sempre tem por onde começar quando não há ciclo. No item 4, T não faz parte do ciclo nem depende dele, e por isso sai.
+:::
+
+## Previsão: no simulador
+
+1. [Procure uma ordem em um grafo sorteado, com perguntas](../../simuladores/ordenacao-topologica.html?grafo=sorteado&semente=9&previsao=passo). A cada seta, o vértice de chegada está novo, terminado ou aberto?
+2. No fim, qual é a ordem? Ou qual é o ciclo?
+3. Use **Sortear outro** até acertar um grafo **com** ciclo e um **sem** ciclo.
+4. Em um dos grafos, aplique no papel o método do grau de entrada. Os dois métodos concordam sobre haver um ciclo?
+
+::: {.notes}
+Em duplas. O erro comum é responder "aberto" para qualquer vértice já visitado: olhe se ele está na pilha. No item 4, eles precisam concordar sobre o ciclo, mas podem dar ordens diferentes.
+:::
+
+## Implementação: ciclo e ordem {.codigo-compacto}
+
+```python
+def achar_ciclo(grafo):
+    anterior, termino = busca_completa(grafo)
+    posicao = {v: i for i, v in enumerate(termino)}
+    for u in grafo:
+        for v in grafo[u]:
+            if posicao[v] > posicao[u]:
+                caminho = recuperar_caminho(anterior, u)
+                return caminho[caminho.index(v):] + [v]
+    return None
+
+def ordem_topologica(grafo):
+    if achar_ciclo(grafo):
+        return None
+    _, termino = busca_completa(grafo)
+    return termino[::-1]
+```
+
+- O que diz o `if posicao[v] > posicao[u]`?
+- Por que cortar o caminho em `v`?
+- O que aconteceria sem a verificação do ciclo?
+
+::: {.notes}
+Só na situação do ciclo v termina depois de u. O caminho até u é a pilha daquele momento, e o ciclo começa em v: Baixar fica de fora. Sem a verificação, sairia uma lista com cara de resposta normal, e o erro só apareceria de madrugada. A busca é feita duas vezes, o que não muda a ordem de crescimento. A função devolve o ciclo, e não só True, porque quem recebe o aviso precisa saber quais dependências rever.
+:::
+
+## Implementação: pelo grau de entrada {.codigo-compacto}
+
+```python
+def ordem_por_graus(grafo):
+    faltam = graus_de_entrada(grafo)
+    livres = deque(v for v in grafo if faltam[v] == 0)
+    ordem = []
+    while livres:
+        u = livres.popleft()
+        ordem.append(u)
+        for v in grafo[u]:
+            faltam[v] -= 1
+            if faltam[v] == 0:
+                livres.append(v)
+    return ordem if len(ordem) == len(grafo) else None
+```
+
+- Por que não há visitados?
+- O que confere a última linha?
+- A fila poderia ser uma pilha?
+
+::: {.notes}
+Cada vértice chega a zero uma só vez, e só então entra na fila. A última linha é o teste de ciclo: quem está em um ciclo nunca chega a zero e fica de fora. Poderia ser uma pilha, como no programa da previsão: qualquer tarefa livre serve, e só mudaria qual das ordens aparece. Nenhuma seta é apagada, e o grafo continua inteiro. Esta versão não usa recursão.
+:::
+
+## No laboratório
+
+1. Programe `achar_ciclo`, `ordem_topologica` e `ordem_por_graus`. Teste com as duas rotinas e com a `respeita`, do livro.
+2. Ache **no papel**, pelos dois métodos, uma ordem para cursar as oito disciplinas do exercício 1 do livro.
+3. A função `acha_volta`, do exercício 2, vê um ciclo na rotina original. O que está errado?
+4. Tarefas livres podem rodar **ao mesmo tempo**. Escreva `rodadas(grafo)`.
+5. **Desafio:** com as durações do exercício 6, em quanto tempo a rotina termina? Que tarefas decidem isso?
+
+::: {.notes}
+As funções das aulas 21 a 23 precisam estar no arquivo. Item 1: etapas 4 e 5 da seção 5.4; a respeita confere as ordens de grafos sorteados. Item 2: pela ordem de término, Lógica, Programação, Estruturas, Cálculo, Estatística, Banco, Aprendizado, Projeto; pelo grau de entrada, Cálculo, Lógica, Estatística, Programação, Banco, Estruturas, Aprendizado, Projeto. Item 3: ela trata qualquer visitado como ciclo, e só interessam os abertos. Item 4: são 5 rodadas. Item 5: 87 minutos, pelo caminho crítico Baixar, Limpar, Juntar, Prever, Enviar. Soluções nos exercícios 1, 2, 3 e 6.
+:::
+
+## Quanto custa
+
+`achar_ciclo`, `ordem_topologica` e `ordem_por_graus` custam **O(n + m)** de tempo, em média, e O(n) de memória extra. Testar todas as filas custaria O(n! · (n + m)).
+
+Rotinas com mil tarefas e setas **sorteadas**. Quantas travam, em 200?
+
+| Setas por tarefa, em média | 0,25 | 0,5 | 0,75 | 1 | 1,5 | 2 |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Com ciclo | 12 | 42 | 84 | 178 | 200 | 200 |
+
+Se a seta sempre vai da tarefa de **menor** número para a de maior, nenhuma trava. Por quê?
+
+Em um programa de verdade, use o `graphlib`. Ele pede a **outra leitura**: cada tarefa leva às de que **depende**.
+
+::: {.notes}
+A ordem dos números já é uma ordem topológica, e nenhuma seta pode voltar. Há dois modos de se proteger: só deixar que uma tarefa dependa das que já foram cadastradas, ou aceitar qualquer seta e procurar ciclos antes de rodar. O n log n do heapsort não aparece, porque só seguimos setas. As medidas são da etapa 5 da seção 5.4, com a semente 1.
+:::
+
+## Resumo
+
+- A seta de u para v quer dizer **u vem antes de v**.
+- Há ordem topológica se, e somente se, não há **ciclos**.
+- Na busca em profundidade, uma seta para um vértice **aberto** revela um ciclo. Para um **terminado**, não.
+- A ordem de término **invertida** é uma ordem topológica.
+- O outro método faz primeiro quem tem **grau de entrada zero**.
+
+E quando os ciclos são esperados, como em uma rede de seguidores? Na próxima aula: **componentes fortemente conexos**.
+
+**Para estudar:** [seção 5.4 do livro](../../livro/5-4-ordenacao-topologica.qmd).

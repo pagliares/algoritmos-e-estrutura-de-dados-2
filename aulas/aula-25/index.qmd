@@ -13,7 +13,7 @@ Grafo transposto; algoritmo de Kosaraju com duas buscas em profundidade.
 
 - Livro: [seção 5.5, Componentes fortemente conexos](../../livro/5-5-componentes-fortemente-conexos.qmd)
 - [Simulador de componentes fortemente conexos](../../simuladores/componentes-fortes.html)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-25-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas

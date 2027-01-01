@@ -13,7 +13,7 @@ Fila e visitados; menor número de arestas; recuperar o caminho.
 
 - Livro: [seção 5.2, Busca em largura](../../livro/5-2-busca-em-largura.qmd)
 - [Simulador de busca em largura](../../simuladores/busca-em-largura.html)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-22-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas
