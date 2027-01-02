@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>A árvore geradora mínima e a árvore dos caminhos mais baratos a partir de A</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="300" rx="10" fill="#fcf6f8"/>
+<text x="20" y="36" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Árvore geradora mínima</text>
+<line x1="45.0" y1="177.0" x2="130.0" y2="105.0" stroke="#62575a" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="87.5" cy="141.0" r="14" fill="#fcf6f8"/>
+<text x="87.5" y="147.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">5</text>
+<line x1="45.0" y1="177.0" x2="130.0" y2="249.0" stroke="#62182d" stroke-width="4"/>
+<circle cx="87.5" cy="213.0" r="14" fill="#fcf6f8"/>
+<text x="87.5" y="219.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">4</text>
+<line x1="130.0" y1="105.0" x2="130.0" y2="249.0" stroke="#62182d" stroke-width="4"/>
+<circle cx="130.0" cy="177.0" r="14" fill="#fcf6f8"/>
+<text x="130.0" y="183.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">2</text>
+<line x1="130.0" y1="105.0" x2="240.0" y2="105.0" stroke="#62575a" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="185.0" cy="105.0" r="14" fill="#fcf6f8"/>
+<text x="185.0" y="111.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">9</text>
+<line x1="130.0" y1="249.0" x2="240.0" y2="105.0" stroke="#62575a" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="185.0" cy="177.0" r="14" fill="#fcf6f8"/>
+<text x="185.0" y="183.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">8</text>
+<line x1="130.0" y1="249.0" x2="240.0" y2="249.0" stroke="#62182d" stroke-width="4"/>
+<circle cx="185.0" cy="249.0" r="14" fill="#fcf6f8"/>
+<text x="185.0" y="255.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">7</text>
+<line x1="240.0" y1="105.0" x2="240.0" y2="249.0" stroke="#62182d" stroke-width="4"/>
+<circle cx="240.0" cy="177.0" r="14" fill="#fcf6f8"/>
+<text x="240.0" y="183.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">3</text>
+<line x1="240.0" y1="105.0" x2="325.0" y2="177.0" stroke="#62182d" stroke-width="4"/>
+<circle cx="282.5" cy="141.0" r="14" fill="#fcf6f8"/>
+<text x="282.5" y="147.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">5</text>
+<line x1="240.0" y1="249.0" x2="325.0" y2="177.0" stroke="#62575a" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="282.5" cy="213.0" r="14" fill="#fcf6f8"/>
+<text x="282.5" y="219.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">7</text>
+<line x1="240.0" y1="249.0" x2="385.0" y2="249.0" stroke="#62182d" stroke-width="4"/>
+<circle cx="312.5" cy="249.0" r="14" fill="#fcf6f8"/>
+<text x="312.5" y="255.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">8</text>
+<line x1="325.0" y1="177.0" x2="385.0" y2="249.0" stroke="#62575a" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="355.0" cy="213.0" r="14" fill="#fcf6f8"/>
+<text x="355.0" y="219.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">10</text>
+<circle cx="45.0" cy="177.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="45.0" y="183.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="130.0" cy="105.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="130.0" y="111.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="130.0" cy="249.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="130.0" y="255.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="240.0" cy="105.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="240.0" y="111.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="240.0" cy="249.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="240.0" y="255.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="325.0" cy="177.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="325.0" y="183.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="385.0" cy="249.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="385.0" y="255.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+<text x="210" y="288" font-size="16" fill="#20090f" text-anchor="middle">soma 29</text>
+<text x="450" y="36" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Caminhos mais baratos desde A</text>
+<line x1="475.0" y1="177.0" x2="560.0" y2="105.0" stroke="#62182d" stroke-width="4"/>
+<circle cx="517.5" cy="141.0" r="14" fill="#fcf6f8"/>
+<text x="517.5" y="147.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">5</text>
+<line x1="475.0" y1="177.0" x2="560.0" y2="249.0" stroke="#62182d" stroke-width="4"/>
+<circle cx="517.5" cy="213.0" r="14" fill="#fcf6f8"/>
+<text x="517.5" y="219.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">4</text>
+<line x1="560.0" y1="105.0" x2="560.0" y2="249.0" stroke="#62575a" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="560.0" cy="177.0" r="14" fill="#fcf6f8"/>
+<text x="560.0" y="183.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">2</text>
+<line x1="560.0" y1="105.0" x2="670.0" y2="105.0" stroke="#62575a" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="615.0" cy="105.0" r="14" fill="#fcf6f8"/>
+<text x="615.0" y="111.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">9</text>
+<line x1="560.0" y1="249.0" x2="670.0" y2="105.0" stroke="#62182d" stroke-width="4"/>
+<circle cx="615.0" cy="177.0" r="14" fill="#fcf6f8"/>
+<text x="615.0" y="183.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">8</text>
+<line x1="560.0" y1="249.0" x2="670.0" y2="249.0" stroke="#62182d" stroke-width="4"/>
+<circle cx="615.0" cy="249.0" r="14" fill="#fcf6f8"/>
+<text x="615.0" y="255.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">7</text>
+<line x1="670.0" y1="105.0" x2="670.0" y2="249.0" stroke="#62575a" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="670.0" cy="177.0" r="14" fill="#fcf6f8"/>
+<text x="670.0" y="183.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">3</text>
+<line x1="670.0" y1="105.0" x2="755.0" y2="177.0" stroke="#62182d" stroke-width="4"/>
+<circle cx="712.5" cy="141.0" r="14" fill="#fcf6f8"/>
+<text x="712.5" y="147.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">5</text>
+<line x1="670.0" y1="249.0" x2="755.0" y2="177.0" stroke="#62575a" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="712.5" cy="213.0" r="14" fill="#fcf6f8"/>
+<text x="712.5" y="219.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">7</text>
+<line x1="670.0" y1="249.0" x2="815.0" y2="249.0" stroke="#62182d" stroke-width="4"/>
+<circle cx="742.5" cy="249.0" r="14" fill="#fcf6f8"/>
+<text x="742.5" y="255.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">8</text>
+<line x1="755.0" y1="177.0" x2="815.0" y2="249.0" stroke="#62575a" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="785.0" cy="213.0" r="14" fill="#fcf6f8"/>
+<text x="785.0" y="219.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">10</text>
+<circle cx="475.0" cy="177.0" r="18" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="475.0" y="183.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="560.0" cy="105.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="560.0" y="111.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="560.0" cy="249.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="560.0" y="255.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="670.0" cy="105.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="670.0" y="111.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="670.0" cy="249.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="670.0" y="255.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="755.0" cy="177.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="755.0" y="183.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="815.0" cy="249.0" r="18" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="815.0" y="255.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+<text x="640" y="288" font-size="16" fill="#20090f" text-anchor="middle">soma 37</text>
+<line x1="430" y1="20" x2="430" y2="280" stroke="#dccbd0" stroke-width="1"/>
+</svg>

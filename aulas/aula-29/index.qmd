@@ -12,6 +12,7 @@ O problema; ideia de Kruskal; conjuntos disjuntos.
 ## Materiais
 
 - Livro: [seção 6.3, Árvore geradora mínima](../../livro/6-3-arvore-geradora-minima.qmd)
+- [Simulador do algoritmo de Kruskal](../../simuladores/arvore-geradora.html?etapa=kruskal)
 - Slides: em breve
 - Notebook: em breve
 

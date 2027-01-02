@@ -7,6 +7,8 @@ As figuras têm fundo claro próprio, para funcionarem no modo claro, no modo
 escuro e no PDF. O texto usa DejaVu Sans Mono, que já vem com o Typst do Quarto.
 Só usa a biblioteca padrão.
 """
+import math
+import random
 from html import escape
 from pathlib import Path
 
@@ -1346,6 +1348,113 @@ def ciclo_negativo():
     f.salvar("6-2-ciclo.svg")
 
 
+# O grafo da seção 6.3: as lojas, com G ligada às outras. O mesmo está em simuladores/arvore-geradora.js.
+FIBRA = {**LOJAS, "G": (760, 255)}
+ORCAMENTOS = (("A", "B", 5), ("A", "C", 4), ("B", "C", 2), ("B", "D", 9), ("C", "D", 8), ("C", "E", 7),
+              ("D", "E", 3), ("D", "F", 5), ("E", "F", 7), ("E", "G", 8), ("F", "G", 10))
+ARVORE_MINIMA = ("BC", "DE", "AC", "DF", "CE", "EG")
+
+
+def trechos_de_fibra(f, lugar, fortes):
+    """Todos os trechos, com o preço; os de `fortes` ficam grossos, e os outros, tracejados."""
+    for u, v, peso in ORCAMENTOS:
+        forte = u + v in fortes
+        f.linha(*lugar[u], *lugar[v], VINHO if forte else SUAVE, 4 if forte else 1.5, seta=False,
+                tracejado=not forte)
+        peso_da_aresta(f, *lugar[u], *lugar[v], peso)
+
+
+def arvore_da_fibra():
+    f = Figura(860, 350, "Os trechos de fibra orçados e a árvore geradora mínima")
+    trechos_de_fibra(f, FIBRA, ARVORE_MINIMA)
+    for loja, (x, y) in FIBRA.items():
+        f.circulo(x, y, loja, DESTAQUE)
+    f.texto(430, 330, "2 + 3 + 4 + 5 + 7 + 8 = 29 mil reais", 16)
+    f.salvar("6-3-fibra.svg")
+
+
+def corte_da_fibra():
+    f = Figura(860, 350, "Os trechos que saem do grupo de A, B e C")
+    f.caixa(30, 24, 262, 284, FUNDO, raio=16, tracejado=True)
+    for u, v, peso in ORCAMENTOS:
+        aceita, atravessa = u + v in ("BC", "DE", "AC", "DF"), u in "ABC" and v not in "ABC"
+        if u + v == "CE":  # o mais leve que atravessa, sobre uma faixa de destaque
+            f.linha(*FIBRA[u], *FIBRA[v], DESTAQUE, 12, seta=False)
+        f.linha(*FIBRA[u], *FIBRA[v], VINHO if aceita or atravessa else SUAVE, 4 if aceita else 2.5 if atravessa else 1,
+                seta=False, tracejado=not aceita and not atravessa)
+        if atravessa or aceita:
+            peso_da_aresta(f, *FIBRA[u], *FIBRA[v], peso)
+    for loja, (x, y) in FIBRA.items():
+        f.circulo(x, y, loja, CELULA if loja in "ABC" else VAZIA)
+    f.texto(46, 48, "um grupo", 14, SUAVE, "start")
+    f.texto(410, 318, "o mais barato dos três", 14, TINTA)
+    f.salvar("6-3-corte.svg")
+
+
+def conjuntos_disjuntos():
+    f = Figura(860, 330, "O pai de cada loja em três momentos do algoritmo de Kruskal")
+    momentos = (
+        ("Depois de B–C e D–E", {"C": "B", "E": "D"},
+         {"A": (30, 110), "B": (80, 110), "C": (80, 190), "D": (145, 110), "E": (145, 190), "F": (200, 110), "G": (250, 110)}),
+        ("Depois de A–C e D–F", {"A": "B", "C": "B", "E": "D", "F": "D"},
+         {"B": (355, 110), "A": (325, 190), "C": (385, 190), "D": (465, 110), "E": (435, 190), "F": (495, 190), "G": (545, 110)}),
+        ("Depois de C–E e E–G", {"A": "B", "C": "B", "D": "B", "G": "B", "E": "D", "F": "D"},
+         {"B": (725, 110), "A": (620, 190), "C": (680, 190), "D": (755, 190), "G": (825, 190), "E": (725, 270), "F": (785, 270)}),
+    )
+    for k, (titulo, pai, lugar) in enumerate(momentos):
+        f.texto((20, 305, 600)[k], 40, titulo, 15, ancora="start", negrito=True)
+        if k:
+            f.linha((288, 580)[k - 1], 20, (288, 580)[k - 1], 310, "#dccbd0", 1, seta=False)
+        for v, a in pai.items():
+            ligar_circulos(f, *lugar[v], *lugar[a], 20)
+        for v, (x, y) in lugar.items():
+            f.circulo(x, y, v, CELULA if v in pai else DESTAQUE, 20)
+    f.salvar("6-3-conjuntos.svg")
+
+
+def duas_arvores_da_fibra():
+    f = Figura(860, 300, "A árvore geradora mínima e a árvore dos caminhos mais baratos a partir de A")
+    for x0, titulo, fortes, soma in ((20, "Árvore geradora mínima", ARVORE_MINIMA, "soma 29"),
+                                     (450, "Caminhos mais baratos desde A", ("AB", "AC", "CE", "CD", "DF", "EG"), "soma 37")):
+        lugar = {v: (round(x0 - 15 + x * 0.5, 1), round(45 + y * 0.8, 1)) for v, (x, y) in FIBRA.items()}
+        f.texto(x0, 36, titulo, 16, ancora="start", negrito=True)
+        trechos_de_fibra(f, lugar, fortes)
+        for loja, (x, y) in lugar.items():
+            f.circulo(x, y, loja, DESTAQUE if loja == "A" and soma == "soma 37" else CELULA, 18)
+        f.texto(x0 + 190, 288, soma, 16)
+    f.linha(430, 20, 430, 280, "#dccbd0", 1, seta=False)
+    f.salvar("6-3-duas-arvores.svg")
+
+
+def grupos_de_clientes():
+    """Os mesmos clientes sorteados no texto da seção 6.3, ligados por Prim."""
+    random.seed(1)
+    clientes = [(random.gauss(x, 7), random.gauss(y, 7))
+                for x, y in ((20, 30), (45, 80), (80, 35)) for _ in range(15)]
+    dentro, arvore = {0}, []
+    while len(dentro) < len(clientes):
+        d, u, v = min((math.dist(clientes[u], clientes[v]), u, v)
+                      for u in dentro for v in range(len(clientes)) if v not in dentro)
+        arvore.append((d, u, v))
+        dentro.add(v)
+    f = Figura(700, 470, "A árvore geradora mínima de 45 clientes, com três grupos")
+    x0, y0, passo_x, passo_y = 70, 410, 6, 3.8
+    f.linha(x0, y0, x0 + 100 * passo_x, y0, TINTA, 1.5, seta=False)
+    f.linha(x0, y0, x0, y0 - 100 * passo_y, TINTA, 1.5, seta=False)
+    for marca in (0, 50, 100):
+        f.texto(x0 + marca * passo_x, y0 + 22, marca, 14, SUAVE)
+        f.texto(x0 - 10, y0 - marca * passo_y + 5, marca, 14, SUAVE, "end")
+    f.texto(x0 + 50 * passo_x, y0 + 48, "visitas por mês", 15)
+    f.texto(x0 + 14, y0 - 100 * passo_y + 5, "gasto médio", 15, ancora="start")
+    lugar = [(round(x0 + x * passo_x, 1), round(y0 - y * passo_y, 1)) for x, y in clientes]
+    for k, (_, u, v) in enumerate(sorted(arvore, reverse=True)):
+        f.linha(*lugar[u], *lugar[v], SUAVE if k < 2 else VINHO, 2, seta=False, tracejado=k < 2)
+    for k, (x, y) in enumerate(lugar):
+        f.partes.append(f'<circle cx="{x}" cy="{y}" r="6.5" fill="{(DESTAQUE, CELULA, VAZIA)[k // 15]}" '
+                        f'stroke="{TINTA}" stroke-width="1.5"/>')
+    f.salvar("6-3-grupos.svg")
+
+
 def quatro_arvores():
     """Para classificar na oficina da aula 18, sem fatores nem índices."""
     f = Figura(860, 330, "Quatro árvores com os códigos 10, 20, 30, 40 e 60, para classificar")
@@ -1400,6 +1509,7 @@ if __name__ == "__main__":
                      ruas_de_mao_unica, componentes_das_ruas, mapa_dos_componentes, ruas_transpostas,
                      dois_caminhos, relaxamento, fechados_e_abertos, arvore_de_caminhos, peso_negativo,
                      grafo_dos_fretes, rodadas_do_caminho, ciclo_negativo,
+                     arvore_da_fibra, corte_da_fibra, conjuntos_disjuntos, duas_arvores_da_fibra, grupos_de_clientes,
                      quatro_arvores, avl_da_revisao):
         desenhar()
     print("Figuras em", SAIDA)

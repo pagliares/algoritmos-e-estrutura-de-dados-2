@@ -78,7 +78,7 @@ Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **
 |---|:-:|:-:|
 | [6.1 Algoritmo de Dijkstra](6-1-dijkstra.qmd) | 26⁠–⁠27 | [Em construção]{.selo .selo-construcao} |
 | [6.2 Algoritmo de Bellman-Ford](6-2-bellman-ford.qmd) | 28 | [Em construção]{.selo .selo-construcao} |
-| [6.3 Árvore geradora mínima](6-3-arvore-geradora-minima.qmd) | 29⁠–⁠30 | [Em breve]{.selo .selo-breve} |
+| [6.3 Árvore geradora mínima](6-3-arvore-geradora-minima.qmd) | 29⁠–⁠30 | [Em construção]{.selo .selo-construcao} |
 | [6.4 Grafos na prática](6-4-grafos-na-pratica.qmd) | 31 | [Em breve]{.selo .selo-breve} |
 
 : {tbl-colwidths="[62,16,22]"}
@@ -108,5 +108,6 @@ Encontrou um erro ou uma explicação confusa? Me avise na aula ou use o link **
 | 31/12/2026 | Rascunho da seção 5.5, Componentes fortemente conexos, com simulador |
 | 01/01/2027 | Rascunho da seção 6.1, Algoritmo de Dijkstra, com simulador |
 | 02/01/2027 | Rascunho da seção 6.2, Algoritmo de Bellman-Ford, com simulador |
+| 02/01/2027 | Rascunho da seção 6.3, Árvore geradora mínima, com simulador |
 
 : {tbl-colwidths="[22,78]"}

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>O pai de cada loja em três momentos do algoritmo de Kruskal</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="330" rx="10" fill="#fcf6f8"/>
+<text x="20" y="40" font-size="15" fill="#20090f" text-anchor="start" font-weight="bold">Depois de B–C e D–E</text>
+<line x1="80.0" y1="170.0" x2="80.0" y2="132.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="145.0" y1="170.0" x2="145.0" y2="132.0" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="30" cy="110" r="20" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="30" y="116.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="80" cy="110" r="20" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="80" y="116.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="80" cy="190" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="80" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="145" cy="110" r="20" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="145" y="116.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="145" cy="190" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="145" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="200" cy="110" r="20" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="200" y="116.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="250" cy="110" r="20" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="250" y="116.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+<text x="305" y="40" font-size="15" fill="#20090f" text-anchor="start" font-weight="bold">Depois de A–C e D–F</text>
+<line x1="288" y1="20" x2="288" y2="310" stroke="#dccbd0" stroke-width="1"/>
+<line x1="332.0" y1="171.3" x2="347.3" y2="130.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="378.0" y1="171.3" x2="362.7" y2="130.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="442.0" y1="171.3" x2="457.3" y2="130.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="488.0" y1="171.3" x2="472.7" y2="130.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="355" cy="110" r="20" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="355" y="116.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="325" cy="190" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="325" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="385" cy="190" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="385" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="465" cy="110" r="20" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="465" y="116.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="435" cy="190" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="435" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="495" cy="190" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="495" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="545" cy="110" r="20" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="545" y="116.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+<text x="600" y="40" font-size="15" fill="#20090f" text-anchor="start" font-weight="bold">Depois de C–E e E–G</text>
+<line x1="580" y1="20" x2="580" y2="310" stroke="#dccbd0" stroke-width="1"/>
+<line x1="635.9" y1="177.9" x2="707.5" y2="123.3" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="689.8" y1="172.6" x2="714.2" y2="129.2" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="748.0" y1="171.3" x2="732.7" y2="130.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="809.4" y1="177.5" x2="742.2" y2="123.7" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="732.0" y1="251.3" x2="747.3" y2="210.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<line x1="778.0" y1="251.3" x2="762.7" y2="210.6" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<circle cx="725" cy="110" r="20" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="725" y="116.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="620" cy="190" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="620" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="680" cy="190" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="680" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="755" cy="190" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="755" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="825" cy="190" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="825" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+<circle cx="725" cy="270" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="725" y="276.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="785" cy="270" r="20" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="785" y="276.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+</svg>

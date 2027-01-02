@@ -312,6 +312,18 @@ simuladores/bellman-ford.html?grafo=sorteado&semente=4&previsao=passo
 - `grafo`: `fretes`, `ciclo` (com um ciclo negativo) ou `sorteado`, que usa `semente` e tem ciclo negativo em cerca de metade das vezes
 - `origem`: o nome do vértice; sem ele, o simulador escolhe um dos que alcançam mais vértices
 
+### Simulador de árvore geradora mínima
+
+O simulador é usado na seção 6.3. No Kruskal, mostra as arestas em ordem de peso e os conjuntos disjuntos, e o aluno prevê se cada aresta é aceita e quem fica como representante. No Prim, mostra a tabela da busca, e o aluno prevê quem entra na árvore e que ligações são anotadas:
+
+```
+simuladores/arvore-geradora.html?etapa=kruskal&grafo=sorteado&semente=5&previsao=passo
+```
+
+- `etapa`: `kruskal` (parte 1 da seção) ou `prim` (parte 2)
+- `grafo`: `fibra`, `lojas` (não conexo) ou `sorteado`, que usa `semente` e é sempre conexo
+- `origem`: o nome do vértice, só para o Prim; sem ele, o primeiro
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores e de grafos ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.
