@@ -1,0 +1,363 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 27 · Dijkstra II: implementação"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Dijkstra II: implementação {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 27
+:::
+
+::: {.secao-livro}
+Livro · seção 6.1
+:::
+
+## Roteiro da aula
+
+- Procurar o menor sem olhar todos: o heap da unidade 4
+- A entrada velha, que fica no heap e é ignorada na saída
+- Um peso negativo, e uma resposta errada **sem aviso**
+- Laboratório: parar na hora certa, o erro do colega e o depósito mais rápido
+- Uma cidade com 10 mil cruzamentos
+
+::: {.notes}
+Sugestão de tempo: retomada, heap e entrada velha, 15 min; visualização e pesos negativos, 15 min; previsão no papel e no simulador, 25 min; implementação, 10 min; laboratório, 20 min; custo, cidade e resumo, 15 min. Os itens 4 e 5 do laboratório podem ir para casa.
+:::
+
+## Procurar o menor custa caro
+
+Uma cidade tem 10 mil cruzamentos e 19 800 quarteirões. Na busca a partir de um canto, `dijkstra_simples` percorre:
+
+| Trabalho | Quantidade |
+|---|--:|
+| Vizinhos olhados, ao relaxar | 39 600 |
+| Distâncias percorridas, ao procurar o menor | **51 137 888** |
+
+Os abertos **chegam a qualquer momento**, e sai sempre o de **menor distância**.
+
+- Como se chama esse serviço?
+- Que estrutura o presta em O(log n) por operação?
+
+::: {.notes}
+Fila de prioridade e heap, das aulas 15 e 17. O par guardado é (distância, vértice), e o heappop entrega o próximo a fechar. Os números vêm da etapa 5 da parte 2, com a semente 1.
+:::
+
+## E quando a distância melhora?
+
+B entrou no heap com 7. Depois, a distância dela caiu para 5. A entrada `(7, B)` já está **no meio do heap**.
+
+- O `heapq` não tem função para mudar uma prioridade.
+- Procurar a entrada custaria O(n).
+
+Você resolveu este problema na aula 17, com o paciente cuja urgência mudou. Como?
+
+::: {.fragment}
+> **Não procure.** Insira `(5, B)` e deixe `(7, B)` onde está.
+
+A menor sai primeiro, e B fecha com 5. Quando `(7, B)` chegar ao topo, B já estará **fechado**, e a entrada é **ignorada**.
+:::
+
+::: {.notes}
+É o item 4 do laboratório da aula 17, FilaComMudanca. Lá, um dicionário dizia qual entrada valia. Aqui basta perguntar se o vértice já fechou: como a distância só diminui, a melhor entrada de um vértice sempre sai antes das velhas. No PDF, a resposta já está visível.
+:::
+
+## Marque na saída, não na entrada
+
+| | Fila da busca em largura | Heap do Dijkstra |
+|---|---|---|
+| O mesmo vértice entra mais de uma vez? | não | **sim**, a cada melhora |
+| Quando conta como visitado? | ao entrar | ao **sair**, na primeira vez |
+| O que fazer com um repetido? | não há repetidos | ignorar na saída |
+
+Na aula 22, marcar na entrada era o certo. Por que aqui seria um erro?
+
+Cada aresta causa no máximo **uma** inserção. Com a entrada da origem, são até **m + 1**.
+
+::: {.notes}
+Porque a primeira distância ainda pode melhorar: B ficaria com 7. É o erro do colega no item 3 do laboratório. Uma inserção por aresta, mesmo sem direção: quando a segunda ponta fecha, a primeira já está fechada e não melhora mais.
+:::
+
+## Visualização: o heap
+
+| Sai | O que acontece | Entram | Heap depois |
+|:-:|---|---|---|
+| 0 A | fecha A | 7 B, 3 C | 3 C · 7 B |
+| 3 C | fecha C | 5 B, 12 E | 5 B · 7 B · 12 E |
+| 5 B | fecha B | 11 D | 7 B · 11 D · 12 E |
+| **7 B** | **B já fechou: ignorada** | | 11 D · 12 E |
+| 11 D | fecha D | 16 F | 12 E · 16 F |
+| 12 E | fecha E | | 16 F |
+| 16 F | fecha F | | vazio |
+
+São sete entradas para seis lojas. De onde vem a que sobra?
+
+Acompanhe [no simulador](../../simuladores/dijkstra.html?etapa=heap&grafo=lojas&origem=A&previsao=nao).
+
+::: {.notes}
+Da melhora de B. As entradas aparecem em ordem para facilitar a leitura; no array, só o primeiro lugar é garantido. Quando D fecha, a conta de E, 15, não melhora o 12, e nada entra. Relembre com a turma a tabela da aula passada: as distâncias são as mesmas.
+:::
+
+## Um trecho que paga {.figura-justa}
+
+![](../../livro/figuras/6-1-negativo.svg){.nostretch fig-alt="Grafo dirigido com quatro vértices. As setas são de A para B, com peso 2; de A para C, com 5; de C para B, com menos 4; e de B para D, com 3." width="52%" fig-align="center"}
+
+Agora o peso é o **gasto**, em centenas de reais. De C para B, o caminhão leva uma carga de outra empresa e recebe mais do que gasta.
+
+- Qual é o caminho mais barato de A até B?
+- Em que ordem o algoritmo fecha os vértices?
+
+::: {.notes}
+O mais barato é A, C, B, com 5 − 4 = 1, contra os 2 do trecho direto. O algoritmo fecha A, B, C e D: B, com 2, fecha antes de C, com 5. Deixe a turma fazer a tabela antes de passar ao próximo slide.
+:::
+
+## A garantia desaparece
+
+| Sai | O que acontece | Distâncias depois |
+|:-:|---|---|
+| 0 A | fecha A | A 0, B 2, C 5 |
+| 2 B | fecha B | A 0, **B 2**, C 5, **D 5** |
+| 5 C | fecha C e melhora B, que já fechou | A 0, **B 1**, C 5, D 5 |
+| 1 B | B já fechou: ignorada | as mesmas |
+| 5 D | fecha D | as mesmas |
+
+D devia ter 1 + 3 = **4** e ficou com **5**. Ninguém refez a conta dela.
+
+"O resto não pode diminuir a conta." Com um peso negativo, **pode**.
+
+> O algoritmo de Dijkstra exige **pesos não negativos**. Com um só peso negativo, a resposta pode sair errada, e **sem nenhum aviso**.
+
+::: {.notes}
+Volte ao contorno da aula 26: um caminho que sai por outra aberta já gastou mais que a menor, mas agora o resto pode devolver dinheiro. Veja também no simulador, com o grafo "negativo". Pode sair errada não quer dizer que sempre sai: às vezes, a resposta está certa por sorte.
+:::
+
+## Previsão: o heap, no papel
+
+Na rede de lojas, com a busca a partir de **D**. As distâncias são as da aula passada: D 0, E 4, F 5, B 6, C 8 e A 11.
+
+1. Que entradas há no heap logo depois de B fechar e relaxar os vizinhos? Alguma já está **velha**?
+2. Na busca inteira, quantas entradas são **inseridas**? E **ignoradas**?
+3. Um colega apaga as linhas que ignoram o vértice já fechado. Com pesos não negativos, as distâncias saem erradas?
+
+As ligações: A–B 7, A–C 3, B–C 2, B–D 6, C–E 9, D–E 4 e D–F 5.
+
+## Conferindo: o heap
+
+1. **(8, C), (13, A) e (13, C).** A última está velha: C já tem distância 8.
+2. São **8** entradas, para 6 lojas. As **2** ignoradas são (13, C) e (13, A).
+
+| Fecha | D | E | F | B | C | A |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Entram | 6 B, 4 E, 5 F | 13 C | | 13 A, 8 C | 11 A | |
+
+3. **Não.** A entrada velha relaxaria de novo os vizinhos, com a distância certa, e nada melhoraria. O que se perde é **tempo**.
+
+::: {.notes}
+A oitava entrada é a da origem. Item 3: pode ser muito tempo, se o vértice tem muitos vizinhos e muitas entradas velhas.
+:::
+
+## Previsão: pesos e um programa {.codigo-compacto}
+
+1. São mil vértices e 5 mil arestas. Quantas entradas o heap recebe, no máximo?
+2. No grafo do trecho que paga, um colega soma **4** a todos os pesos, e nenhum fica negativo. Que caminho o algoritmo acha até D? É mesmo o mais barato?
+3. O que este programa imprime?
+
+```{.python code-line-numbers="false"}
+heap, fechados = [(4, "R"), (6, "Q"), (9, "R")], set()
+heapq.heappush(heap, (5, "Q"))
+while heap:
+    d, u = heapq.heappop(heap)
+    if u in fechados:
+        continue
+    fechados.add(u)
+    print(d, u, end=" ")
+```
+
+## Conferindo: pesos e um programa
+
+1. **5001**: uma por aresta, no máximo, e a da origem.
+2. Ele acha A, B, D. **Não** é o mais barato:
+
+| Caminho | Trechos | Gasto real | Com 4 a mais por trecho |
+|---|:-:|:-:|:-:|
+| A, B, D | 2 | 5 | **13** |
+| A, C, B, D | 3 | **4** | 16 |
+
+3. `4 R 5 Q`. As entradas (6, Q) e (9, R) são ignoradas.
+
+Somar uma constante castiga quem tem mais trechos, como na chuva da aula passada. **Não conserta** pesos negativos.
+
+::: {.notes}
+Os pesos viram A–B 6, A–C 9, C–B 0 e B–D 7. O caminho de três trechos pagou 4 a mais três vezes, e o de dois, só duas. É o conserto que mais gente propõe, e vale a pena derrubá-lo com a tabela.
+:::
+
+## Previsão: no simulador
+
+1. [Faça uma busca com o heap, com perguntas](../../simuladores/dijkstra.html?etapa=heap&grafo=sorteado&semente=3&previsao=passo). Que entrada sai? Ela vale? Quais entram?
+2. Use **Sortear outro** até acertar uma busca inteira, com pelo menos uma entrada velha.
+3. Rode o [grafo com peso negativo](../../simuladores/dijkstra.html?etapa=heap&grafo=negativo&origem=A&previsao=nao). Compare a distância de D com o custo do caminho até ela.
+
+::: {.notes}
+Em duplas: um cuida do heap, e o outro, da tabela. O erro comum é estranhar a entrada velha e querer apagá-la. No item 3, a distância é 5, e o caminho, A, C, B, D, custa 4.
+:::
+
+## Implementação: com o `heapq` {.codigo-compacto}
+
+```python
+def dijkstra(grafo, origem):
+    distancia = {origem: 0}
+    anterior = {origem: None}
+    fechados = set()
+    heap = [(0, origem)]
+    while heap:
+        _, u = heapq.heappop(heap)
+        if u in fechados:
+            continue
+        fechados.add(u)
+        for v, peso in grafo[u].items():
+            novo = distancia[u] + peso
+            if v not in distancia or novo < distancia[v]:
+                distancia[v] = novo
+                anterior[v] = u
+                heapq.heappush(heap, (novo, v))
+    return distancia, anterior
+```
+
+Compare com `dijkstra_simples`. O que mudou? Onde a entrada velha é ignorada?
+
+::: {.notes}
+Só mudou o modo de achar o próximo u: saíram a lista de abertos e o min, e entraram o heap, o continue e o heappush. O relaxamento é o mesmo. A entrada velha é ignorada no if seguido de continue. O primeiro valor da tupla não é usado depois de sair, e por isso se chama _. Se os vértices não puderem ser comparados entre si, ponha um contador no meio da tupla, como na aula 17.
+:::
+
+## Implementação: dois detalhes
+
+**1. O que acontece se a tupla for `(v, novo)`?**
+
+::: {.fragment}
+O heap compara o primeiro valor. Sairia o vértice primeiro em **ordem alfabética**, e não o mais próximo.
+:::
+
+**2. E se o `heappush` ficar fora do `if`?**
+
+::: {.fragment}
+Uma conta que não melhora nada também geraria uma entrada. O heap se encheria de entradas inúteis.
+:::
+
+Muitos programas dispensam `fechados` e ignoram a entrada cuja distância é **maior** que a anotada:
+
+```{.python code-line-numbers="false"}
+        d, u = heapq.heappop(heap)
+        if d > distancia[u]:
+            continue
+```
+
+Com pesos não negativos, as duas formas dão a mesma resposta.
+
+::: {.notes}
+Peça a resposta antes de cada clique. No item 2, a entrada (novo, v) com uma conta pior seria ignorada, mas ocuparia memória e tempo. A outra forma é a mais comum na internet; o livro usa o conjunto porque ele é a coluna de marcas do papel. No PDF, as respostas já estão visíveis.
+:::
+
+## O erro silencioso
+
+```{.python code-line-numbers="false"}
+gastos = criar_grafo([("A", "B", 2), ("A", "C", 5), ("B", "D", 3),
+                      ("C", "B", -4)], dirigido=True)
+distancia, anterior = dijkstra(gastos, "A")
+caminho = recuperar_caminho(anterior, "D")
+print(distancia["D"], caminho, custo(gastos, caminho))
+# 5 ['A', 'C', 'B', 'D'] 4
+```
+
+A função diz que D está a 5 e devolve um caminho que custa 4. Em um grafo grande, quem perceberia?
+
+Se os pesos vêm de um arquivo, **confira antes**:
+
+```{.python code-line-numbers="false"}
+def tem_peso_negativo(grafo):
+    return any(peso < 0 for vizinhos in grafo.values()
+               for peso in vizinhos.values())
+```
+
+::: {.notes}
+A conferência custa O(n + m), menos do que a própria busca. A função dijkstra não recusa o grafo, de propósito: o aluno vê o erro e o motivo da aula 28.
+:::
+
+## No laboratório
+
+1. Programe `dijkstra`. Compare com `dijkstra_simples` em grafos sorteados e, com todos os pesos 1, com `busca_em_largura`.
+2. Escreva `mais_barato`, que recebe também o destino e **para assim que puder**. Em que linha é seguro parar?
+3. Um colega usou o heap, mas marcou **na entrada**. Teste o `apressado`, do livro, a partir de A. Que distâncias saem erradas?
+4. Com **uma** só busca, ache o depósito a menos minutos de cada loja.
+5. **Desafio:** um **passe** corta pela metade o tempo de um só trecho, à escolha do motorista. Não mude `dijkstra`: mude o **grafo**.
+
+::: {.notes}
+Item 1: etapa 5 da parte 2. Item 2: exercício 2; quando o destino sai do heap pela primeira vez. Item 3: exercício 3; B sai com 7, D com 13 e F com 18, e a função só acerta sempre com pesos iguais ou em uma árvore. Item 4: exercício 4, deposito_mais_rapido; todos os depósitos começam no heap, com distância 0. Item 5: exercício 6, com_passe; cada vértice vira um par, com a loja e se o passe já foi usado, e de A até F são 13 minutos.
+:::
+
+## Quanto custa
+
+- O heap recebe até **m + 1** entradas. Cada uma entra e sai uma vez, em O(log n).
+- Relaxar continua O(n + m), somando tudo.
+
+| | `dijkstra_simples` | `dijkstra` |
+|---|:-:|:-:|
+| Tempo | O(n²) | **O((n + m) log n)** |
+| Grafo esparso, com m perto de n | O(n²) | **O(n log n)** |
+| Grafo denso, com m perto de n² | **O(n²)** | O(n² log n) |
+| Memória extra | O(n) | O(n + m) |
+
+Por que O(log n), se o heap pode ter m + 1 entradas?
+
+::: {.notes}
+Como m não passa de n², log m não passa de 2 log n, e a constante some. Os tempos são em média, por causa dos dicionários. No pior caso, a versão simples ganha em grafos densos. A memória extra do heap são as entradas velhas.
+:::
+
+## Na prática: uma cidade
+
+São 100 ruas em cada sentido, com 1 a 9 minutos por quarteirão. De um canto ao canto oposto:
+
+| Busca | Quarteirões | Minutos |
+|---|:-:|:-:|
+| Em largura | **198** | 947 |
+| Dijkstra | 200 | **531** |
+
+E o trabalho de cada versão? A rede densa tem mil vértices, todos vizinhos de todos:
+
+| Rede | Entradas no heap | Ignoradas | Percorridas na versão simples |
+|---|--:|--:|--:|
+| Cidade | 12 471 | 2471 | 51 137 888 |
+| Densa | 6409 | 5409 | 999 001 |
+
+Por que, na rede densa, a vantagem do heap quase some?
+
+::: {.notes}
+Com dois quarteirões a mais, o tempo cai quase pela metade. Na rede densa, as duas versões precisam olhar os vizinhos de todos, que somam 999 mil, e procurar o menor custa outro tanto na versão simples. Programas de rotas usam variações do Dijkstra que não exploram o mapa inteiro; a mais conhecida é o A*. As medidas são da etapa 5 do livro, com a semente 1.
+:::
+
+## Resumo
+
+- Com o heap, uma melhora insere uma entrada **nova**. A velha fica lá e é **ignorada na saída**.
+- O tempo é O((n + m) log n), em média. Sem o heap, é O(n²).
+- Com pesos negativos, a resposta pode sair errada, **sem aviso**. Somar uma constante não conserta.
+
+| Situação | O que usar |
+|---|---|
+| Menor número de arestas, ou pesos iguais | busca em largura |
+| Menor soma, sem pesos negativos | `dijkstra` |
+| Há pesos negativos | o algoritmo da próxima aula: **Bellman-Ford** |
+
+**Para estudar:** [seção 6.1 do livro](../../livro/6-1-dijkstra.qmd), parte 2.

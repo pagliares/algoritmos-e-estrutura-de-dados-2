@@ -1,0 +1,352 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 30 · Árvore geradora mínima II"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Árvore geradora mínima II {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 30
+:::
+
+::: {.secao-livro}
+Livro · seção 6.3
+:::
+
+## Roteiro da aula
+
+- E se não der para ligar todos?
+- Prim: uma só árvore, que cresce a partir de um vértice
+- Quase o Dijkstra: só muda o número
+- Kruskal e Prim em Python
+- Laboratório: a hora de parar, obras já prontas e um mapa de produtos
+- Árvore geradora mínima para **agrupar** clientes
+
+::: {.notes}
+Sugestão de tempo: floresta, Prim e comparações, 25 min; previsão no papel e no simulador, 20 min; implementação, 15 min; laboratório, 20 min; custo, cidade, agrupamento e resumo, 20 min. Os itens 4 e 5 do laboratório podem ir para casa.
+:::
+
+## E se não der para ligar todos?
+
+Na rede de lojas, dos **minutos**, G não tem ligações. O Kruskal aceitou cinco arestas, e a lista acabou:
+
+B–C 2, A–C 3, D–E 4, D–F 5 e B–D 6, com soma 20.
+
+O resultado é a árvore geradora mínima de **cada componente**. O conjunto delas é a **floresta geradora mínima**.
+
+- Com n vértices e c componentes, quantas arestas ela tem?
+- Como saber, só contando, se o grafo é conexo?
+
+::: {.fragment}
+São **n − c** arestas. O grafo é conexo quando há **n − 1**.
+:::
+
+::: {.notes}
+Aqui, 7 − 2 = 5. Retome com a turma a pergunta que o algoritmo faz a cada aresta: as duas pontas estão no mesmo grupo? Os conjuntos disjuntos da aula passada respondem. No PDF, a resposta já está visível.
+:::
+
+## Outra ordem para a mesma ideia
+
+Kruskal faz crescer **vários** pedaços ao mesmo tempo. O **algoritmo de Prim** faz crescer **um só**:
+
+> Faça um contorno em volta dos vértices que já estão na árvore. Entre as arestas que o atravessam, pegue a **mais leve**. O vértice do lado de fora entra na árvore.
+
+| | Kruskal | Prim |
+|---|---|---|
+| Começa com | todos os vértices separados | um vértice qualquer |
+| A cada passo | a aresta mais leve **do grafo** | a mais leve que **sai da árvore** |
+| O que recusa | a que fecha um ciclo | nem olha quem já está dentro |
+
+Por que já sabemos que ele está certo?
+
+::: {.notes}
+É a regra do contorno da aula 29, com o contorno sempre em volta da árvore. Robert Prim publicou o algoritmo em 1957. Vojtěch Jarník o tinha descoberto em 1930, e Dijkstra o publicou também, em 1959, no mesmo artigo dos caminhos mínimos.
+:::
+
+## Quase o Dijkstra
+
+Nos dois, os vértices **fechados** crescem a partir de uma origem, e um heap diz quem é o próximo. Muda o **número** de cada aberto:
+
+| | Dijkstra | Prim |
+|---|---|---|
+| O número de v | o custo do **caminho inteiro** até v | o peso da **aresta** que liga v à árvore |
+| Ao olhar a aresta de u para v | `distancia[u] + peso` | só `peso` |
+| A pergunta que responde | o caminho mais barato até cada um | a rede mais barata |
+| Muda com a origem? | sim | a soma, não |
+| Aceita peso negativo? | não | **sim** |
+
+Chamamos esse número de **ligação**. Por que o que já foi gasto até u não entra na conta?
+
+::: {.notes}
+Porque esse trecho já está pago: ele faz parte da rede. No Dijkstra, cada viagem paga o caminho todo de novo. No papel, a tabela é a mesma, com a coluna ligação no lugar de distância. Sai o de menor ligação e, em um empate, o de nome menor.
+:::
+
+## Visualização: Prim, a partir de A
+
+| Entra | Ligação | O que muda | Abertas depois |
+|:-:|:-:|---|---|
+| A | 0 | B recebe 5; C recebe 4 | B 5 (A), C 4 (A) |
+| C | 4 | B troca 5 por **2**; D recebe 8; E recebe 7 | B 2 (C), D 8 (C), E 7 (C) |
+| B | 2 | nada: D tem 8, melhor que 9 | D 8 (C), E 7 (C) |
+| E | 7 | D troca 8 por **3**; F recebe 7; G recebe 8 | D 3 (E), F 7 (E), G 8 (E) |
+| D | 3 | F troca 7 por **5** | F 5 (D), G 8 (E) |
+| F | 5 | nada: G tem 8, melhor que 10 | G 8 (E) |
+| G | 8 | nada | nenhuma |
+
+A soma é 0 + 4 + 2 + 7 + 3 + 5 + 8 = **29**.
+
+As ligações sobem e descem. Isso é um erro? Veja [no simulador](../../simuladores/arvore-geradora.html?etapa=prim&grafo=fibra&origem=A&previsao=nao).
+
+::: {.notes}
+Não. No Dijkstra, as distâncias nunca diminuíam de um fechamento para o seguinte, e isso servia de conferência. No Prim, essa conferência não vale. Construa a tabela no quadro, com o desenho da fibra ao lado.
+:::
+
+## Os mesmos trechos, em outra ordem
+
+![](../../livro/figuras/6-3-fibra.svg){.nostretch fig-alt="Grafo sem direção com sete lojas. Os trechos são A com B, 5; A com C, 4; B com C, 2; B com D, 9; C com D, 8; C com E, 7; D com E, 3; D com F, 5; E com F, 7; E com G, 8; e F com G, 10. Estão em destaque B com C, D com E, A com C, D com F, C com E e E com G, com a conta 2 + 3 + 4 + 5 + 7 + 8 = 29." width="58%" fig-align="center"}
+
+| Passo | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Kruskal | B–C 2 | D–E 3 | A–C 4 | D–F 5 | C–E 7 | E–G 8 |
+| Prim, a partir de A | A–C 4 | B–C 2 | C–E 7 | D–E 3 | D–F 5 | E–G 8 |
+
+Com pesos empatados, os dois sempre escolhem os mesmos trechos?
+
+::: {.notes}
+Não necessariamente: podem escolher árvores diferentes, de mesma soma. Se todos os pesos são diferentes, a resposta é única, e os dois concordam. Na fibra, há três pares de pesos iguais e, mesmo assim, uma só resposta: é o desafio do laboratório.
+:::
+
+## Previsão: Prim no papel
+
+1. Faça o Prim na fibra a partir de **G**. Em que ordem as lojas entram, e com que ligações?
+2. Na mesma execução, que lojas têm a ligação **trocada** por uma menor?
+3. Na árvore do Dijkstra a partir de A, o anterior de B é A. No Prim a partir de A, é C. Por quê?
+
+Os trechos: A–B 5, A–C 4, B–C 2, B–D 9, C–D 8, C–E 7, D–E 3, D–F 5, E–F 7, E–G 8 e F–G 10.
+
+::: {.notes}
+O erro comum é somar o que já foi gasto, como no Dijkstra.
+:::
+
+## Conferindo: Prim no papel
+
+1. A ordem é **G, E, D, F, C, B, A**, e a soma também é 29:
+
+| Loja | G | E | D | F | C | B | A |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Ligação | 0 | 8 | 3 | 5 | 7 | 2 | 4 |
+| Anterior | – | G | E | D | E | C | C |
+
+2. **F e B.** F recebe 10 por G, troca por 7, por E, e depois por 5, por D. B recebe 9 por D e troca por 2, por C.
+3. Para o **Dijkstra**, chegar a B por C custa 4 + 2 = 6, pior que os 5 do trecho direto. Para o **Prim**, A–C já está contratado, e ligar B por C custa só **2**.
+
+::: {.notes}
+São os mesmos seis trechos da execução a partir de A. A origem muda a ordem, e não a soma.
+:::
+
+## Previsão: contas e um descuido
+
+1. Um grafo tem 10 vértices e 3 componentes. Quantas arestas o Kruskal aceita? Quantos vértices o Prim alcança, no máximo?
+2. No Dijkstra, olhar de novo um vizinho já fechado era inofensivo. Suponha que o Prim a partir de A também olhe os fechados. O que acontece com **C** quando **B** entra na árvore?
+3. O custo do Kruskal tem duas partes: **ordenar** as arestas e fazer as **uniões**. Qual das duas domina?
+
+::: {.notes}
+Para o item 2, volte à tabela do Prim: C entrou com ligação 4, por A, e a aresta de B até C pesa 2.
+:::
+
+## Conferindo: contas e um descuido
+
+1. O Kruskal aceita **7**. O Prim alcança no máximo **8** vértices: os outros dois componentes têm pelo menos um cada.
+2. C trocaria a ligação 4 por **2**, com anterior B. Mas o anterior de B é C:
+
+| | Certo | Com o descuido |
+|---|:-:|:-:|
+| Anterior de B | C | C |
+| Anterior de C | A | **B** |
+
+Os dois apontam um para o outro, e a ligação com A **se perde**.
+
+3. **Nenhuma.** As duas são O(m log n).
+
+::: {.notes}
+Item 2: a soma daria menos que 29, o que já denuncia o erro, porque 29 é a menor possível. Item 3: se as arestas já viessem em ordem, sobrariam só as uniões.
+:::
+
+## Previsão: no simulador
+
+1. [Faça o Prim em um grafo sorteado, com perguntas](../../simuladores/arvore-geradora.html?etapa=prim&grafo=sorteado&semente=8&previsao=passo). Quem entra? Que ligações são anotadas?
+2. Use **Sortear outro** até acertar uma execução inteira.
+3. Troque a etapa para **Kruskal**, no mesmo grafo. As somas são iguais? E os trechos?
+
+::: {.notes}
+Em duplas: um faz o Prim, e o outro, o Kruskal, no papel, e comparam as somas. O erro comum é somar desde a origem, como no Dijkstra.
+:::
+
+## Implementação: Kruskal
+
+```python
+def kruskal(grafo):
+    conjuntos = ConjuntosDisjuntos(grafo)
+    arvore = []
+    arestas = sorted(listar_arestas(grafo),
+                     key=lambda a: (a[2], a[0], a[1]))
+    for u, v, peso in arestas:
+        if conjuntos.unir(u, v):
+            arvore.append((u, v, peso))
+    return arvore
+
+def soma_dos_pesos(arestas):
+    return sum(peso for _, _, peso in arestas)
+```
+
+- O que a chave da ordenação compara?
+- Onde está a **recusa**?
+- O laço não para em n − 1 aceites. O resultado fica errado?
+
+::: {.notes}
+Compara o peso e, só no empate, os nomes: é a regra do papel. A recusa é o False de unir, que não entra no if. O resultado é o mesmo, porque as arestas que sobram são todas recusadas; a parada é o item 2 do laboratório. listar_arestas é do exercício 2 da seção 5.1 e dá cada aresta uma só vez.
+:::
+
+## Implementação: árvore ou floresta?
+
+```{.python code-line-numbers="false"}
+orcamentos = [("A", "B", 5), ("A", "C", 4), ("B", "C", 2), ("B", "D", 9),
+              ("C", "D", 8), ("C", "E", 7), ("D", "E", 3), ("D", "F", 5),
+              ("E", "F", 7), ("E", "G", 8), ("F", "G", 10)]
+fibra = criar_grafo(orcamentos, vertices="ABCDEFG")
+for grafo in [fibra, lojas]:
+    resposta = kruskal(grafo)
+    print(soma_dos_pesos(resposta), len(resposta) == len(grafo) - 1)
+```
+
+O que é impresso?
+
+::: {.fragment}
+`29 True` e `20 False`. A função devolve a **floresta**, e não `None`. Se o problema exige ligar todos, **teste** o tamanho.
+:::
+
+A resposta é uma lista de arestas. Como transformá-la em um grafo?
+
+::: {.notes}
+Com criar_grafo(resposta, vertices=grafo): é o formato que a função recebe. O parâmetro vertices não pode faltar, ou G sumiria da floresta. Kruskal e Prim só servem a grafos sem direção: com mão única, estar no mesmo grupo não garante ida e volta. No PDF, a resposta já está visível.
+:::
+
+## Implementação: Prim {.codigo-compacto}
+
+```python
+def prim(grafo, origem):
+    ligacao = {origem: 0}
+    anterior = {origem: None}
+    fechados = set()
+    heap = [(0, origem)]
+    while heap:
+        _, u = heapq.heappop(heap)
+        if u in fechados:
+            continue
+        fechados.add(u)
+        for v, peso in grafo[u].items():
+            if v in fechados:
+                continue
+            if v not in ligacao or peso < ligacao[v]:
+                ligacao[v] = peso
+                anterior[v] = u
+                heapq.heappush(heap, (peso, v))
+    return ligacao, anterior
+```
+
+Que linhas são diferentes das de `dijkstra`? Por que o teste dos fechados agora é **obrigatório**?
+
+::: {.notes}
+São duas mudanças, fora o nome do dicionário: peso no lugar de distancia[u] + peso, e o teste dos fechados. A aresta que trouxe v pode ser mais pesada que outra, que leva de volta a ele: é o descuido do item 2 da previsão. A soma da árvore é sum(ligacao.values()). prim só alcança o componente da origem.
+:::
+
+## No laboratório
+
+1. Programe `kruskal` e `prim`. Em grafos conexos, as somas precisam ser iguais. Por que não comparar as arestas?
+2. Faça o `kruskal` parar com a árvore completa. Na fibra, quantas arestas ele examina?
+3. Os trechos **B–D** e **F–G** já existem e não custam nada. Escreva `completar(grafo, prontas)`, que devolve só o que falta contratar.
+4. Ligue os produtos do livro com o menor número de linhas e a **maior** soma de semelhanças, sem mudar `kruskal`.
+5. **Desafio:** escreva `tem_outra(grafo)`, que diz se há **mais de uma** árvore geradora mínima.
+
+::: {.notes}
+Item 1: etapa 5 da parte 2; com empates, as árvores podem ser diferentes. Item 2: exercício 2, kruskal_que_para; 9 de 11 na fibra. Item 3: exercício 4; una antes as pontas dos prontos; faltam B–C, D–E, A–C e D–F, com soma 14. Item 4: exercício 5; troque o sinal dos pesos, e a soma é 3,0. Item 5: exercício 6; rode de novo sem cada aresta da árvore; na fibra, não há outra.
+:::
+
+## Quanto custa
+
+| | `kruskal` | `prim` |
+|---|---|---|
+| Parte de | uma lista de arestas | um vértice |
+| Estrutura de apoio | conjuntos disjuntos | heap |
+| Tempo | O(n + m log n) | O((n + m) log n) |
+| Grafo não conexo | dá a floresta | só o componente da origem |
+| Fica melhor quando | os dados já são uma lista, ou já vêm em ordem | o grafo já está pronto, com muitas arestas |
+
+- **Kruskal:** ordenar custa O(m log m), que é O(m log n). As m uniões custam O(log n) cada uma.
+- **Prim:** é o custo do Dijkstra.
+
+Em um grafo conexo, os dois são **O(m log n)**, em média.
+
+::: {.notes}
+Como m não passa de n², log m não passa de 2 log n. Em um grafo conexo, m é pelo menos n − 1, e o n some nas duas contas.
+:::
+
+## Na prática: a rede de uma cidade
+
+A cidade tem 10 mil cruzamentos. O peso é o custo de instalar cabos em cada quarteirão:
+
+| Rede | Quarteirões | Soma | De um canto ao outro |
+|---|--:|--:|--:|
+| Todos os quarteirões | 19 800 | 99 197 | 531 |
+| Árvore geradora mínima | 9999 | **29 611** | 1290 |
+| Árvore do Dijkstra, a partir do canto | 9999 | 39 158 | **531** |
+
+- Que rede você contrataria?
+- O que acontece com a rede mínima se **um** trecho romper?
+
+::: {.notes}
+Depende do que importa: a mínima custa cerca de três quartos da do Dijkstra, e o trajeto entre os cantos custa mais que o dobro. Se um só trecho romper, qualquer árvore se divide em duas. Redes reais costumam partir da árvore mínima e acrescentar alguns trechos. As medidas são da etapa 5 do livro, com a semente 1.
+:::
+
+## Na prática: agrupar clientes {.figura-justa}
+
+![](../../livro/figuras/6-3-grupos.svg){.nostretch fig-alt="Gráfico de dispersão com 45 pontos em três nuvens, ligados pela árvore geradora mínima. O eixo horizontal é visitas por mês, e o vertical é gasto médio. Duas arestas longas, tracejadas, ligam as nuvens." width="44%" fig-align="center"}
+
+O peso é a **distância**. Kruskal liga primeiro os mais parecidos.
+
+> Para ter **k** grupos, descarte as **k − 1** últimas aceitas.
+
+O que um só cliente muito diferente dos outros causaria?
+
+::: {.notes}
+Ele poderia virar um grupo inteiro. E uma trilha de pontos entre dois grupos os uniria. É o agrupamento por ligação simples, pronto na biblioteca SciPy. Com n pontos, são cerca de n²/2 arestas, o que limita o tamanho dos dados. A função agrupar, da etapa 5 do livro, tem poucas linhas e recupera os três grupos de 15 clientes.
+:::
+
+## Resumo
+
+- Se o grafo não é conexo, o Kruskal dá a **floresta**, com menos de n − 1 arestas.
+- O **Prim** é o Dijkstra com `peso` no lugar de `distancia[u] + peso`, sem olhar os fechados.
+- Os dois dão a mesma **soma** em um grafo conexo, e só servem **sem direção**.
+
+| Pergunta | O que usar |
+|---|---|
+| Ligar todos, com a menor soma | `kruskal` ou `prim` |
+| Ir de um a outro, com o menor custo | `dijkstra` |
+
+Na próxima aula: escolher o algoritmo, com **dados reais**.
+
+**Para estudar:** [seção 6.3 do livro](../../livro/6-3-arvore-geradora-minima.qmd), parte 2.

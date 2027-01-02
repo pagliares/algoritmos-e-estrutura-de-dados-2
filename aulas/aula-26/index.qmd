@@ -13,7 +13,7 @@ Caminho de menor custo; relaxamento; execução no papel.
 
 - Livro: [seção 6.1, Algoritmo de Dijkstra](../../livro/6-1-dijkstra.qmd)
 - [Simulador do algoritmo de Dijkstra, com a tabela](../../simuladores/dijkstra.html?etapa=tabela)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-26-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas

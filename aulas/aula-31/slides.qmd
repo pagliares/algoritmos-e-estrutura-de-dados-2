@@ -1,0 +1,376 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 31 · Grafos na prática"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Grafos na prática {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 31
+:::
+
+::: {.secao-livro}
+Livro · seção 6.4
+:::
+
+## Roteiro da aula
+
+- O problema chega sem etiqueta: que algoritmo usar?
+- Todos os pares de uma vez: o algoritmo de Floyd-Warshall
+- As rotas aéreas do Brasil, com os defeitos que os dados trazem
+- Laboratório: Rio Branco a Fernando de Noronha, e onde fazer a reunião
+- A biblioteca pronta, e o fim da unidade
+
+::: {.notes}
+Sugestão de tempo: problema e escolha do algoritmo, 20 min; Floyd-Warshall, com a previsão, 30 min; implementação, 5 min; dados reais, 15 min; laboratório, 20 min; biblioteca, custo e fim da unidade, 10 min. O laboratório lê os dados pela internet: se ela puder faltar, leve os dois arquivos CSV, que estão na página da aula. Os itens 4 e 5 podem ir para casa.
+:::
+
+## A 129 km, e a oito voos {.figura-justa}
+
+![](../../livro/figuras/6-4-mapa.svg){.nostretch fig-alt="Mapa com 122 pontos, um por aeroporto, ligados por linhas finas. Os pontos maiores têm mais ligações: Campinas, Guarulhos, Brasília e Confins. Uma linha grossa sai de Santana do Araguaia, passa por Conceição do Araguaia, Redenção e Marabá, desce até Brasília e volta ao norte por Minaçu, Gurupi e São Félix do Araguaia, até Santa Terezinha." width="48%" fig-align="center"}
+
+De Santana do Araguaia (PA) a Santa Terezinha (MT), em 2014, eram **oito voos**. Como descobrir isso em uma lista de rotas?
+
+::: {.notes}
+Com as distâncias entre todos os pares, que são o algoritmo novo de hoje. Nenhum outro par de aeroportos do país exigia tantos voos. Os dados são de junho de 2014. O trajeto tem 2510 km e passa por Brasília. A conta supõe que toda rota tem volta; daqui a pouco, vemos por que foi preciso supor isso.
+:::
+
+## Antes do algoritmo, o grafo
+
+Um arquivo de dados não diz qual é o grafo. Quem decide é você:
+
+1. O que é um **vértice**?
+2. O que é uma **aresta**?
+3. Ela tem **direção**?
+4. Ela tem **peso**? O que ele mede? Pode ser negativo?
+
+A mesma lista de voos pode ser um grafo **sem pesos**, para contar conexões, ou **com quilômetros**, para estimar o combustível.
+
+O que acontece no programa se a escolha for errada?
+
+::: {.notes}
+Nenhum erro: ele responde, com toda a segurança, a outra pergunta. Por isso, escreva as quatro respostas antes de programar. Vale também para o projeto final.
+:::
+
+## Da pergunta ao algoritmo {.figura-justa}
+
+![](../../livro/figuras/6-4-escolha.svg){.nostretch fig-alt="Diagrama com perguntas à esquerda e algoritmos à direita. Em que ordem fazer as tarefas: ordem_topologica. Quem está ligado a quem: componentes, sem direção, ou componentes_fortes, com direção. Como ligar todos gastando menos: kruskal ou prim. Qual é o melhor caminho a partir de uma origem: busca_em_largura, se só o número de arestas importa; dijkstra, com pesos e nenhum negativo; bellman_ford, com pesos negativos. Quais são as distâncias entre todos os pares: floyd_warshall." width="68%" fig-align="center"}
+
+"Menos" o quê? Ligar **todos** ou ir de um a outro?
+
+::: {.notes}
+Menos arestas é busca em largura; menor soma é um dos três algoritmos de caminho com pesos. Ligar todos e pagar pela rede é árvore geradora. Cuidado: nem toda pergunta está na figura. O menor trajeto que visita todas as cidades e volta ao começo é o problema do caixeiro-viajante, e ninguém conhece um algoritmo que dê sempre a melhor resposta em tempo razoável.
+:::
+
+## Previsão: que algoritmo usar?
+
+1. Ligar 40 prédios com cabos, com o menor comprimento total.
+2. Levar um robô pelo armazém até a doca, com o menor número de passos.
+3. Recalcular uma planilha em que fórmulas usam outras células.
+4. Achar a rota mais barata, com pedágios e com um trecho em que o motorista **recebe** por uma entrega.
+5. Achar, em uma rede social, os grupos em que uma mensagem de qualquer um chega a todos, se cada um só repassa a quem segue.
+6. Abrir um depósito no bairro com a menor **média** de minutos até todos os outros.
+
+::: {.notes}
+Em duplas, com uma frase de justificativa para cada um. Peça que digam antes o que são os vértices e as arestas.
+:::
+
+## Conferindo: que algoritmo usar?
+
+| Situação | Algoritmo | A palavra que decide |
+|---|---|---|
+| 1. Cabos | `kruskal` ou `prim` | ligar **todos** |
+| 2. Robô | `busca_em_largura` | número de **passos** |
+| 3. Planilha | `ordem_topologica` | uma célula **depende** de outra |
+| 4. Entrega | `bellman_ford` | **recebe**: peso negativo |
+| 5. Mensagens | `componentes_fortes` | **todos a todos**, com direção |
+| 6. Depósito | `floyd_warshall` | **todos** os pares |
+
+Na situação 6, o que fazer com a matriz pronta?
+
+::: {.notes}
+Calcular a média de cada linha e ficar com a menor. No item 4, o grafo precisa ser dirigido: sem direção, um peso negativo já é um ciclo negativo.
+:::
+
+## Liberar um intermediário por vez {.figura-justa}
+
+![](../../livro/figuras/6-4-intermediario.svg){.nostretch fig-alt="Três vértices, i, k e j. Uma seta direta de i para j tem o rótulo d[i][j]. Outras duas, de i para k e de k para j, têm os rótulos d[i][k] e d[k][j]." width="38%" fig-align="center"}
+
+No começo, a **matriz** só conhece as arestas. **Vale a pena passar por k?**
+
+> Libere os vértices como intermediários, **um por vez**. Para cada k, teste todos os pares (i, j): se d[i][k] + d[k][j] é menor que d[i][j], troque.
+
+É o **relaxamento**, com um caminho no lugar da aresta.
+
+::: {.notes}
+Por que uma passada por vértice basta? Depois de liberar A e B, a matriz tem o melhor caminho que só usa A e B no meio. Ao liberar C, o melhor caminho novo ou não passa por C, e já está na matriz, ou passa uma vez, e é a soma de dois que também já estão. Robert Floyd o publicou em 1962, a partir de um resultado de Stephen Warshall, do mesmo ano.
+:::
+
+## No papel, passo a passo
+
+1. Escreva a matriz de pesos, com **0 na diagonal** e vazio onde não há aresta.
+2. Libere os vértices em **ordem alfabética**. Para cada k, destaque a **linha** e a **coluna** de k.
+3. Só podem mudar os pares formados por **um da coluna**, que chega a k, e **um da linha**, aonde se vai a partir de k.
+4. Some os dois números destacados. Se a posição está vazia, ou se a soma é menor, escreva a soma.
+5. Número **negativo na diagonal**: pare, há um ciclo negativo.
+
+Por que um número negativo na diagonal denuncia o ciclo?
+
+::: {.notes}
+A distância de um vértice até ele mesmo começa em 0. Um número negativo ali é uma volta que dá lucro. A linha e a coluna destacadas não mudam na rodada, e por isso a ordem em que se testam os pares não importa.
+:::
+
+## Visualização: uma rodada por vértice
+
+O grafo dos fretes, da aula 28:
+
+| de \\ para | A | B | C | D | E |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| **A** | 0 | | 7 | 8 | |
+| **B** | | 0 | | | 2 |
+| **C** | | −4 | 0 | | 5 |
+| **D** | | | −2 | 0 | 5 |
+| **E** | | | | | 0 |
+
+| Libera | Chega a k | Vai de k | O que muda |
+|:-:|:--:|:--:|--------|
+| A | ninguém | C, D | nada |
+| B | C | E | C→E: −4 + 2 = **−2** |
+| C | A, D | B, E | A→B: **3**; A→E: **5**; D→B: **−6**; D→E: **−4** |
+| D | A | B, C, E | A→B: **2**; A→C: **6**; A→E: **4** |
+
+O que muda ao liberar E? Veja [no simulador](../../simuladores/floyd-warshall.html?grafo=fretes&previsao=nao).
+
+::: {.notes}
+Nada: ninguém sai de E. A linha de A termina como 0, 2, 6, 8 e 4: é a resposta do Bellman-Ford a partir de A, e as outras linhas são as das outras origens. O caminho A, D, C, B, E foi montado de dentro para fora. A→E ficou em 5 e depois em 4: uma posição pode melhorar mais de uma vez.
+:::
+
+## Previsão: Floyd-Warshall
+
+1. Aplique o algoritmo às setas P→Q 3, P→S 10, Q→R 2, R→P 1 e R→S 4. Qual é a matriz final?
+2. Por que a linha de S termina como começou?
+3. A malha aérea tem 122 aeroportos. Quantas somas o algoritmo testa, no máximo?
+4. Com [um grafo sorteado, no simulador](../../simuladores/floyd-warshall.html?grafo=sorteado&semente=3&previsao=passo), diga quem chega ao vértice liberado e o que acontece com cada par. Use **Sortear outro** até acertar uma matriz inteira.
+
+::: {.notes}
+Itens 1 a 3 no papel, e depois o simulador, em duplas. Os erros comuns são trocar a linha pela coluna e somar só uma das partes.
+:::
+
+## Conferindo: Floyd-Warshall
+
+1. O 10 de P→S só melhora quando **R** é liberado: 5 + 4 = 9.
+
+| de \\ para | P | Q | R | S |
+|:-:|:-:|:-:|:-:|:-:|
+| **P** | 0 | 3 | 5 | **9** |
+| **Q** | 3 | 0 | 2 | 6 |
+| **R** | 1 | 4 | 0 | 4 |
+| **S** | | | | 0 |
+
+2. **Nenhuma seta sai de S.** Ele não chega a nenhum k.
+3. 122³ = **1 815 848**.
+
+Confira a linha de P com outro algoritmo. Qual?
+
+::: {.notes}
+Com o Dijkstra a partir de P, porque não há pesos negativos: 0, 3, 5 e 9.
+:::
+
+## Implementação: Floyd-Warshall {.codigo-compacto}
+
+```python
+def floyd_warshall(grafo):
+    vertices, d = criar_matriz(grafo)
+    n = len(vertices)
+    for i in range(n):
+        d[i][i] = 0
+    for k in range(n):
+        for i in range(n):
+            if d[i][k] is None:
+                continue
+            for j in range(n):
+                if d[k][j] is None:
+                    continue
+                novo = d[i][k] + d[k][j]
+                if d[i][j] is None or novo < d[i][j]:
+                    d[i][j] = novo
+        if any(d[i][i] < 0 for i in range(n)):
+            return None
+    return vertices, d
+```
+
+Por que o laço de k precisa ser o **de fora**? O que a função devolve?
+
+::: {.notes}
+Cada k precisa testar todos os pares antes do próximo. Trocar a ordem é o erro mais comum, e o item 4 do laboratório mostra o estrago. Ela devolve a lista de vértices e a matriz, com None onde não há caminho, ou só None, se há um ciclo negativo em qualquer parte do grafo. criar_matriz é da aula 21.
+:::
+
+## Ler os dados reais {.codigo-compacto}
+
+```{.python code-line-numbers="false"}
+import csv
+import io
+from urllib.request import urlopen
+
+SITE = "https://pagliares.github.io/algoritmos-e-estrutura-de-dados-2/dados/"
+
+def ler_csv(nome):
+    with urlopen(SITE + nome) as resposta:
+        texto = io.TextIOWrapper(resposta, encoding="utf-8")
+        return list(csv.DictReader(texto))
+
+cidade = {a["sigla"]: a["cidade"] for a in ler_csv("aeroportos.csv")}
+rotas = [(r["origem"], r["destino"], int(r["km"]))
+         for r in ler_csv("rotas.csv")]
+print(len(cidade), len(rotas), rotas[:2])
+# 122 701 [('AAX', 'POJ', 111), ('AFL', 'CGB', 643)]
+```
+
+- Para que serve o `int`?
+- As rotas são de **junho de 2014**, do projeto OpenFlights. Servem para estudar, e não para planejar uma viagem.
+
+::: {.notes}
+Um arquivo CSV só tem textos. Sem o int, o primeiro relaxamento tentaria somar um número com um texto. Sem internet, baixe os arquivos e troque urlopen(SITE + nome) por open(nome, "rb"). A fonte parou de atualizar as rotas em 2014. Os dados estão sob a Open Database License: cite a fonte e mantenha a licença.
+:::
+
+## Conferir antes de usar
+
+```{.python code-line-numbers="false"}
+voos = criar_grafo(rotas, vertices=cidade, dirigido=True)
+print(len([(u, v) for u, v, _ in rotas if u not in voos[v]]))
+print(sorted(len(grupo) for grupo in componentes_fortes(voos)))
+# 29
+# [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 112]
+```
+
+- **29** rotas não têm a volta no arquivo.
+- **Dez** aeroportos ficam sozinhos. Quem pousasse em Breves moraria lá para sempre.
+
+Os dados estão errados? O que fazer?
+
+::: {.fragment}
+Não dá para saber. É preciso **decidir e escrever a decisão**: vamos supor que toda rota tem volta.
+
+```{.python code-line-numbers="false"}
+malha = criar_grafo(rotas, vertices=cidade)   # 365 ligações
+```
+:::
+
+::: {.notes}
+Um avião pequeno pode fazer uma sequência de escalas, e o arquivo pode ter registrado só um dos sentidos. Sem a conferência, as contas sairiam com vários None sem explicação. Foi componentes_fortes, da aula 25, que mostrou o problema. No PDF, a resposta já está visível.
+:::
+
+## O mesmo destino, duas viagens {.figura-justa}
+
+![](../../livro/figuras/6-4-duas-viagens.svg){.nostretch fig-alt="Mapa com dois trajetos entre Rio Branco e Fernando de Noronha. O contínuo passa por Brasília e Natal. O tracejado passa por Porto Velho, Manaus, Fortaleza e Natal." width="48%" fig-align="center"}
+
+| De Rio Branco a Fernando de Noronha | Voos | Quilômetros |
+|---|:-:|:-:|
+| `busca_em_largura` | **3** | 4424 |
+| `dijkstra`, com os quilômetros | 5 | **4412** |
+
+Duas conexões a mais por **12 km**! Qual algoritmo errou?
+
+::: {.notes}
+Nenhum: quem errou foi a pergunta. O peso precisa medir o que importa. Em vez de mudar o algoritmo, mude o peso: cada voo paga um fixo, que representa a espera e a conexão. É o item 2 do laboratório. Na aula 26, somar uma constante a cada trecho mudava a resposta, e isso era um defeito; aqui, é o que queremos.
+:::
+
+## No laboratório
+
+1. Programe `floyd_warshall` e confira com `bellman_ford`.
+2. Leia os dados e monte a `malha`. Com **300 km** a mais por voo, que viagem o Dijkstra escolhe de Rio Branco a Noronha? E de Foz do Iguaçu?
+3. Uma empresa tem gente em Manaus, Recife, Porto Alegre e Cuiabá. Que aeroporto tem a menor soma das distâncias até elas? Responda em voos e em quilômetros.
+4. Um colega pôs o laço de **k por dentro**. Que distâncias dos fretes saem erradas? E na malha, quantas são?
+5. **Desafio:** que rota nova, a partir de Brasília, mais reduz a soma dos voos entre todos os pares? Teste cada uma em O(n²).
+
+::: {.notes}
+As funções das aulas 21 a 30 precisam estar no arquivo. Item 1: etapas 4 e 5 da seção 6.4. Item 2: etapa 4, com_fixo; RBR, BSB, NAT, FEN, e de Foz (IGU) por VCP e REC, com 3455 km. O 300 é uma escolha nossa: diga qual foi, ao apresentar o resultado. Item 3: exercício 4, melhor_sede; Brasília, com 4 voos, empatada com outros quatro aeroportos, ou 6085 km. Para contar voos, todos os pesos viram 1. Item 4: exercício 2; A→B e A→E, e 3682 de 14 884. Item 5: exercício 6; Santa Terezinha.
+:::
+
+## O que a malha responde
+
+| Pergunta | Algoritmo | Resposta |
+|---|---|---|
+| Dá para ir e voltar de qualquer lugar? | `componentes_fortes` | no arquivo, não |
+| Que par fica mais longe, em voos? | `floyd_warshall` | Santana do Araguaia e Santa Terezinha: 8 |
+| De onde é mais fácil chegar a todos? | `floyd_warshall` | Campinas, em voos; Brasília, em km |
+| Que rotas bastam para ligar todos? | `kruskal` | 121 das 365, com 40 252 km |
+
+Campinas tem **50** rotas, e Manaus, **15**. Se um dos dois fechar, em qual caso mais aeroportos ficam separados do resto?
+
+::: {.fragment}
+**Manaus**: 10 aeroportos, contra 3. Guarulhos, com 41 rotas, não isola ninguém. Ter muitas rotas não é ser **insubstituível**.
+:::
+
+::: {.notes}
+A função isolados, da etapa 4 do livro, copia o grafo, remove o vértice e usa componentes. Na média de voos, Campinas ganha de Brasília por muito pouco, 1,82 contra 1,83. Quem voa para Guarulhos também voa para outro lugar; dez aeroportos da Amazônia dependem de Manaus. No PDF, a resposta já está visível.
+:::
+
+## A biblioteca pronta
+
+```{.python code-line-numbers="false"}
+import networkx as nx
+
+G = nx.Graph()
+G.add_nodes_from(malha)
+G.add_weighted_edges_from(listar_arestas(malha))
+print(nx.shortest_path(G, "RBR", "FEN"))
+print(nx.shortest_path(G, "RBR", "FEN", weight="weight"))
+# ['RBR', 'BSB', 'NAT', 'FEN']
+# ['RBR', 'PVH', 'MAO', 'FOR', 'NAT', 'FEN']
+```
+
+- `nx.Graph(malha)` **descarta os quilômetros**, sem aviso.
+- Sem `weight="weight"`, `shortest_path` conta **arestas**.
+
+Se a biblioteca faz tudo, para que aprender os algoritmos?
+
+::: {.notes}
+Para escolher o certo, montar o grafo e o peso, desconfiar de uma resposta estranha e saber se ele aguenta o tamanho dos dados. A NetworkX já vem no Colab; no computador, pip install networkx. A tabela com a função que corresponde a cada uma das nossas está na etapa 4 do livro.
+:::
+
+## Quanto custa
+
+O Floyd-Warshall custa **O(n³)**, sem depender de m, e O(n²) de memória. A alternativa é um `dijkstra` **por origem**: O(n(n + m) log n), em média.
+
+| Rede | n | m | Somas do Floyd-Warshall | Vizinhos olhados por n Dijkstras |
+|---|--:|--:|--:|--:|
+| Malha aérea | 122 | 365 | 1 815 848 | 89 060 |
+| Densa | 1000 | 499 500 | 1 bilhão | 999 milhões |
+| Cidade | 10 000 | 19 800 | **1 trilhão** | 396 milhões |
+
+Qual você usaria em cada rede?
+
+::: {.notes}
+Na malha, os dois terminam em menos de um segundo, e o código mais curto é uma boa escolha. Na densa, o número de contas é quase o mesmo, e o Floyd-Warshall não tem o custo do heap, que a última coluna não conta. Na cidade, ele é inviável: a 10 milhões de contas por segundo, mais de um dia. Sem pesos, use uma busca em largura por origem.
+:::
+
+## Fim da unidade 6
+
+- Antes do algoritmo, defina o **grafo**. O peso precisa medir **o que a pergunta quer**.
+- **Floyd-Warshall** libera um intermediário por vez, com o k por fora.
+- Dados reais têm defeitos. Confira, decida e **escreva** a decisão.
+
+| Caminhos mínimos | Quando usar | Tempo |
+|---|---|:-:|
+| `dijkstra` | uma origem, sem pesos negativos | O((n + m) log n) |
+| `bellman_ford` | uma origem, com pesos negativos | O(n · m) |
+| `floyd_warshall` | todos os pares | O(n³) |
+
+Na próxima aula: a **revisão para a Prova 2**, com as aulas 21 a 31.
+
+**Para estudar:** [seção 6.4 do livro](../../livro/6-4-grafos-na-pratica.qmd).
