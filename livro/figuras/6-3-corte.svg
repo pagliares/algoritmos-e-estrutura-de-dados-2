@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 350" width="860" height="350" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Os trechos que saem do grupo de A, B e C</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="350" rx="10" fill="#fcf6f8"/>
+<rect x="30" y="24" width="262" height="284" rx="16" fill="#fcf6f8" stroke="#20090f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<line x1="80" y1="165" x2="250" y2="75" stroke="#62575a" stroke-width="1" stroke-dasharray="4 5"/>
+<line x1="80" y1="165" x2="250" y2="255" stroke="#62182d" stroke-width="4"/>
+<circle cx="165.0" cy="210.0" r="14" fill="#fcf6f8"/>
+<text x="165.0" y="216.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">4</text>
+<line x1="250" y1="75" x2="250" y2="255" stroke="#62182d" stroke-width="4"/>
+<circle cx="250.0" cy="165.0" r="14" fill="#fcf6f8"/>
+<text x="250.0" y="171.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">2</text>
+<line x1="250" y1="75" x2="470" y2="75" stroke="#62182d" stroke-width="2.5"/>
+<circle cx="360.0" cy="75.0" r="14" fill="#fcf6f8"/>
+<text x="360.0" y="81.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">9</text>
+<line x1="250" y1="255" x2="470" y2="75" stroke="#62182d" stroke-width="2.5"/>
+<circle cx="360.0" cy="165.0" r="14" fill="#fcf6f8"/>
+<text x="360.0" y="171.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">8</text>
+<line x1="250" y1="255" x2="470" y2="255" stroke="#ffc857" stroke-width="12"/>
+<line x1="250" y1="255" x2="470" y2="255" stroke="#62182d" stroke-width="2.5"/>
+<circle cx="360.0" cy="255.0" r="14" fill="#fcf6f8"/>
+<text x="360.0" y="261.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">7</text>
+<line x1="470" y1="75" x2="470" y2="255" stroke="#62182d" stroke-width="4"/>
+<circle cx="470.0" cy="165.0" r="14" fill="#fcf6f8"/>
+<text x="470.0" y="171.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">3</text>
+<line x1="470" y1="75" x2="640" y2="165" stroke="#62182d" stroke-width="4"/>
+<circle cx="555.0" cy="120.0" r="14" fill="#fcf6f8"/>
+<text x="555.0" y="126.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">5</text>
+<line x1="470" y1="255" x2="640" y2="165" stroke="#62575a" stroke-width="1" stroke-dasharray="4 5"/>
+<line x1="470" y1="255" x2="760" y2="255" stroke="#62575a" stroke-width="1" stroke-dasharray="4 5"/>
+<line x1="640" y1="165" x2="760" y2="255" stroke="#62575a" stroke-width="1" stroke-dasharray="4 5"/>
+<circle cx="80" cy="165" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="80" y="171.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="250" cy="75" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="250" y="81.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="250" cy="255" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="250" y="261.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="470" cy="75" r="24" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="470" y="81.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="470" cy="255" r="24" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="470" y="261.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="640" cy="165" r="24" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="640" y="171.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="760" cy="255" r="24" fill="#ffffff" stroke="#20090f" stroke-width="1.5"/>
+<text x="760" y="261.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+<text x="46" y="48" font-size="14" fill="#62575a" text-anchor="start">um grupo</text>
+<text x="410" y="318" font-size="14" fill="#20090f" text-anchor="middle">o mais barato dos três</text>
+</svg>

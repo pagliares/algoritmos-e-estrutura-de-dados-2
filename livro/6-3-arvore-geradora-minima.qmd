@@ -1,14 +1,938 @@
 ---
 title: "6.3 Árvore geradora mínima"
 subtitle: "Capítulo 6 · Caminhos mínimos e árvores geradoras"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha as aulas [29](../aulas/aula-29/index.qmd) e [30](../aulas/aula-30/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha as aulas [29](../aulas/aula-29/index.qmd) e [30](../aulas/aula-30/index.qmd).
 
-## Temas previstos
+A rede de lojas vai ganhar fibra óptica própria, e agora a loja G também participa. A empresa de telefonia passou o orçamento de onze trechos, em milhares de reais. Cada loja precisa se comunicar com todas as outras, mas o sinal pode passar por lojas no meio do caminho. Que trechos contratar para gastar o **mínimo**?
 
-- O problema
-- Ideia de Kruskal
-- Conjuntos disjuntos
-- Implementação de Kruskal
-- Prim comparado com Dijkstra
+![Os onze trechos orçados, em milhares de reais. Em destaque, a escolha mais barata que liga todas as lojas.](figuras/6-3-fibra.svg){fig-alt="Grafo sem direção com sete lojas. Os trechos são A com B, 5; A com C, 4; B com C, 2; B com D, 9; C com D, 8; C com E, 7; D com E, 3; D com F, 5; E com F, 7; E com G, 8; e F com G, 10. Estão em destaque B com C, D com E, A com C, D com F, C com E e E com G, com a conta 2 + 3 + 4 + 5 + 7 + 8 = 29." width="100%"}
+
+Contratar tudo custaria 68 mil. Os seis trechos em destaque custam **29** e bastam.
+
+Esta pergunta não é a do [Dijkstra](6-1-dijkstra.qmd). Lá, queríamos o melhor caminho **a partir de uma origem**. Aqui, não há origem nem destino: queremos a menor soma da **rede inteira**. Um dos primeiros a resolver o problema foi Otakar Borůvka, em 1926, para planejar a rede elétrica da Morávia, na atual República Tcheca.
+
+A seção tem duas partes, uma para cada aula:
+
+- o **problema**, a ideia de **Kruskal**, para fazer no papel, e os **conjuntos disjuntos**, que dizem quem já está ligado a quem, na parte 1;
+- o algoritmo de **Kruskal** em Python e o de **Prim**, que é quase o Dijkstra, na parte 2.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 5.1](5-1-grafos.qmd), `criar_grafo` e `listar_arestas`, do exercício 2, que dá cada aresta uma só vez. Da [seção 5.3](5-3-busca-em-profundidade.qmd), o que são **componentes conexos**. Da [seção 2.3](2-3-custo-e-altura.qmd), que o custo de subir ou descer em uma árvore depende da altura. Da [seção 6.1](6-1-dijkstra.qmd), o Dijkstra com `heapq`, para a parte 2.
+:::
+
+## Parte 1 · O problema, a ideia de Kruskal e os conjuntos disjuntos
+
+### 1. O conceito
+
+#### Por que a resposta é uma árvore
+
+Suponha que alguém contrate A–B, A–C e B–C. Os três trechos formam um ciclo. Se tirarmos um deles, as três lojas continuam ligadas, pelos outros dois, e a conta fica menor. Logo, a escolha mais barata **não tem ciclos**.
+
+Um grafo sem direção que é conexo e não tem ciclos se chama **árvore**. É a mesma ideia do capítulo 1, mas sem uma raiz escolhida e sem esquerda e direita. Quando a árvore usa arestas de um grafo e alcança **todos** os vértices dele, ela é uma **árvore geradora**. A que tem a menor soma de pesos é a **árvore geradora mínima**.
+
+Conte as arestas. Sem nenhuma, são n lojas separadas, ou seja, n grupos. Cada aresta que liga dois grupos diferentes reduz o número de grupos em 1. Para chegar a um só grupo, são necessárias n − 1. Uma a mais fecharia um ciclo:
+
+> Toda árvore geradora de um grafo com n vértices tem exatamente **n − 1** arestas.
+
+Com sete lojas, são seis trechos. Qualquer solução tem seis. Só resta escolher **quais**.
+
+#### A ideia de Kruskal
+
+Joseph Kruskal publicou, em 1956, o algoritmo que muita gente inventaria sozinha:
+
+> Olhe as arestas da **mais leve** para a mais pesada. **Aceite** a aresta se ela liga dois grupos diferentes. **Recuse** se as duas pontas já estão no mesmo grupo, porque ela fecharia um ciclo.
+
+No começo, cada vértice é um grupo. A cada aceite, dois grupos viram um. Com n − 1 arestas aceitas, resta um só grupo, e podemos parar.
+
+O algoritmo é **guloso**: escolhe o que parece melhor agora e nunca volta atrás. Muitos problemas não podem ser resolvidos assim. Este pode, e vale a pena entender por quê.
+
+#### Por que a mais leve pode ser aceita?
+
+Pare o algoritmo depois dos quatro primeiros aceites. Há três grupos: {A, B, C}, {D, E, F} e {G}. Faça um contorno em volta do primeiro:
+
+![O grupo de A, B e C e os três trechos que saem dele. O mais barato é o de C a E.](figuras/6-3-corte.svg){fig-alt="O grafo das lojas com um contorno tracejado em volta de A, B e C. Três trechos atravessam o contorno: B com D, 9; C com D, 8; e C com E, 7, que está em destaque. Os trechos já aceitos, B com C, A com C, D com E e D com F, aparecem em linha grossa." width="100%"}
+
+Toda solução precisa atravessar o contorno em algum lugar, ou A, B e C ficariam isoladas. Só três trechos atravessam: B–D, C–D e C–E. O mais leve é C–E, com 7.
+
+Imagine que alguém apresente uma árvore geradora **sem** C–E. Acrescente C–E a ela. Como C e E já estavam ligadas por outro caminho, fecha-se um ciclo. Esse ciclo atravessa o contorno por C–E e precisa voltar por **outro** trecho, B–D ou C–D, que não é mais leve. Retire esse outro. A rede continua ligada, e a soma não aumentou.
+
+Essa **troca** pode ser feita em qualquer solução. Então sempre há uma solução mínima com C–E, e aceitar foi seguro. O mesmo argumento vale para cada aceite:
+
+> Em volta de qualquer grupo de vértices, a aresta **mais leve** que atravessa o contorno pode entrar na árvore geradora mínima.
+
+Quando Kruskal aceita uma aresta, ela é a mais leve que sai do grupo de uma das pontas. Se houvesse outra mais leve saindo dele, ela teria sido examinada antes, e aceita.
+
+O argumento não usa o sinal dos pesos. Aqui, pesos **negativos** não atrapalham.
+
+::: {.callout-note}
+## E os empates?
+No papel e no código, arestas de mesmo peso são examinadas em **ordem alfabética**. A–B vem antes de D–F, as duas com 5. Com outra ordem, a árvore pode ser outra, mas a soma é sempre a mesma: a troca acima vale para qualquer uma das empatadas.
+:::
+
+#### Quem já está ligado a quem?
+
+Para decidir, o algoritmo faz sempre a mesma pergunta: as duas pontas estão no mesmo grupo? No desenho, a resposta é visível. O programa precisa de uma estrutura de dados.
+
+`componentes`, da seção 5.3, acha os grupos, mas de um grafo pronto. Aqui, os grupos mudam a cada aceite, e refazer a busca para cada aresta sairia caro: O(n + m) por pergunta.
+
+A estrutura para isso se chama **conjuntos disjuntos**. Ela guarda uma coleção de grupos, em que cada elemento está em um só, e faz duas operações:
+
+- **achar o representante** de um elemento. O representante é um membro do grupo que responde por todos. Dois elementos estão no mesmo grupo quando têm o **mesmo representante**;
+- **unir** os grupos de dois elementos.
+
+Em inglês, ela é conhecida como *union-find*, ou *disjoint set union*.
+
+#### Cada grupo é uma árvore
+
+A ideia é guardar, para cada elemento, só um **pai**. O representante é a raiz, que não tem pai. Para achá-lo, suba de pai em pai. Para unir dois grupos, faça a raiz de um apontar para a raiz do outro: muda **um** ponteiro, seja qual for o tamanho dos grupos.
+
+![O pai de cada loja em três momentos do algoritmo de Kruskal. As raízes, em destaque, são os representantes.](figuras/6-3-conjuntos.svg){fig-alt="Três painéis. Depois de aceitar B com C e D com E, C aponta para B, E aponta para D, e A, F e G estão sozinhas. Depois de A com C e D com F, A e C apontam para B, e E e F apontam para D; G está sozinha. Depois de C com E e E com G, A, C, D e G apontam para B, e E e F apontam para D." width="100%"}
+
+Estas setas **não são** trechos de fibra. No último painel, D aponta para B, e o trecho B–D nem foi contratado. A árvore dos pais só serve para responder quem está com quem.
+
+Subir custa a altura. Se unirmos de qualquer jeito, a árvore pode virar uma fila, como na [seção 2.3](2-3-custo-e-altura.qmd). Uma regra simples evita isso:
+
+> Na união, a raiz do grupo **menor** passa a apontar para a raiz do grupo **maior**. Em um empate de tamanho, fica como representante a de nome menor, pela ordem alfabética.
+
+Isso se chama **união por tamanho**. Por que ela funciona? Um elemento só fica um nível mais fundo quando o grupo dele é o menor, ou empata. O grupo novo tem então pelo menos o **dobro** do tamanho do antigo. Um grupo só pode dobrar log₂ n vezes até chegar a n. Logo, a altura nunca passa de **log₂ n**: com um milhão de elementos, no máximo 19.
+
+#### No papel, passo a passo
+
+1. Liste as arestas da mais leve para a mais pesada. Em um empate, siga a ordem alfabética.
+2. Escreva os grupos, um para cada vértice: {A}, {B}, {C} e assim por diante.
+3. Pegue a próxima aresta da lista. Se as duas pontas estão em grupos **diferentes**, aceite a aresta e junte os dois grupos. Se estão no **mesmo**, recuse.
+4. Pare com n − 1 arestas aceitas. Se a lista acabar antes, o grafo não é conexo.
+5. Some os pesos das aceitas.
+
+Se a questão pedir o representante, sublinhe-o em cada grupo e aplique a regra da união por tamanho.
+
+### 2. Visualização
+
+#### Aresta por aresta
+
+::: {.content-visible when-format="html"}
+O simulador percorre os trechos da fibra, do mais barato ao mais caro. Use **Avançar**. O nome pequeno junto de cada loja é o do representante dela. Observe o que há em comum entre as pontas de cada trecho recusado:
+
+```{=html}
+<div class="sim" data-sim="arvore-geradora" data-etapa="kruskal" data-grafo="fibra" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+:::
+
+::: {.content-visible when-format="typst"}
+Para ver o desenho, a lista e os grupos mudarem juntos, abra o [simulador no site](../simuladores/arvore-geradora.html?etapa=kruskal&grafo=fibra&previsao=nao).
+:::
+
+Esta é a execução completa, com o representante de cada grupo em negrito:
+
+| Aresta | Peso | Decisão | Grupos depois |
+|:-:|:-:|---|---|
+| B–C | 2 | aceita | A · **B** C · D · E · F · G |
+| D–E | 3 | aceita | A · **B** C · **D** E · F · G |
+| A–C | 4 | aceita | A **B** C · **D** E · F · G |
+| A–B | 5 | **recusada** | os mesmos |
+| D–F | 5 | aceita | A **B** C · **D** E F · G |
+| C–E | 7 | aceita | A **B** C D E F · G |
+| E–F | 7 | **recusada** | os mesmos |
+| C–D | 8 | **recusada** | os mesmos |
+| E–G | 8 | aceita | A **B** C D E F G |
+
+: {tbl-colwidths="[14,12,22,52]"}
+
+São seis aceites, e paramos. B–D, com 9, e F–G, com 10, nem foram examinadas. A soma é 2 + 3 + 4 + 5 + 7 + 8 = **29**.
+
+- **As arestas aceitas não precisam se tocar.** Depois de B–C, o algoritmo foi para D–E, do outro lado do mapa. Os pedaços só se encontram no sexto passo.
+- **Uma aresta leve pode ser recusada.** A–B custa 5 e ficou de fora, enquanto E–G, com 8, entrou. G não tem opção melhor.
+- **No aceite de C–E**, os dois grupos tinham três lojas. O empate foi decidido pelo nome: fica B, e D passa a apontar para ele.
+
+#### Duas árvores, duas perguntas
+
+Os anteriores do Dijkstra também formam uma árvore que alcança todas as lojas. Esta é a comparação no mesmo grafo:
+
+![À esquerda, a árvore geradora mínima. À direita, a árvore dos caminhos mais baratos a partir de A.](figuras/6-3-duas-arvores.svg){fig-alt="Dois painéis com as sete lojas. À esquerda, em destaque, B com C, D com E, A com C, D com F, C com E e E com G, com soma 29. À direita, em destaque, A com B, A com C, C com E, C com D, D com F e E com G, com soma 37." width="100%"}
+
+| | Árvore geradora mínima | Árvore do Dijkstra a partir de A |
+|---|:-:|:-:|
+| Soma dos trechos | **29** | 37 |
+| Custo de A até B | 6 | **5** |
+| Custo de A até F | 19 | **17** |
+| Depende de uma origem? | não | sim |
+
+: {tbl-colwidths="[36,30,34]"}
+
+Cada uma é a melhor na sua pergunta. A primeira gasta menos com a **rede**. A segunda gasta menos em cada **viagem** que sai de A.
+
+### 3. Previsão do próximo passo
+
+#### Primeiro, no papel {#sec-anote-6-3a}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Use o algoritmo na rede `lojas`, dos **minutos**, da [seção 6.1](6-1-dijkstra.qmd). Que ligações são aceitas, em que ordem, e quanto somam? O que acontece com G?
+2. Um grafo conexo tem 50 vértices e 60 arestas. Quantas ficam **fora** da árvore geradora mínima?
+3. Um colega contrata os seis trechos mais baratos da fibra, sem conferir mais nada. Quais são? O que dá errado?
+4. Todos os trechos da fibra sobem mil reais. Os trechos escolhidos mudam? Compare com a questão 5 da parte 1 da seção 6.1.
+5. O trecho A–B entra em promoção e cai de 5 para 1. Qual é a nova árvore e quanto ela custa?
+6. Dois grupos têm as raízes K, com 4 elementos, e P, com 7. O algoritmo aceita uma aresta entre os dois. Quem aponta para quem? E se os dois tivessem 7?
+7. Um colega usa uma **etiqueta** por vértice, em vez de um pai. O que este programa imprime? Quanto custa cada união?
+
+```python
+grupo = {"P": 1, "Q": 2, "R": 3, "S": 4}
+for u, v in [("P", "Q"), ("R", "S"), ("Q", "P"), ("S", "Q")]:
+    velho, novo = grupo[v], grupo[u]
+    for x in grupo:
+        if grupo[x] == velho:
+            grupo[x] = novo
+print(grupo)
+```
+
+#### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+O grafo é sorteado. Diga se cada aresta é aceita ou recusada e quem fica como representante. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="arvore-geradora" data-etapa="kruskal" data-grafo="sorteado" data-semente="5" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Use **Sortear outro** até acertar uma execução inteira. Depois, escolha a **Rede de lojas** e veja o que acontece quando um vértice não tem ligações.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/arvore-geradora.html?etapa=kruskal&grafo=sorteado&semente=5&previsao=passo). Ele só avança depois que você disser se cada aresta é aceita e quem fica como representante.
+
+Sem internet, desenhe um grafo conexo com sete vértices e dez arestas, com pesos de 1 a 9, e faça o algoritmo. Para conferir, tome cada aresta recusada: no caminho que liga as pontas dela na árvore, nenhuma aresta pode ser mais pesada que ela.
+:::
+
+### 4. Implementação em Python
+
+#### Os conjuntos disjuntos
+
+São dois dicionários, `pai` e `tamanho`, que precisam mudar juntos. Por isso, usamos uma classe, como na fila de prioridade da [seção 4.3](4-3-filas-de-prioridade.qmd):
+
+```python
+class ConjuntosDisjuntos:
+    def __init__(self, itens):
+        self.pai = {v: None for v in itens}
+        self.tamanho = {v: 1 for v in self.pai}
+
+    def representante(self, v):
+        while self.pai[v] is not None:
+            v = self.pai[v]
+        return v
+
+    def unir(self, u, v):
+        a, b = sorted([self.representante(u), self.representante(v)])
+        if a == b:
+            return False
+        if self.tamanho[a] < self.tamanho[b]:
+            a, b = b, a
+        self.pai[b] = a
+        self.tamanho[a] += self.tamanho[b]
+        return True
+```
+
+- **`None` marca a raiz**, como a origem no dicionário `anterior`. Outros livros fazem a raiz apontar para ela mesma.
+- **`unir` liga as raízes**, e não u e v. Se ela fizesse `self.pai[u] = v`, u perderia o pai que tinha, e os outros membros do grupo ficariam para trás.
+- **`unir` responde se houve união.** `False` quer dizer que os dois já estavam juntos. É a pergunta do Kruskal, e a resposta sai de graça.
+- **`sorted` cuida do empate.** O nome menor fica em `a`. A troca da linha seguinte só ocorre se o grupo de `b` for **estritamente** maior.
+- **Só vale o `tamanho` das raízes.** O de quem ganhou um pai fica desatualizado, e ninguém mais o consulta.
+
+Vamos repetir os quatro primeiros aceites da tabela:
+
+```python
+conjuntos = ConjuntosDisjuntos("ABCDEFG")
+for u, v in [("B", "C"), ("D", "E"), ("A", "C"), ("D", "F")]:
+    conjuntos.unir(u, v)
+print(conjuntos.pai)
+print(conjuntos.representante("A"), conjuntos.representante("F"))
+print(conjuntos.unir("A", "B"))
+print(conjuntos.unir("C", "E"), conjuntos.pai["D"])
+```
+
+```
+{'A': 'B', 'B': None, 'C': 'B', 'D': None, 'E': 'D', 'F': 'D', 'G': None}
+B D
+False
+True B
+```
+
+O dicionário é o segundo painel da figura. A união de A com B é recusada, e a de C com E faz D apontar para B.
+
+### 5. Testes e análise de complexidade
+
+#### Testes
+
+O gabarito é `componentes`. Depois de unir as pontas de todas as arestas de um grafo, dois vértices têm o mesmo representante exatamente quando estão no mesmo componente. Aproveitamos para conferir o limite da altura:
+
+```python
+import math
+import random
+
+def altura_de(conjuntos):
+    maior = 0
+    for v in conjuntos.pai:
+        passos = 0
+        while conjuntos.pai[v] is not None:
+            v = conjuntos.pai[v]
+            passos += 1
+        maior = max(maior, passos)
+    return maior
+
+random.seed(6)
+for _ in range(2000):
+    n = random.randint(2, 30)
+    pares = [random.sample(range(n), 2) for _ in range(random.randint(0, n))]
+    conjuntos = ConjuntosDisjuntos(range(n))
+    unioes = sum(conjuntos.unir(u, v) for u, v in pares)
+    grupos = componentes(criar_grafo(pares, vertices=range(n)))
+    assert unioes == n - len(grupos)
+    for grupo in grupos:
+        raizes = {conjuntos.representante(v) for v in grupo}
+        assert len(raizes) == 1
+        assert conjuntos.tamanho[raizes.pop()] == len(grupo)
+    assert len({conjuntos.representante(v) for v in range(n)}) == len(grupos)
+    assert altura_de(conjuntos) <= math.log2(n)
+print("2000 coleções conferidas")
+```
+
+```
+2000 coleções conferidas
+```
+
+`unioes` soma os `True`, que valem 1. Cada um reduziu o número de grupos em um.
+
+#### Quanto custa
+
+- **Criar** os conjuntos custa O(n).
+- **Achar o representante** custa a altura: **O(log n)**.
+- **Unir** acha dois representantes e muda um ponteiro: também **O(log n)**.
+
+E sem a união por tamanho? Trocamos só o método `unir`, e a raiz do primeiro sempre aponta para a do segundo:
+
+```python
+class SemTamanho(ConjuntosDisjuntos):
+    def unir(self, u, v):
+        a, b = self.representante(u), self.representante(v)
+        if a != b:
+            self.pai[a] = b
+        return a != b
+
+n = 1024
+em_fila = [(0, i) for i in range(1, n)]
+random.seed(1)
+sorteados = [random.sample(range(n), 2) for _ in range(10 * n)]
+em_blocos = [(i, i + lado) for lado in (2 ** k for k in range(10))
+             for i in range(0, n, 2 * lado)]
+for ordem in [em_fila, sorteados, em_blocos]:
+    for classe in [SemTamanho, ConjuntosDisjuntos]:
+        conjuntos = classe(range(n))
+        for u, v in ordem:
+            conjuntos.unir(u, v)
+        print(altura_de(conjuntos), end=" ")
+```
+
+A tabela organiza a saída. São 1024 elementos, que terminam em um só grupo:
+
+| Ordem das uniões | Altura sem olhar o tamanho | Altura com união por tamanho |
+|---|--:|--:|
+| O elemento 0 com cada um dos outros | 1023 | 1 |
+| Pares sorteados | 205 | 6 |
+| Blocos de mesmo tamanho, sempre com empate | 10 | 10 |
+
+: {tbl-colwidths="[44,28,28]"}
+
+- **Na primeira ordem**, a versão descuidada vira uma fila, e cada consulta pode custar n − 1 passos.
+- **Com a regra**, a mesma ordem dá altura 1.
+- **A última linha é o pior caso da regra.** Todos os encontros são empates, e a altura chega a log₂ 1024 = 10.
+
+Uma segunda melhoria, a **compressão de caminhos**, aproveita cada consulta para encurtar a árvore. Ela é o desafio do fim da seção. Para o Kruskal, O(log n) já basta, como veremos na parte 2.
+
+#### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-6-3a).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. **B–C 2, A–C 3, D–E 4, D–F 5 e B–D 6**, com soma **20**. A–B, 7, e C–E, 9, são recusadas. A lista acaba com cinco aceites, e não seis, porque G não tem ligações: restam dois grupos. A parte 2 dá um nome a esse resultado.
+2. A árvore tem 49, e ficam fora **11**.
+3. **B–C, D–E, A–C, A–B, D–F e C–E**, com soma 26. A, B e C formam um ciclo, e **G fica sem ligação**. Seis arestas só formam uma árvore se nenhuma for desperdiçada em um ciclo.
+4. **Não mudam.** Toda árvore geradora tem seis trechos, e todas ficam 6 mil mais caras. A ordem entre elas é a mesma. Na seção 6.1, os caminhos tinham números **diferentes** de trechos, e por isso a soma mudava a resposta.
+5. **A–B 1, B–C 2, D–E 3, D–F 5, C–E 7 e E–G 8**, com soma **26**. Agora é A–C que fecha o ciclo e fica de fora. São 29 − 4 + 1.
+6. **K aponta para P**, que tem o grupo maior. Com 7 e 7, o empate é decidido pelo nome: **P aponta para K**.
+7. `{'P': 3, 'Q': 3, 'R': 3, 'S': 3}`. O terceiro par não muda nada, porque os dois já tinham a etiqueta 1. Achar o grupo custa O(1), mas cada união percorre todos: **O(n)**. Com n − 1 uniões, são O(n²).
+:::
+
+## Parte 2 · Kruskal em Python e o algoritmo de Prim
+
+### 1. O conceito
+
+#### E se o grafo não for conexo?
+
+Na rede dos minutos, G não tem ligações, e nenhuma árvore alcança as sete lojas. O algoritmo de Kruskal não precisa de nenhum cuidado especial: a lista de arestas acaba, e o que ele aceitou é a árvore geradora mínima de **cada componente**. O conjunto delas se chama **floresta geradora mínima**.
+
+Com c componentes, são **n − c** arestas. Para saber se o resultado é uma árvore geradora, basta contar: o grafo é conexo quando há n − 1.
+
+#### Outra ordem para a mesma ideia
+
+Kruskal faz crescer vários pedaços ao mesmo tempo. O **algoritmo de Prim** faz crescer **um só**, a partir de um vértice qualquer:
+
+> Em volta dos vértices que já estão na árvore, faça um contorno. Entre as arestas que o atravessam, pegue a **mais leve**. O vértice do lado de fora entra na árvore.
+
+Você já sabe que isso está certo: é a regra do contorno da parte 1, com o contorno sempre em volta da árvore. Robert Prim publicou o algoritmo em 1957. Vojtěch Jarník o tinha descoberto em 1930, e Dijkstra o publicou também, em 1959, no mesmo artigo dos caminhos mínimos.
+
+#### Quase o Dijkstra
+
+Não é coincidência. Nos dois algoritmos, um conjunto de vértices **fechados** cresce a partir de uma origem, e um heap diz quem é o próximo. A diferença está no número que cada vértice aberto carrega:
+
+| | Dijkstra | Prim |
+|---|---|---|
+| O número de v | o custo do caminho inteiro, da origem até v | o peso da aresta que liga v à árvore |
+| Ao olhar a aresta de u para v | `distancia[u] + peso` | só `peso` |
+| A pergunta que responde | o caminho mais barato até cada um | a rede mais barata |
+| Muda com a origem? | sim | a soma, não |
+| Aceita peso negativo? | não | **sim** |
+
+: {tbl-colwidths="[30,36,34]"}
+
+Chamamos esse número de **ligação** de v. Como a distância, ela é provisória e pode melhorar até v fechar. No papel, a tabela é a do Dijkstra, com **ligação** no lugar de **distância**. Sai o de menor ligação e, em um empate, o de nome menor.
+
+### 2. Visualização
+
+#### Prim, vértice por vértice
+
+::: {.content-visible when-format="html"}
+A mesma fibra, a partir de A. Use **Avançar** e observe a ligação de F, que muda quando D entra na árvore:
+
+```{=html}
+<div class="sim" data-sim="arvore-geradora" data-etapa="prim" data-grafo="fibra" data-origem="A" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Troque a origem. A ordem muda, mas os trechos são os mesmos.
+:::
+
+::: {.content-visible when-format="typst"}
+Para ver o desenho e a tabela mudarem juntos, abra o [simulador no site](../simuladores/arvore-geradora.html?etapa=prim&grafo=fibra&origem=A&previsao=nao).
+:::
+
+Cada linha é um passo, com o anterior entre parênteses:
+
+| Entra | Ligação | O que muda | Abertas depois |
+|:-:|:-:|---|---|
+| A | 0 | B recebe 5; C recebe 4 | B 5 (A), C 4 (A) |
+| C | 4 | B troca 5 por **2**; D recebe 8; E recebe 7 | B 2 (C), D 8 (C), E 7 (C) |
+| B | 2 | nada: D tem 8, melhor que 9 | D 8 (C), E 7 (C) |
+| E | 7 | D troca 8 por **3**; F recebe 7; G recebe 8 | D 3 (E), F 7 (E), G 8 (E) |
+| D | 3 | F troca 7 por **5** | F 5 (D), G 8 (E) |
+| F | 5 | nada: G tem 8, melhor que 10 | G 8 (E) |
+| G | 8 | nada | nenhuma |
+
+: {tbl-colwidths="[10,12,44,34]"}
+
+A soma das ligações é 0 + 4 + 2 + 7 + 3 + 5 + 8 = **29**, com os mesmos seis trechos do Kruskal.
+
+Na seção 6.1, as distâncias nunca diminuíam de um fechamento para o seguinte. Aqui, as ligações sobem e descem: 4, 2, 7, 3, 5, 8. Não use aquela conferência no Prim.
+
+### 3. Previsão do próximo passo
+
+#### Primeiro, no papel {#sec-anote-6-3b}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Faça o Prim na fibra a partir de **G**. Em que ordem as lojas entram, e com que ligações?
+2. Na mesma execução, que lojas têm a ligação trocada por uma menor?
+3. Compare com o Dijkstra a partir de A, na figura das duas árvores da parte 1. Que lojas têm um anterior diferente no Prim? Por que o anterior de B muda?
+4. Um grafo tem 10 vértices e 3 componentes. Quantas arestas `kruskal` devolve? Quantos vértices `prim` alcança, no máximo?
+5. No Dijkstra, olhar de novo um vizinho já fechado era inofensivo. Suponha que o Prim a partir de A também olhe os fechados. O que acontece com C quando B entra na árvore?
+6. O custo de Kruskal tem duas partes: ordenar as arestas e fazer as uniões. Qual das duas domina?
+
+#### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+Diga quem entra na árvore e que ligações são anotadas. Cuidado para não somar o que já foi gasto.
+
+```{=html}
+<div class="sim" data-sim="arvore-geradora" data-etapa="prim" data-grafo="sorteado" data-semente="8" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/arvore-geradora.js"></script>
+```
+
+Depois de acertar uma execução inteira, troque a etapa para **Kruskal**, no mesmo grafo. A soma precisa ser a mesma.
+:::
+
+::: {.content-visible when-format="typst"}
+Abra o [simulador com previsão](../simuladores/arvore-geradora.html?etapa=prim&grafo=sorteado&semente=8&previsao=passo). Você diz quem entra na árvore e que ligações são anotadas.
+
+Sem internet, faça o Prim no grafo que você desenhou na parte 1. A soma precisa ser a mesma do Kruskal.
+:::
+
+### 4. Implementação em Python
+
+#### Kruskal
+
+Com os conjuntos disjuntos prontos, o algoritmo cabe em poucas linhas. `listar_arestas` é do exercício 2 da [seção 5.1](5-1-grafos.qmd):
+
+```python
+def kruskal(grafo):
+    conjuntos = ConjuntosDisjuntos(grafo)
+    arvore = []
+    arestas = sorted(listar_arestas(grafo), key=lambda a: (a[2], a[0], a[1]))
+    for u, v, peso in arestas:
+        if conjuntos.unir(u, v):
+            arvore.append((u, v, peso))
+    return arvore
+
+def soma_dos_pesos(arestas):
+    return sum(peso for _, _, peso in arestas)
+
+orcamentos = [("A", "B", 5), ("A", "C", 4), ("B", "C", 2), ("B", "D", 9),
+              ("C", "D", 8), ("C", "E", 7), ("D", "E", 3), ("D", "F", 5),
+              ("E", "F", 7), ("E", "G", 8), ("F", "G", 10)]
+fibra = criar_grafo(orcamentos, vertices="ABCDEFG")
+arvore = kruskal(fibra)
+print(arvore)
+print(soma_dos_pesos(arvore))
+```
+
+```
+[('B', 'C', 2), ('D', 'E', 3), ('A', 'C', 4), ('D', 'F', 5), ('C', 'E', 7), ('E', 'G', 8)]
+29
+```
+
+- **A chave da ordenação** compara o peso e, só no empate, os nomes. É a regra do papel.
+- **A resposta é uma lista de arestas**, na ordem dos aceites. É o formato que `criar_grafo` recebe. Para ter a árvore como grafo, escreva `criar_grafo(arvore, vertices=fibra)`.
+- **Não paramos em n − 1.** Para não desviar a atenção, o laço vai até o fim da lista. As arestas que sobram são todas recusadas, e o resultado é o mesmo. O exercício 2 pede a parada.
+
+Na rede dos minutos, a resposta é a floresta:
+
+```python
+floresta = kruskal(lojas)
+print(floresta, soma_dos_pesos(floresta))
+print(len(floresta) == len(lojas) - 1)
+```
+
+```
+[('B', 'C', 2), ('A', 'C', 3), ('D', 'E', 4), ('D', 'F', 5), ('B', 'D', 6)] 20
+False
+```
+
+A função não devolve `None`, porque a floresta é uma resposta útil. Se o seu problema exige uma rede que ligue todos, faça o teste da última linha.
+
+::: {.callout-warning}
+## Só para grafos sem direção
+Com ruas de mão única, "estar no mesmo grupo" não garante que dá para ir e voltar, e o argumento da troca falha. Existe um problema parecido para grafos dirigidos, com outro algoritmo, que não faz parte desta disciplina.
+:::
+
+#### Prim
+
+Parta de `dijkstra`, da [seção 6.1](6-1-dijkstra.qmd), e troque o que a tabela da etapa 1 mandou trocar:
+
+```python
+import heapq
+
+def prim(grafo, origem):
+    ligacao = {origem: 0}
+    anterior = {origem: None}
+    fechados = set()
+    heap = [(0, origem)]
+    while heap:
+        _, u = heapq.heappop(heap)
+        if u in fechados:
+            continue
+        fechados.add(u)
+        for v, peso in grafo[u].items():
+            if v in fechados:
+                continue
+            if v not in ligacao or peso < ligacao[v]:
+                ligacao[v] = peso
+                anterior[v] = u
+                heapq.heappush(heap, (peso, v))
+    return ligacao, anterior
+
+ligacao, anterior = prim(fibra, "A")
+print(ligacao, sum(ligacao.values()))
+print(anterior)
+```
+
+```
+{'A': 0, 'B': 2, 'C': 4, 'D': 3, 'E': 7, 'F': 5, 'G': 8} 29
+{'A': None, 'B': 'C', 'C': 'A', 'D': 'E', 'E': 'C', 'F': 'D', 'G': 'E'}
+```
+
+São duas mudanças, fora o nome do dicionário:
+
+- **`peso` no lugar de `distancia[u] + peso`.** O que já foi gasto até u não importa: esse trecho já está pago.
+- **O teste `if v in fechados`.** No Dijkstra, um fechado nunca melhorava, e o teste era dispensável. Aqui, é obrigatório. A aresta que trouxe v pode ser mais pesada que outra, que leva de volta a ele.
+
+`prim` só alcança o componente da origem. Os outros ficam fora dos dicionários, como nas buscas.
+
+### 5. Testes e análise de complexidade
+
+#### Testes
+
+O gabarito é a definição: entre todas as escolhas com o número certo de arestas que não deixam ninguém separado, a de menor soma. São muitas, e por isso os grafos são pequenos. Os pesos incluem negativos e muitos empates:
+
+```python
+from itertools import combinations
+
+def menor_soma(grafo):
+    c = len(componentes(grafo))
+    return min(soma_dos_pesos(escolha)
+               for escolha in combinations(listar_arestas(grafo), len(grafo) - c)
+               if len(componentes(criar_grafo(escolha, vertices=grafo))) == c)
+
+random.seed(6)
+conexos = 0
+for _ in range(1000):
+    n = random.randint(1, 6)
+    pares = list(combinations(range(n), 2))
+    m = random.randint(0, min(len(pares), 10))
+    grafo = criar_grafo([(u, v, random.randint(-3, 9))
+                         for u, v in random.sample(pares, m)], vertices=range(n))
+    arvore = kruskal(grafo)
+    grupos = componentes(grafo)
+    assert len(arvore) == n - len(grupos)
+    assert soma_dos_pesos(arvore) == menor_soma(grafo)
+    ligacoes_do_prim = [prim(grafo, grupo[0])[0] for grupo in grupos]
+    assert sum(sum(g.values()) for g in ligacoes_do_prim) == menor_soma(grafo)
+    conexos += len(grupos) == 1
+print("1000 grafos conferidos,", conexos, "conexos")
+```
+
+```
+1000 grafos conferidos, 602 conexos
+```
+
+Comparamos as **somas**, e não as arestas. Com empates, os dois algoritmos podem escolher árvores diferentes, igualmente baratas.
+
+#### Quanto custa
+
+- **Kruskal** ordena m arestas: O(m log m). Como m não passa de n², isso é **O(m log n)**. Depois faz m uniões, cada uma O(log n). As duas partes têm a mesma ordem.
+- **Prim** tem o custo do Dijkstra: **O((n + m) log n)**, em média.
+
+| | `kruskal` | `prim` |
+|---|---|---|
+| Parte de | uma lista de arestas | um vértice |
+| O que cresce | vários pedaços | um só |
+| Estrutura de apoio | conjuntos disjuntos | heap |
+| Tempo | O(n + m log n) | O((n + m) log n) |
+| Grafo não conexo | dá a floresta | só o componente da origem |
+| Fica melhor quando | os dados já são uma lista, ou já vêm em ordem | o grafo já está pronto, com muitas arestas |
+
+: {tbl-colwidths="[24,38,38]"}
+
+Se as arestas já chegam ordenadas, as uniões passam a ser a parte mais cara. É nesse caso que a compressão de caminhos, do desafio, faz diferença.
+
+#### Na prática: a cidade
+
+A cidade da seção 6.1 tem 10 mil cruzamentos. Suponha que o peso seja o custo de instalar cabos em cada quarteirão. Quanto custa ligar todos os cruzamentos? E como fica o trajeto de um canto ao outro dentro dessa rede?
+
+```python
+random.seed(1)
+cidade = criar_cidade(100)
+distancia, anterior = dijkstra(cidade, (0, 0))
+dos_caminhos = [(anterior[v], v, cidade[v][anterior[v]])
+                for v in anterior if anterior[v] is not None]
+print("tudo:", soma_dos_pesos(listar_arestas(cidade)))
+for arestas in [kruskal(cidade), dos_caminhos]:
+    rede = criar_grafo(arestas, vertices=cidade)
+    trajeto = recuperar_caminho(busca_em_largura(rede, (0, 0))[1], (99, 99))
+    print(len(arestas), soma_dos_pesos(arestas), custo(rede, trajeto))
+```
+
+| Rede | Quarteirões | Soma | De (0, 0) a (99, 99) |
+|---|--:|--:|--:|
+| Todos os quarteirões | 19 800 | 99 197 | 531 |
+| Árvore geradora mínima | 9999 | **29 611** | 1290 |
+| Árvore do Dijkstra a partir de (0, 0) | 9999 | 39 158 | **531** |
+
+: {tbl-colwidths="[40,18,18,24]"}
+
+A rede mínima custa menos de um terço do total e cerca de três quartos da árvore do Dijkstra. Em troca, o trajeto entre os cantos custa mais que o dobro. Ela também não tem folga: se um só trecho romper, a rede se divide em duas. Redes reais costumam partir da árvore mínima e acrescentar alguns trechos.
+
+Dentro de uma árvore, só existe **um** caminho entre dois vértices. Por isso, a busca em largura basta para achar o trajeto.
+
+#### Na prática: agrupar dados
+
+Um uso da árvore geradora mínima em Ciência de Dados é descobrir **grupos**. Cada cliente é um ponto, com as visitas por mês e o gasto médio, em uma escala de 0 a 100. O peso da aresta entre dois clientes é a distância entre os pontos. Kruskal liga primeiro os mais parecidos. Se pararmos quando restarem k grupos, teremos uma divisão dos clientes em k grupos.
+
+Como a lista de aceites está em ordem de peso, parar antes é o mesmo que **descartar as k − 1 últimas**:
+
+```python
+def agrupar(pontos, k):
+    indices = range(len(pontos))
+    grafo = criar_grafo([(i, j, math.dist(pontos[i], pontos[j]))
+                         for i, j in combinations(indices, 2)], vertices=indices)
+    mantidas = kruskal(grafo)[:len(pontos) - k]
+    return componentes(criar_grafo(mantidas, vertices=indices))
+
+random.seed(1)
+centros = [(20, 30), (45, 80), (80, 35)]
+clientes = [(random.gauss(x, 7), random.gauss(y, 7))
+            for x, y in centros for _ in range(15)]
+for grupo in agrupar(clientes, 3):
+    print(len(grupo), min(grupo), max(grupo))
+```
+
+```
+15 0 14
+15 15 29
+15 30 44
+```
+
+Os clientes de 0 a 14 foram sorteados em volta do primeiro centro, os de 15 a 29, do segundo, e os demais, do terceiro. O algoritmo não sabia disso e recuperou os três grupos:
+
+![A árvore geradora mínima dos 45 clientes. As duas arestas mais longas, tracejadas, são descartadas e separam três grupos.](figuras/6-3-grupos.svg){fig-alt="Gráfico de dispersão com 45 pontos em três nuvens, ligados pela árvore geradora mínima. O eixo horizontal é visitas por mês, e o vertical é gasto médio. Duas arestas longas, tracejadas, ligam as nuvens." width="85%"}
+
+Esse método se chama **agrupamento por ligação simples** e existe pronto na biblioteca SciPy. Ele acerta quando os grupos estão bem separados. Se houver uma trilha de pontos entre dois grupos, ela os une, e um só ponto isolado pode virar um grupo inteiro. Além disso, com n pontos são cerca de n²/2 arestas, o que limita o tamanho dos dados.
+
+| Situação | O que usar |
+|---|---|
+| Ligar todos, com a menor soma | `kruskal` ou `prim` |
+| Menor custo a partir de uma origem | [`dijkstra`](6-1-dijkstra.qmd) |
+| Saber quem está ligado a quem, com o grafo pronto | `componentes`, da [seção 5.3](5-3-busca-em-profundidade.qmd) |
+| A mesma pergunta, com ligações que chegam aos poucos | `ConjuntosDisjuntos` |
+| Ligar só **alguns** vértices, podendo usar os outros | outro problema, a árvore de Steiner, sem solução rápida conhecida |
+
+: {tbl-colwidths="[52,48]"}
+
+#### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-6-3b).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. **G 0, E 8, D 3, F 5, C 7, B 2, A 4.** A soma é 29, com os mesmos trechos.
+2. **F e B.** F recebe 10 por G, troca por 7, por E, e depois por 5, por D. B recebe 9 por D e troca por 2, por C.
+3. **B e D.** No Dijkstra, o anterior de B é A, e o de D é C. No Prim, são C e E. Para o Dijkstra, chegar a B por C custaria 4 + 2 = 6, pior que os 5 do trecho direto. Para o Prim, o trecho A–C já está contratado, e ligar B por C custa só 2.
+4. `kruskal` devolve **7**. `prim` alcança no máximo **8** vértices: os outros dois componentes têm pelo menos um cada.
+5. C tem ligação 4, e a aresta de B até C pesa 2. C trocaria a ligação por 2, com anterior **B**. Mas o anterior de B é **C**. Os dois apontariam um para o outro, a ligação com A se perderia, e a soma daria menos que 29.
+6. **Nenhuma.** As duas são O(m log n). Se as arestas já viessem em ordem, sobrariam só as uniões.
+:::
+
+## Pratique
+
+1. Com a árvore da fibra já contratada, o trecho **B–D** cai de 9 para 4. Sem refazer o algoritmo, diga qual é a nova árvore. Que trecho sai? Escreva a regra geral e confira com `kruskal`.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Ponha B–D na árvore. Fecha-se um ciclo: B, D, E, C, B, com pesos 4, 3, 7 e 2. Tire a **mais pesada** do ciclo, C–E. A soma passa a 29 + 4 − 7 = 26.
+
+```python
+promocao = [(u, v, 4 if (u, v) == ("B", "D") else peso)
+            for u, v, peso in orcamentos]
+nova = kruskal(criar_grafo(promocao, vertices="ABCDEFG"))
+print(nova, soma_dos_pesos(nova))
+```
+
+```
+[('B', 'C', 2), ('D', 'E', 3), ('A', 'C', 4), ('B', 'D', 4), ('D', 'F', 5), ('E', 'G', 8)] 26
+```
+
+Se a mais pesada do ciclo for a própria aresta nova, nada muda. Achar o caminho entre as pontas na árvore custa O(n), muito menos que ordenar tudo de novo.
+:::
+
+2. Escreva `kruskal_que_para(grafo)`, que devolve também quantas arestas examinou e para assim que a árvore está completa. Na fibra, quantas são? E na cidade? E se o grafo não for conexo?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+def kruskal_que_para(grafo):
+    conjuntos = ConjuntosDisjuntos(grafo)
+    arvore, examinadas = [], 0
+    arestas = sorted(listar_arestas(grafo), key=lambda a: (a[2], a[0], a[1]))
+    for u, v, peso in arestas:
+        if len(arvore) == len(grafo) - 1:
+            break
+        examinadas += 1
+        if conjuntos.unir(u, v):
+            arvore.append((u, v, peso))
+    return arvore, examinadas
+
+for grafo in [fibra, cidade, lojas]:
+    arvore, examinadas = kruskal_que_para(grafo)
+    assert arvore == kruskal(grafo)
+    print(examinadas, "de", len(listar_arestas(grafo)))
+```
+
+```
+9 de 11
+18461 de 19800
+7 de 7
+```
+
+Na cidade, basta um vértice mal servido, cuja melhor aresta é pesada, para obrigar o algoritmo a ir quase até o fim. Se o grafo não é conexo, nunca há n − 1 aceites, e todas são examinadas. O custo não muda de ordem, porque a ordenação vem antes.
+:::
+
+3. Uma colega propõe um método mais simples: "cada loja contrata o trecho mais barato que sai dela". Aplique à fibra. Os trechos escolhidos estão certos? São suficientes?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+def mais_barato_de_cada(grafo):
+    escolhidas = set()
+    for u in grafo:
+        v = min(grafo[u], key=lambda x: (grafo[u][x], x))
+        escolhidas.add((min(u, v), max(u, v), grafo[u][v]))
+    return sorted(escolhidas)
+
+escolha = mais_barato_de_cada(fibra)
+print(escolha)
+print(componentes(criar_grafo(escolha, vertices=fibra)))
+```
+
+```
+[('A', 'C', 4), ('B', 'C', 2), ('D', 'E', 3), ('D', 'F', 5), ('E', 'G', 8)]
+[['B', 'C', 'A'], ['G', 'E', 'F', 'D']]
+```
+
+Os trechos estão **certos**: pela regra do contorno, em volta de uma só loja, a aresta mais leve pode entrar. Mas **não bastam**: restam dois grupos, e falta C–E. A ideia dela é o primeiro passo do algoritmo de Borůvka. Ele repete o mesmo com os grupos: cada grupo contrata o trecho mais barato que sai dele, até restar um só. Com pesos repetidos, é preciso uma regra de desempate, para não fechar um ciclo.
+:::
+
+4. Os trechos **B–D** e **F–G** já existem, de uma obra antiga, e não custam nada. Escreva `completar(grafo, prontas)`, que devolve só o que falta contratar. Quanto se gasta agora?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Basta unir antes as pontas dos trechos prontos. O resto é o Kruskal:
+
+```python
+def completar(grafo, prontas):
+    conjuntos = ConjuntosDisjuntos(grafo)
+    for u, v in prontas:
+        conjuntos.unir(u, v)
+    faltam = []
+    for u, v, peso in sorted(listar_arestas(grafo),
+                             key=lambda a: (a[2], a[0], a[1])):
+        if conjuntos.unir(u, v):
+            faltam.append((u, v, peso))
+    return faltam
+
+faltam = completar(fibra, [("B", "D"), ("F", "G")])
+print(faltam, soma_dos_pesos(faltam))
+```
+
+```
+[('B', 'C', 2), ('D', 'E', 3), ('A', 'C', 4), ('D', 'F', 5)] 14
+```
+
+B–D dispensou C–E, e F–G dispensou E–G. Nenhum dos dois estava na árvore mínima, mas, de graça, eles valem a pena.
+:::
+
+5. Um sistema de recomendação mede a **semelhança** entre produtos, de 0 a 1. Para desenhar um mapa legível, queremos ligar todos com o menor número de linhas, de modo que a soma das semelhanças seja a **maior** possível. Use `kruskal` sem mudar nada nele.
+
+```python
+semelhanca = [("café", "chá", 0.8), ("café", "filtro", 0.9),
+              ("café", "leite", 0.6), ("chá", "leite", 0.5),
+              ("chá", "mel", 0.7), ("filtro", "leite", 0.2),
+              ("leite", "mel", 0.4)]
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Troque o sinal dos pesos. A menor soma dos negativos é a maior soma dos originais. Os pesos negativos não atrapalham, porque o argumento da troca só compara um peso com o outro:
+
+```python
+trocado = criar_grafo([(u, v, -s) for u, v, s in semelhanca])
+mapa = [(u, v, -peso) for u, v, peso in kruskal(trocado)]
+print(mapa, round(soma_dos_pesos(mapa), 1))
+```
+
+```
+[('café', 'filtro', 0.9), ('café', 'chá', 0.8), ('chá', 'mel', 0.7), ('café', 'leite', 0.6)] 3.0
+```
+
+É a **árvore geradora máxima**. O mesmo truque **não** serve para achar o caminho mais longo: com pesos negativos, o Dijkstra falha, e o Bellman-Ford encontra ciclos negativos.
+:::
+
+6. Com empates, pode haver mais de uma árvore geradora mínima. Escreva `tem_outra(grafo)`, que diz se há. Dica: uma árvore diferente deixa de usar pelo menos uma das arestas da que você já tem.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Para cada aresta da árvore, rode de novo **sem** ela. Se o número de arestas e a soma forem os mesmos, há outra:
+
+```python
+def tem_outra(grafo):
+    arvore = kruskal(grafo)
+    for retirada in arvore:
+        resto = [a for a in listar_arestas(grafo) if a != retirada]
+        outra = kruskal(criar_grafo(resto, vertices=grafo))
+        if (len(outra) == len(arvore)
+                and soma_dos_pesos(outra) == soma_dos_pesos(arvore)):
+            return True
+    return False
+
+empatado = criar_grafo([("P", "Q", 1), ("P", "R", 2), ("Q", "R", 2)])
+print(tem_outra(fibra), tem_outra(empatado))
+```
+
+```
+False True
+```
+
+A fibra tem três pares de pesos iguais e, mesmo assim, uma só resposta. O empate só importa quando uma aresta pode **substituir** a outra. São n − 1 execuções, com custo O(n · m log n). Se todos os pesos são diferentes, a resposta é sempre única.
+:::
+
+7. **Desafio.** A **compressão de caminhos** aproveita a subida: depois de achar o representante, faz todos os elementos do caminho apontarem **direto** para ele. Escreva a classe `ComCompressao`, que herda de `SemTamanho` e muda só `representante`. Monte a fila de 1024 elementos da parte 1, consulte todos, do 0 ao 1023, e conte os passos com e sem compressão.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+São duas subidas: a primeira acha a raiz, e a segunda muda os pais.
+
+```python
+class ComCompressao(SemTamanho):
+    def representante(self, v):
+        raiz = super().representante(v)
+        while v != raiz:
+            seguinte = self.pai[v]
+            self.pai[v] = raiz
+            v = seguinte
+        return raiz
+
+def passos_ate_a_raiz(conjuntos, v):
+    passos = 0
+    while conjuntos.pai[v] is not None:
+        v = conjuntos.pai[v]
+        passos += 1
+    return passos
+
+for classe in [SemTamanho, ComCompressao]:
+    conjuntos = classe(range(1024))
+    for i in range(1023):
+        conjuntos.pai[i] = i + 1
+    total = 0
+    for v in range(1024):
+        total += passos_ate_a_raiz(conjuntos, v)
+        conjuntos.representante(v)
+    print(total)
+```
+
+```
+523776
+2045
+```
+
+Sem compressão, são 1023 + 1022 + … + 1 passos. Com ela, a primeira consulta é cara, e deixa todos a um passo da raiz.
+
+Aqui montamos a fila à mão, porque a compressão não a deixa se formar: cada `unir` consulta as raízes e já encurta os caminhos. Usada junto com a união por tamanho, o custo médio por operação é **quase constante**: cresce tão devagar que não passa de 4 em nenhum problema real. O livro de Cormen traz a demonstração.
+:::
+
+## Resumo
+
+- Uma **árvore geradora** liga todos os vértices sem ciclos e tem sempre n − 1 arestas. A **mínima** é a de menor soma.
+- Ela não é a árvore do Dijkstra. Uma barateia a rede inteira, e a outra, cada caminho a partir da origem.
+- **Kruskal** examina as arestas da mais leve para a mais pesada e recusa as que ligam vértices do mesmo grupo. Está certo porque a aresta mais leve que sai de um grupo sempre pode entrar.
+- Os **conjuntos disjuntos** dizem se dois elementos estão juntos. Cada grupo é uma árvore de pais, e a raiz é o representante. Com a **união por tamanho**, cada operação custa O(log n).
+- `kruskal` devolve uma lista de arestas. Se o grafo não é conexo, ela é a **floresta** geradora mínima, com menos de n − 1 arestas.
+- **Prim** faz crescer uma só árvore, com um heap. É o Dijkstra com `peso` no lugar de `distancia[u] + peso`, e não pode olhar os fechados.
+- Os dois custam O(m log n) em um grafo conexo, aceitam pesos negativos e só servem a grafos sem direção.

@@ -12,6 +12,7 @@ Implementação de Kruskal; Prim comparado com Dijkstra.
 ## Materiais
 
 - Livro: [seção 6.3, Árvore geradora mínima](../../livro/6-3-arvore-geradora-minima.qmd)
+- [Simulador do algoritmo de Prim](../../simuladores/arvore-geradora.html?etapa=prim)
 - Slides: em breve
 - Notebook: em breve
 
