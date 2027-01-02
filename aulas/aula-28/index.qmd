@@ -12,6 +12,7 @@ Pesos negativos; detecção de ciclo negativo.
 ## Materiais
 
 - Livro: [seção 6.2, Algoritmo de Bellman-Ford](../../livro/6-2-bellman-ford.qmd)
+- [Simulador do algoritmo de Bellman-Ford](../../simuladores/bellman-ford.html)
 - Slides: em breve
 - Notebook: em breve
 

@@ -1,11 +1,702 @@
 ---
 title: "6.2 Algoritmo de Bellman-Ford"
 subtitle: "Capítulo 6 · Caminhos mínimos e árvores geradoras"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [28](../aulas/aula-28/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha a aula [28](../aulas/aula-28/index.qmd).
 
-## Temas previstos
+A [seção 6.1](6-1-dijkstra.qmd) terminou com um erro. No grafo dos gastos, com um peso de −4, `dijkstra` disse que D estava a 5 e devolveu um caminho que custa 4. Nenhum aviso apareceu.
 
-- Pesos negativos
-- Detecção de ciclo negativo
+Pesos negativos existem de verdade. Um caminhão sai da cidade A e precisa chegar a E. O peso de cada trecho é o **gasto**, em centenas de reais. Em dois trechos, ele leva carga de outras empresas e recebe mais do que gasta: o peso é negativo. Qual é o trajeto mais barato?
+
+![O grafo dos fretes. Em destaque, o trajeto mais barato de A até E.](figuras/6-2-fretes.svg){fig-alt="Grafo dirigido com cinco cidades. As setas são de A para C, com peso 7; de A para D, com 8; de B para E, com 2; de C para B, com menos 4; de C para E, com 5; de D para C, com menos 2; e de D para E, com 5. O caminho A, D, C, B, E está em destaque, com a conta 8 menos 2 menos 4 mais 2, igual a 4." width="100%"}
+
+O trajeto em destaque custa 4. `dijkstra` responderia 5, porque fecha C com 7, antes de descobrir que passar por D leva a C por 6.
+
+O **algoritmo de Bellman-Ford** acerta. Ele desiste de fechar vértices e, em troca, olha as arestas várias vezes. É mais lento, mas avisa quando a pergunta **não tem resposta**, o que também pode acontecer com pesos negativos. O nome vem de Richard Bellman e Lester Ford, que o publicaram em separado, em 1958 e em 1956. Alfonso Shimbel já tinha proposto a mesma ideia em 1955.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 6.1](6-1-dijkstra.qmd), a distância como soma dos pesos, a distância **provisória** e a operação de **relaxar** uma aresta. Da [seção 5.2](5-2-busca-em-largura.qmd), o dicionário `anterior` e `recuperar_caminho`. Da [seção 5.4](5-4-ordenacao-topologica.qmd), o que é um ciclo em um grafo dirigido.
+:::
+
+## 1. O conceito
+
+### Ninguém fecha
+
+O Dijkstra economiza trabalho porque confia em uma garantia: a menor das distâncias abertas não pode melhorar. Com pesos negativos, a garantia desaparece, e qualquer distância ainda pode melhorar.
+
+Relaxar continua certo. Se dá para chegar a u por 7, e a seta de u para v custa −4, então dá para chegar a v por 3, e isso não depende do sinal do peso. O que falta é saber **quantas vezes** relaxar.
+
+A ideia de Bellman-Ford é direta:
+
+> Relaxe **todas** as arestas do grafo, uma por uma. Isso é uma **rodada**. Repita até que uma rodada inteira não mude nada.
+
+Não há heap, nem aberto, nem fechado. Todas as distâncias são provisórias até o fim.
+
+### Quantas rodadas bastam?
+
+Siga o caminho mais barato até E, que é A, D, C, B, E. A distância de A está certa desde o começo:
+
+- se D tem a distância certa, relaxar D→C deixa C com a distância certa;
+- **depois** disso, relaxar C→B acerta B;
+- **depois** disso, relaxar B→E acerta E.
+
+Cada rodada passa por todas as arestas, e a próxima aresta do caminho está entre elas. Então, a cada rodada, **pelo menos mais um** vértice do caminho fica certo. Pode ser mais de um, se as arestas aparecerem em uma ordem favorável:
+
+![As cidades do caminho até E que já têm a distância certa depois de cada rodada.](figuras/6-2-rodadas.svg){fig-alt="Três linhas com o caminho A, D, C, B, E. Depois da rodada 1, estão certas A, com 0, D, com 8, e C, com 6; B tem 3, e E tem 12. Depois da rodada 2, B também está certa, com 2, e E tem 5. Depois da rodada 3, todas estão certas, e E tem 4." width="100%"}
+
+Um caminho que não repete vértices tem no máximo **n − 1** arestas. Logo, n − 1 rodadas bastam, seja qual for a ordem das arestas. Muitas vezes, bem menos. Quando uma rodada não muda nada, a seguinte faria as mesmas contas, e podemos parar.
+
+### E se valer a pena dar voltas?
+
+O argumento supõe que o caminho mais barato não repete vértices. Com pesos não negativos, isso é óbvio: uma volta só gasta mais. Com pesos negativos, pode não ser.
+
+No grafo dos gastos, da seção 6.1, surgiu um trecho de D para C. O frete cobre exatamente o gasto, e o peso é **0**:
+
+![A volta por C, B e D custa −4 + 3 + 0 = −1.](figuras/6-2-ciclo.svg){fig-alt="Grafo dirigido com quatro vértices. As setas são de A para B, com peso 2; de A para C, com 5; de C para B, com menos 4; de B para D, com 3; e de D para C, com 0. As setas entre C, B e D estão em destaque e formam um ciclo." width="70%"}
+
+Some os pesos da volta C, B, D, C: −4 + 3 + 0 = **−1**. A cada volta, o caminhão fica 100 reais mais rico. Chegar a D custa 4 sem voltas, 3 com uma, 2 com duas. Não existe o "caminho mais barato": para qualquer um, há outro melhor, com uma volta a mais.
+
+Um ciclo cuja soma dos pesos é menor que zero se chama **ciclo negativo**.
+
+> Se a origem alcança um ciclo negativo, a pergunta "qual é o caminho mais barato?" **não tem resposta** para os vértices que vêm depois dele.
+
+Três cuidados:
+
+- **Peso negativo não é ciclo negativo.** O grafo dos fretes tem dois pesos negativos e nenhum ciclo. O que importa é a **soma** da volta.
+- **Ciclo de soma zero não atrapalha.** A volta não melhora nada, e o caminho sem ela custa o mesmo.
+- **Ciclo fora do alcance não atrapalha.** Se não há caminho da origem até ele, nenhuma distância é afetada.
+
+### A rodada que denuncia
+
+Sem ciclo negativo, todas as distâncias estão certas depois de n − 1 rodadas. Então a rodada **n** não pode mudar nada. Se mudar, só há uma explicação:
+
+> Se a rodada n ainda melhora alguma distância, a origem alcança um **ciclo negativo**.
+
+O contrário também vale. Dentro de um ciclo negativo alcançado, sempre há uma aresta que ainda melhora alguém, em qualquer rodada. Se nenhuma melhorasse, dar a volta inteira não diminuiria a conta.
+
+::: {.callout-warning}
+## Só para grafos dirigidos
+Em um grafo **sem direção**, uma aresta de peso −2 pode ser percorrida nos dois sentidos. Ir e voltar custa −4, e de novo, e de novo. Uma só aresta negativa já é um ciclo negativo.
+:::
+
+### No papel, passo a passo
+
+1. Liste as arestas em ordem alfabética, com os pesos. Na dúvida entre AC e AD, vale a segunda letra.
+2. Faça uma tabela com uma linha por vértice e uma coluna por rodada. Comece com 0 na origem.
+3. Em cada rodada, percorra a lista **inteira**. Para cada aresta de u para v:
+    a. se u não tem distância, pule a aresta;
+    b. senão, calcule a distância de u mais o peso. Se v não tem distância, ou se a conta é **menor**, anote em v a distância nova e o anterior u.
+4. Use sempre a distância **mais recente**, mesmo que ela tenha mudado na mesma rodada. Risque a velha, sem apagar.
+5. Se a rodada não mudou nada, pare. As distâncias estão certas.
+6. Se a rodada **n** mudou alguma coisa, pare. Há um ciclo negativo.
+
+::: {.callout-note}
+## Outros livros, outra tabela
+Alguns livros usam, em cada rodada, só as distâncias do fim da rodada **anterior**. As distâncias finais são as mesmas, mas as tabelas do meio do caminho são diferentes. Outra ordem das arestas também muda as tabelas. Neste livro, vale a ordem alfabética, com a distância mais recente.
+:::
+
+## 2. Visualização
+
+### Aresta por aresta
+
+::: {.content-visible when-format="html"}
+O simulador percorre a lista de arestas do grafo dos fretes. Use **Avançar**. Observe que a seta de B é pulada na primeira rodada e que a distância de E é a última a ficar certa:
+
+```{=html}
+<div class="sim" data-sim="bellman-ford" data-grafo="fretes" data-origem="A" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+A partir da rodada 2, o simulador só para nas arestas que saem de quem mudou. O programa olha todas, mas nas outras a conta é igual à da última vez.
+:::
+
+::: {.content-visible when-format="typst"}
+Para ver o desenho, a lista e a tabela mudarem juntos, abra o [simulador no site](../simuladores/bellman-ford.html?grafo=fretes&origem=A&previsao=nao).
+:::
+
+Esta é a primeira rodada, conta por conta:
+
+| Aresta | Peso | Conta | O que acontece |
+|:-:|:-:|---|---|
+| A→C | 7 | 0 + 7 = 7 | C recebe 7, por A |
+| A→D | 8 | 0 + 8 = 8 | D recebe 8, por A |
+| B→E | 2 | | B não tem distância: pula |
+| C→B | −4 | 7 − 4 = 3 | B recebe 3, por C |
+| C→E | 5 | 7 + 5 = 12 | E recebe 12, por C |
+| D→C | −2 | 8 − 2 = **6** | C troca 7 por 6, por D |
+| D→E | 5 | 8 + 5 = 13 | pior que 12: nada muda |
+
+: {tbl-colwidths="[14,12,28,46]"}
+
+C melhorou depois que B e E já tinham usado o 7. No Dijkstra, seria tarde demais. Aqui, a próxima rodada corrige. Esta é a tabela do papel, com a distância e o anterior no fim de cada rodada, e o que mudou em negrito:
+
+| | Início | Rodada 1 | Rodada 2 | Rodada 3 | Rodada 4 |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| A | 0 | 0 | 0 | 0 | 0 |
+| B | | **3 (C)** | **2 (C)** | 2 (C) | 2 (C) |
+| C | | **6 (D)** | 6 (D) | 6 (D) | 6 (D) |
+| D | | **8 (A)** | 8 (A) | 8 (A) | 8 (A) |
+| E | | **12 (C)** | **5 (B)** | **4 (B)** | 4 (B) |
+
+: {tbl-colwidths="[10,15,19,19,18,19]"}
+
+São cinco cidades, e a quarta rodada não mudou nada. O caminho até E sai dos anteriores: E, B, C, D, A. Ao contrário, é A, D, C, B, E.
+
+### Com um ciclo negativo
+
+::: {.content-visible when-format="html"}
+Agora, o grafo dos gastos com o trecho de D para C. Avance até a rodada 4:
+
+```{=html}
+<div class="sim" data-sim="bellman-ford" data-grafo="ciclo" data-origem="A" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+:::
+
+::: {.content-visible when-format="typst"}
+Este é o grafo dos gastos com o trecho de D para C. O [simulador no site](../simuladores/bellman-ford.html?grafo=ciclo&origem=A&previsao=nao) também o mostra.
+:::
+
+| | Início | Rodada 1 | Rodada 2 | Rodada 3 | Rodada 4 |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| A | 0 | 0 | 0 | 0 | 0 |
+| B | | **1 (C)** | 1 (C) | **0 (C)** | 0 (C) |
+| C | | **5 (A)** | **4 (D)** | 4 (D) | **3 (D)** |
+| D | | **5 (B)** | **4 (B)** | 4 (B) | **3 (B)** |
+
+: {tbl-colwidths="[10,15,19,19,18,19]"}
+
+São quatro vértices, e a rodada 4 ainda mudou C e D. Há um ciclo negativo.
+
+**Qual é o ciclo?** Siga os anteriores a partir de quem mudou por último: o de C é D, o de D é B, e o de B é C. Voltamos a C sem passar pela origem. Os anteriores não levam mais até A: eles **dão voltas**. Lido ao contrário, o ciclo é C, B, D, C.
+
+## 3. Previsão do próximo passo
+
+### Primeiro, no papel {#sec-anote-6-2}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Faça as rodadas no grafo dos fretes a partir de **D**. Quais são as distâncias? Quantas rodadas são feitas, com a última, que não muda nada?
+2. A partir de A, um colega parou depois da rodada 2. Que distância está errada? E o caminho que os anteriores dão até essa cidade?
+3. No grafo dos fretes, o peso de C para B cai para −100. Passa a haver um ciclo negativo?
+4. No grafo com ciclo, qual é o menor peso inteiro de D para C que deixa o problema com resposta?
+5. Na rede de lojas, sem direção, o peso entre A e C passa a ser −1. O que o algoritmo diz?
+6. Um grafo tem mil vértices. Na rodada 12, nada mudou. Falta fazer alguma?
+7. O que este programa imprime?
+
+```python
+distancia = {"P": 0}
+for rodada in range(3):
+    for u, v, peso in [("R", "S", 1), ("Q", "R", -2), ("P", "Q", 4)]:
+        if u in distancia:
+            distancia[v] = distancia[u] + peso
+    print(len(distancia), end=" ")
+print(distancia["S"])
+```
+
+### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+O grafo é sorteado e pode ter um ciclo negativo. Diga o que acontece com cada distância e se é preciso outra rodada. No fim, recupere o caminho ou o ciclo. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="bellman-ford" data-grafo="sorteado" data-semente="4" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/bellman-ford.js"></script>
+```
+
+Use **Sortear outro** até acertar um grafo com ciclo negativo e um sem.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/bellman-ford.html?grafo=sorteado&semente=4&previsao=passo). Ele só avança depois que você disser o que acontece com cada distância e se é preciso outra rodada.
+
+Sem internet, desenhe cinco vértices e sete setas, com dois pesos negativos. Faça as rodadas em ordem alfabética e depois na ordem inversa. O número de rodadas pode mudar, mas as distâncias, não.
+:::
+
+## 4. Implementação em Python
+
+Os exemplos usam `criar_grafo`, da [seção 5.1](5-1-grafos.qmd), `recuperar_caminho`, da [5.2](5-2-busca-em-largura.qmd), e `custo`, da [5.3](5-3-busca-em-profundidade.qmd). Estes são os dois grafos:
+
+```python
+trechos = [("A", "C", 7), ("A", "D", 8), ("B", "E", 2), ("C", "B", -4),
+           ("C", "E", 5), ("D", "C", -2), ("D", "E", 5)]
+fretes = criar_grafo(trechos, vertices="ABCDE", dirigido=True)
+
+com_ciclo = criar_grafo([("A", "B", 2), ("A", "C", 5), ("B", "D", 3),
+                         ("C", "B", -4), ("D", "C", 0)], dirigido=True)
+```
+
+Em `fretes`, o parâmetro `vertices` fixa a ordem alfabética. Sem ele, os vértices ficariam na ordem em que aparecem nas arestas: A, C, D, B, E.
+
+### Uma rodada
+
+Uma rodada relaxa todas as arestas. A função muda os dois dicionários e devolve **o último vértice que melhorou**, ou `None`, se nada mudou:
+
+```python
+def fazer_rodada(grafo, distancia, anterior):
+    ultimo = None
+    for u in grafo:
+        if u not in distancia:
+            continue
+        for v, peso in grafo[u].items():
+            novo = distancia[u] + peso
+            if v not in distancia or novo < distancia[v]:
+                distancia[v] = novo
+                anterior[v] = u
+                ultimo = v
+    return ultimo
+
+distancia, anterior = {"A": 0}, {"A": None}
+for rodada in range(1, 5):
+    ultimo = fazer_rodada(fretes, distancia, anterior)
+    print(rodada, ultimo, distancia)
+```
+
+```
+1 C {'A': 0, 'C': 6, 'D': 8, 'B': 3, 'E': 12}
+2 B {'A': 0, 'C': 6, 'D': 8, 'B': 2, 'E': 5}
+3 E {'A': 0, 'C': 6, 'D': 8, 'B': 2, 'E': 4}
+4 None {'A': 0, 'C': 6, 'D': 8, 'B': 2, 'E': 4}
+```
+
+São as colunas da tabela. As linhas do relaxamento são as mesmas de `dijkstra`. A diferença está em volta delas: lá, um heap escolhia u; aqui, u percorre o grafo inteiro.
+
+### O algoritmo
+
+São até n rodadas. Se uma não muda nada, as distâncias estão certas. Se todas mudaram, inclusive a n, há um ciclo negativo:
+
+```python
+def bellman_ford(grafo, origem):
+    distancia = {origem: 0}
+    anterior = {origem: None}
+    for _ in range(len(grafo)):
+        if fazer_rodada(grafo, distancia, anterior) is None:
+            return distancia, anterior
+    return None
+
+distancia, anterior = bellman_ford(fretes, "A")
+caminho = recuperar_caminho(anterior, "E")
+print(distancia["E"], caminho, custo(fretes, caminho))
+print(bellman_ford(com_ciclo, "A"))
+```
+
+```
+4 ['A', 'D', 'C', 'B', 'E'] 4
+None
+```
+
+- **A forma da resposta é a de `dijkstra`**: `distancia` e `anterior`, sem quem não foi alcançado. `recuperar_caminho` serve sem mudar nada.
+- **Com ciclo negativo, a resposta é `None`**, como em `ordem_topologica`. Os números que estavam nos dicionários não são distâncias de nada, e por isso não são devolvidos.
+- **O `return` dentro do `for`** encerra na primeira rodada sem mudança. Só chegamos à última linha se todas as n rodadas mudaram algo.
+- **Compare com `is None`**, e não com `not`. Um vértice pode se chamar 0, e `not 0` é `True`.
+
+Agora o erro não é silencioso. Quem escrever `distancia, anterior = bellman_ford(com_ciclo, "A")` recebe um `TypeError` na hora. Se pode haver ciclo, teste antes:
+
+```python
+resposta = bellman_ford(com_ciclo, "A")
+if resposta is None:
+    print("há um ciclo negativo")
+else:
+    distancia, anterior = resposta
+```
+
+```
+há um ciclo negativo
+```
+
+### Mostrar o ciclo
+
+Saber **que** há um ciclo não basta: quem vai corrigir os dados precisa saber **qual**. No papel, seguimos os anteriores a partir de quem mudou por último. Há um detalhe. Esse vértice pode estar **depois** do ciclo, e não nele. Por isso, primeiro voltamos n passos, o que garante que estamos dentro. Depois, damos uma volta, anotando:
+
+```python
+def achar_ciclo_negativo(grafo, origem):
+    distancia, anterior = {origem: 0}, {origem: None}
+    for _ in range(len(grafo)):
+        v = fazer_rodada(grafo, distancia, anterior)
+        if v is None:
+            return None
+    for _ in range(len(grafo)):
+        v = anterior[v]
+    ciclo = [v]
+    u = anterior[v]
+    while u != v:
+        ciclo.append(u)
+        u = anterior[u]
+    ciclo.append(v)
+    return ciclo[::-1]
+
+ciclo = achar_ciclo_negativo(com_ciclo, "A")
+print(ciclo, custo(com_ciclo, ciclo))
+print(achar_ciclo_negativo(fretes, "A"))
+```
+
+```
+['D', 'C', 'B', 'D'] -1
+None
+```
+
+- **A forma é a de `achar_ciclo`**, da seção 5.4: o primeiro vértice aparece de novo no fim. Por isso `custo` soma a volta inteira. É o mesmo ciclo da etapa 2, contado a partir de D.
+- **Se houver vários ciclos negativos**, ela devolve um deles.
+- **Por que os anteriores nunca acabam em `None`?** Quem mudou na rodada n usou uma distância que mudou na rodada n − 1 ou depois. Essa, por sua vez, usou uma que mudou na n − 2 ou depois, e assim por diante. Chegar à origem exigiria n passos, e um caminho sem repetição tem no máximo n − 1.
+
+::: {.callout-warning}
+## Não use `recuperar_caminho` com ciclo
+Ela segue os anteriores até achar `None`. Em uma volta, isso nunca acontece, e o programa não termina. É outro motivo para `bellman_ford` não devolver o `anterior` nesse caso.
+:::
+
+## 5. Testes e análise de complexidade
+
+### Testes
+
+O gabarito é, de novo, a definição, com `todos_os_caminhos`, da seção 5.3. Ela lista os caminhos **sem repetição**. Se não há ciclo negativo, o melhor deles é a resposta. E há um ciclo negativo quando, para alguma seta de u para v, um caminho de v até u mais a seta soma menos que zero:
+
+```python
+import random
+
+def sortear_dirigido(n, menor_peso=-3, maior_peso=9):
+    pares = [(u, v) for u in range(n) for v in range(n) if u != v]
+    m = random.randint(0, min(len(pares), 2 * n))
+    return criar_grafo([(u, v, random.randint(menor_peso, maior_peso))
+                        for u, v in random.sample(pares, m)],
+                       vertices=range(n), dirigido=True)
+
+def tem_ciclo_negativo(grafo, origem):
+    return any(custo(grafo, c) + peso < 0
+               for u in grafo if todos_os_caminhos(grafo, origem, u)
+               for v, peso in grafo[u].items()
+               for c in todos_os_caminhos(grafo, v, u))
+
+random.seed(6)
+com, sem = 0, 0
+for _ in range(2000):
+    grafo = sortear_dirigido(random.randint(1, 6))
+    resposta = bellman_ford(grafo, 0)
+    ciclo = achar_ciclo_negativo(grafo, 0)
+    if tem_ciclo_negativo(grafo, 0):
+        com += 1
+        assert resposta is None
+        assert ciclo[0] == ciclo[-1] and custo(grafo, ciclo) < 0
+        continue
+    sem += 1
+    assert ciclo is None
+    distancia, anterior = resposta
+    for v in grafo:
+        caminhos = todos_os_caminhos(grafo, 0, v)
+        assert (v in distancia) == (len(caminhos) > 0)
+        if caminhos:
+            assert distancia[v] == min(custo(grafo, c) for c in caminhos)
+            assert distancia[v] == custo(grafo, recuperar_caminho(anterior, v))
+print(com, "com ciclo negativo e", sem, "sem")
+```
+
+```
+161 com ciclo negativo e 1839 sem
+```
+
+Contar os dois casos é parte do teste. Se quase nenhum grafo tivesse ciclo, a outra metade do código estaria sem conferência.
+
+Falta comparar com o algoritmo que já conhecemos. Sem pesos negativos, os dois precisam concordar:
+
+```python
+for _ in range(2000):
+    grafo = sortear_dirigido(random.randint(1, 30), menor_peso=0)
+    assert bellman_ford(grafo, 0)[0] == dijkstra(grafo, 0)[0]
+print("2000 grafos conferidos")
+```
+
+```
+2000 grafos conferidos
+```
+
+Comparamos só as distâncias. Com empates, os dois podem escolher caminhos diferentes, de mesmo custo.
+
+### Quanto custa
+
+- **Uma rodada** olha todos os vértices e todas as arestas: O(n + m), em média.
+- **São até n rodadas.** O total é O(n(n + m)). Em geral, há pelo menos tantas arestas quanto vértices, e então escrevemos **O(n · m)**.
+- **A memória extra** é O(n): só os dois dicionários.
+
+| | `dijkstra` | `bellman_ford` |
+|---|:-:|:-:|
+| Aceita peso negativo? | não | **sim** |
+| Percebe ciclo negativo? | não | **sim** |
+| Quantas vezes olha cada vértice | uma | até n |
+| Tempo no pior caso | **O((n + m) log n)** | O(n · m) |
+| Com mil vértices e 5 mil arestas | ~ 60 mil | ~ 5 milhões |
+
+: {tbl-colwidths="[44,28,28]"}
+
+A última linha é só a fórmula com os números dentro, para dar uma ideia da diferença.
+
+### Na prática: a ordem das arestas
+
+O pior caso acontece? Depende da ordem em que as arestas aparecem. Vamos contar as rodadas em uma fila de mil vértices, cada um com uma seta para o seguinte, e na cidade de 10 mil cruzamentos da seção 6.1. Nos dois casos, testamos uma ordem favorável e outra não:
+
+```python
+def contar_rodadas(grafo, origem):
+    distancia, anterior = {origem: 0}, {origem: None}
+    rodadas = 1
+    while fazer_rodada(grafo, distancia, anterior) is not None:
+        rodadas += 1
+    return rodadas
+
+def reordenar(grafo, ordem):
+    return {u: grafo[u] for u in ordem}
+
+fila = criar_grafo([(i, i + 1, 1) for i in range(999)], dirigido=True)
+print(contar_rodadas(fila, 0))
+print(contar_rodadas(reordenar(fila, reversed(range(1000))), 0))
+
+random.seed(1)
+cidade = criar_cidade(100)
+print(contar_rodadas(cidade, (0, 0)))
+print(contar_rodadas(reordenar(cidade, random.sample(list(cidade), 10000)),
+                     (0, 0)))
+```
+
+| Grafo | Ordem dos vértices | Rodadas | Arestas olhadas, no máximo |
+|---|---|--:|--:|
+| Fila, n = 1000 | da origem para o fim | 2 | 1998 |
+| Fila, n = 1000 | do fim para a origem | 1000 | 999 000 |
+| Cidade, n = 10 000 | rua por rua | 13 | 514 800 |
+| Cidade, n = 10 000 | sorteada | 97 | 3 841 200 |
+
+: {tbl-colwidths="[26,32,16,26]"}
+
+- **O pior caso existe.** Na fila ao contrário, cada rodada acerta um só vértice. São n rodadas, com a última, que só confirma.
+- **Parar cedo ajuda muito.** Na cidade, o limite seria de 10 mil rodadas, e bastaram 13, ou 97 com a ordem sorteada.
+- **Mesmo assim, o Dijkstra ganha.** Ele olha cada aresta da cidade uma vez por sentido: 39 600 ao todo.
+
+`contar_rodadas` só serve sem ciclo negativo. Com um, ela não terminaria.
+
+### Onde ele é usado
+
+O Bellman-Ford não precisa de um heap nem de ver o grafo inteiro: cada vértice só conversa com os vizinhos. Por isso a ideia serve a redes de computadores. No protocolo RIP, um dos mais antigos da internet, cada roteador avisa aos vizinhos as distâncias que conhece, e eles relaxam as suas.
+
+| Situação | O que usar |
+|---|---|
+| Nenhum peso negativo | [`dijkstra`](6-1-dijkstra.qmd) |
+| Há pesos negativos, com direção | `bellman_ford` |
+| É preciso saber se há ciclo negativo | `bellman_ford` ou `achar_ciclo_negativo` |
+| Há pesos negativos, mas nenhum ciclo | uma só rodada, em ordem topológica: exercício 1 |
+| Distâncias entre todos os pares | o método da [seção 6.4](6-4-grafos-na-pratica.qmd) |
+
+: {tbl-colwidths="[52,48]"}
+
+### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-6-2).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. **D 0, C −2, B −6, E −4.** A não é alcançada. São **4** rodadas: a primeira acha C e E, a segunda acha B e melhora E, a terceira melhora E de novo, e a quarta não muda nada.
+2. **A de E**, que está com 5 e devia ter 4. O caminho já é o certo, A, D, C, B, E. O anterior estava certo, mas a distância ainda usava o 3 antigo de B. Antes do fim, a distância e o caminho podem não combinar.
+3. **Não.** O grafo dos fretes não tem ciclo nenhum. Sem volta, não há o que repetir, por menor que seja o peso.
+4. **1.** A volta soma −4 + 3 + 1 = 0, e um ciclo de soma zero não atrapalha. Com 0, a soma é −1.
+5. **`None`.** Ir de A a C e voltar custa −2. Em um grafo sem direção, a aresta negativa é um ciclo negativo.
+6. **Não.** A rodada 13 faria as mesmas contas, com os mesmos números.
+7. `2 3 4 3`. As arestas estão na pior ordem, e cada rodada alcança um vértice a mais. A distância de S é 4 − 2 + 1 = 3.
+:::
+
+## Pratique
+
+1. O grafo dos fretes pediu quatro rodadas na ordem alfabética. Em que ordem dos vértices a **primeira** rodada já acerta tudo? Que função da [seção 5.4](5-4-ordenacao-topologica.qmd) acha essa ordem? Escreva `distancias_sem_ciclos(grafo, origem)`, que faz uma só rodada. Quanto ela custa?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Em uma **ordem topológica**: A, D, C, B, E. Nela, quando chega a vez de u, todas as setas que entram em u já foram relaxadas, e a distância dele é definitiva.
+
+```python
+def distancias_sem_ciclos(grafo, origem):
+    ordem = ordem_topologica(grafo)
+    if ordem is None:
+        return None
+    distancia, anterior = {origem: 0}, {origem: None}
+    fazer_rodada(reordenar(grafo, ordem), distancia, anterior)
+    return distancia, anterior
+
+print(ordem_topologica(fretes))
+print(distancias_sem_ciclos(fretes, "A")[0])
+```
+
+```
+['A', 'D', 'C', 'B', 'E']
+{'A': 0, 'C': 6, 'D': 8, 'E': 4, 'B': 2}
+```
+
+São O(n + m), menos até que o Dijkstra, e com pesos negativos. Mas só serve a grafos sem **nenhum** ciclo, nem os positivos.
+:::
+
+2. Um colega quer detectar o ciclo negativo de outro jeito: "se existe um, a distância da origem fica menor que zero". Ele fez n rodadas e testou. Mostre, com `com_ciclo`, um caso em que ele erra e um em que acerta. Qual é o engano?
+
+```python
+def tem_ciclo_apressado(grafo, origem):
+    distancia, anterior = {origem: 0}, {origem: None}
+    for _ in range(len(grafo)):
+        fazer_rodada(grafo, distancia, anterior)
+    return distancia[origem] < 0
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+for origem in "AC":
+    print(origem, tem_ciclo_apressado(com_ciclo, origem),
+          achar_ciclo_negativo(com_ciclo, origem))
+```
+
+```
+A False ['D', 'C', 'B', 'D']
+C True ['D', 'C', 'B', 'D']
+```
+
+A distância da origem só melhora se houver um caminho de volta **até ela**. Nenhuma seta chega a A, e a distância dela fica em 0 para sempre, embora o ciclo esteja logo adiante. O teste certo é se **alguma** distância ainda muda na rodada n.
+:::
+
+3. O motorista aceita no máximo **k** trechos, mesmo que pague mais. Escreva `com_ate_k_trechos(grafo, origem, k)`, que devolve as distâncias usando até k arestas. Por que `fazer_rodada`, chamada k vezes, não serve? Teste na rede de lojas, de A até F, com k igual a 2, 3 e 4.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Em uma rodada, `fazer_rodada` pode andar mais de uma aresta, porque usa as distâncias que acabaram de mudar. Foi assim que a rodada 1 dos fretes chegou a B. Aqui, cada rodada precisa partir de uma **cópia** das distâncias da anterior:
+
+```python
+def com_ate_k_trechos(grafo, origem, k):
+    distancia = {origem: 0}
+    for _ in range(k):
+        antes = distancia.copy()
+        for u in antes:
+            for v, peso in grafo[u].items():
+                novo = antes[u] + peso
+                if v not in distancia or novo < distancia[v]:
+                    distancia[v] = novo
+    return distancia
+
+for k in (2, 3, 4):
+    print(k, com_ate_k_trechos(lojas, "A", k).get("F"))
+```
+
+```
+2 None
+3 18
+4 16
+```
+
+Com 2 trechos, não dá para chegar. Com 3, o melhor é A, B, D, F, a resposta da busca em largura. Com 4, é a do Dijkstra. O custo é O(k(n + m)). É a versão da tabela com "só as distâncias da rodada anterior", citada na etapa 1.
+:::
+
+4. Uma casa de câmbio fictícia publicou as taxas abaixo: 1 real compra 0,20 dólar, e assim por diante. Existe uma sequência de trocas que começa com reais e termina com **mais** reais? Use `achar_ciclo_negativo`, sem mudar nada nele. Dica: o exercício 5 da [seção 6.1](6-1-dijkstra.qmd) também trocou um produto por uma soma.
+
+```python
+taxas = [("dólar", "euro", 0.9), ("dólar", "real", 4.9),
+         ("euro", "dólar", 1.08), ("euro", "real", 5.7),
+         ("real", "dólar", 0.2), ("real", "euro", 0.17)]
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Uma sequência de trocas **multiplica** as taxas, e há lucro se o produto de uma volta passa de 1. Com o peso −log da taxa, o produto maior que 1 vira uma soma **menor que 0**: um ciclo negativo.
+
+```python
+import math
+
+cambio = criar_grafo([(u, v, -math.log(taxa)) for u, v, taxa in taxas],
+                     dirigido=True)
+volta = achar_ciclo_negativo(cambio, "real")
+print(volta, round(math.exp(-custo(cambio, volta)), 4))
+```
+
+```
+['dólar', 'euro', 'real', 'dólar'] 1.026
+```
+
+A volta pode começar em qualquer moeda dela. Com reais, a ordem é real, dólar, euro, real, e cada 100 viram 102,60: 100 × 0,2 × 0,9 × 5,7. Aqui, o Dijkstra não serviria, porque uma taxa maior que 1 tem −log negativo.
+
+No mercado real, diferenças assim são pequenas e somem depressa, e as tarifas costumam ser maiores que o ganho. E cuidado com o arredondamento: com números de ponto flutuante, uma volta de produto exatamente 1 pode parecer um ciclo negativo minúsculo. Em um programa sério, exija uma melhora mínima, como `novo < distancia[v] - 1e-9`.
+:::
+
+5. `achar_ciclo_negativo` só vê o que a origem alcança. Escreva `ciclo_em_qualquer_parte(grafo)`, que procura no grafo inteiro com **uma** execução, e não uma por origem. Dica: e se todos os vértices começassem com distância 0?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+É como criar uma origem falsa, com uma seta de peso 0 para cada vértice. Ela alcança todos e não cria ciclos, porque nenhuma seta chega a ela. Basta mudar os dicionários iniciais:
+
+```python
+def ciclo_em_qualquer_parte(grafo):
+    distancia = {v: 0 for v in grafo}
+    anterior = {v: None for v in grafo}
+    for _ in range(len(grafo)):
+        v = fazer_rodada(grafo, distancia, anterior)
+        if v is None:
+            return None
+    for _ in range(len(grafo)):
+        v = anterior[v]
+    ciclo = [v]
+    while len(ciclo) == 1 or ciclo[-1] != v:
+        ciclo.append(anterior[ciclo[-1]])
+    return ciclo[::-1]
+
+separado = criar_grafo([("P", "Q", 1), ("X", "Y", 2), ("Y", "X", -3)],
+                       dirigido=True)
+print(achar_ciclo_negativo(separado, "P"))
+print(ciclo_em_qualquer_parte(separado))
+```
+
+```
+None
+['X', 'Y', 'X']
+```
+
+As distâncias dessa busca não respondem a nenhuma pergunta sobre caminhos. Só o ciclo interessa.
+:::
+
+6. **Desafio.** Diante de um ciclo negativo, `bellman_ford` devolve `None` e joga fora o que sabia. Mas só os vértices que vêm **depois** do ciclo ficam sem resposta. Escreva `distancias_possiveis(grafo, origem)`, que devolve as distâncias dos que têm resposta e o conjunto dos que não têm. Teste acrescentando a `com_ciclo` as setas de A para E, com peso 6, e de D para F, com peso 1.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Depois de n rodadas, quem tem resposta já está com a distância certa e não muda mais. Em cada ciclo negativo alcançado, ao menos um vértice ainda muda na rodada seguinte. Quem muda está sem resposta, e também todos os que ele alcança. A busca em largura acha esses:
+
+```python
+def distancias_possiveis(grafo, origem):
+    distancia, anterior = {origem: 0}, {origem: None}
+    for _ in range(len(grafo)):
+        fazer_rodada(grafo, distancia, anterior)
+    antes = distancia.copy()
+    fazer_rodada(grafo, distancia, anterior)
+    sem_resposta = set()
+    for v in antes:
+        if distancia[v] != antes[v] and v not in sem_resposta:
+            sem_resposta |= set(busca_em_largura(grafo, v)[0])
+    certas = {v: antes[v] for v in antes if v not in sem_resposta}
+    return certas, sem_resposta
+
+maior = criar_grafo([("A", "B", 2), ("A", "C", 5), ("A", "E", 6),
+                     ("B", "D", 3), ("C", "B", -4), ("D", "C", 0),
+                     ("D", "F", 1)], vertices="ABCDEF", dirigido=True)
+certas, sem_resposta = distancias_possiveis(maior, "A")
+print(certas, sorted(sem_resposta))
+```
+
+```
+{'A': 0, 'E': 6} ['B', 'C', 'D', 'F']
+```
+
+A e E não dependem do ciclo. F não está nele, mas vem depois: dá para ficar mais rico à vontade antes de ir até F. As rodadas custam O(n(n + m)), e as buscas não passam disso, porque são no máximo n.
+:::
+
+## Resumo
+
+- Com pesos negativos, nenhuma distância é definitiva antes do fim. O Bellman-Ford não fecha vértices: relaxa **todas** as arestas, em rodadas.
+- Cada rodada acerta pelo menos mais um vértice de cada caminho mais barato. Sem ciclo negativo, n − 1 rodadas bastam, e dá para parar quando uma não muda nada.
+- Um **ciclo negativo** é uma volta cuja soma é menor que zero. Se a origem o alcança, não há caminho mais barato para quem vem depois dele.
+- Se a rodada n ainda muda alguma distância, há um ciclo negativo.
+- `bellman_ford` devolve `distancia` e `anterior`, como `dijkstra`, ou `None`, se há ciclo negativo. `achar_ciclo_negativo` mostra qual é o ciclo.
+- O tempo é O(n · m), contra O((n + m) log n) do Dijkstra. Use o Bellman-Ford só quando houver pesos negativos.
+- Em um grafo sem direção, uma aresta negativa já é um ciclo negativo.
