@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>O relaxamento da ligação entre C e B, antes e depois</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="860" height="300" rx="10" fill="#fcf6f8"/>
+<text x="30" y="36" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Antes</text>
+<line x1="80" y1="160" x2="270" y2="90" stroke="#62182d" stroke-width="4"/>
+<circle cx="175.0" cy="125.0" r="14" fill="#fcf6f8"/>
+<text x="175.0" y="131.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">7</text>
+<line x1="80" y1="160" x2="270" y2="230" stroke="#62182d" stroke-width="4"/>
+<circle cx="175.0" cy="195.0" r="14" fill="#fcf6f8"/>
+<text x="175.0" y="201.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">3</text>
+<line x1="270" y1="230" x2="270" y2="90" stroke="#62575a" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="270.0" cy="160.0" r="14" fill="#fcf6f8"/>
+<text x="270.0" y="166.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="80" cy="160" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="80" y="166.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="270" cy="230" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="270" y="236.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="270" cy="90" r="24" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="270" y="96.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<text x="80" y="206" font-size="16" fill="#20090f" text-anchor="middle" font-weight="bold">0</text>
+<text x="306" y="236" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">3, por A</text>
+<text x="306" y="96" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">7, por A</text>
+<text x="280" y="284" font-size="15" fill="#62575a" text-anchor="middle"></text>
+<text x="460" y="36" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">Depois</text>
+<line x1="510" y1="160" x2="700" y2="90" stroke="#62575a" stroke-width="1.5" stroke-dasharray="4 5"/>
+<circle cx="605.0" cy="125.0" r="14" fill="#fcf6f8"/>
+<text x="605.0" y="131.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">7</text>
+<line x1="510" y1="160" x2="700" y2="230" stroke="#62182d" stroke-width="4"/>
+<circle cx="605.0" cy="195.0" r="14" fill="#fcf6f8"/>
+<text x="605.0" y="201.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">3</text>
+<line x1="700" y1="230" x2="700" y2="90" stroke="#62182d" stroke-width="4"/>
+<circle cx="700.0" cy="160.0" r="14" fill="#fcf6f8"/>
+<text x="700.0" y="166.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="510" cy="160" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="510" y="166.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="700" cy="230" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="700" y="236.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="700" cy="90" r="24" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="700" y="96.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<text x="510" y="206" font-size="16" fill="#20090f" text-anchor="middle" font-weight="bold">0</text>
+<text x="736" y="236" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">3, por A</text>
+<text x="736" y="96" font-size="16" fill="#20090f" text-anchor="start" font-weight="bold">5, por C</text>
+<text x="710" y="284" font-size="15" fill="#62575a" text-anchor="middle">3 + 2 = 5, menor que 7</text>
+<line x1="430" y1="20" x2="430" y2="280" stroke="#dccbd0" stroke-width="1"/>
+</svg>

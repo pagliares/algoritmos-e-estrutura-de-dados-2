@@ -271,7 +271,8 @@
 
   // Desenha um grafo de criarGrafo num <svg>. `aparencia` tem duas funções, que
   // devolvem { classe, nota, leitura } ou null, para não mostrar:
-  // vertice(nome) e aresta(k), com k a posição em grafo.arestas.
+  // vertice(nome) e aresta(k), com k a posição em grafo.arestas. Num vértice,
+  // `acima: true` põe a nota em cima do círculo, e não embaixo.
   function desenharGrafo(quadro, grafo, aparencia) {
     const letras = Math.max(...grafo.vertices.map(([nome]) => nome.length));
     const raio = letras > 4 ? 31 : letras > 2 ? 25 : 20;
@@ -309,7 +310,7 @@
       return vista && svg("g", { class: `sim-no ${vista.classe || ""}` },
         svg("circle", { cx: x, cy: y, r: raio }),
         svg("text", { x, y: y + 6, style: fonte }, nome),
-        vista.nota ? svg("text", { class: "sim-nota-no", x, y: y + raio + 15 }, vista.nota) : null);
+        vista.nota ? svg("text", { class: "sim-nota-no", x, y: vista.acima ? y - raio - 7 : y + raio + 15 }, vista.nota) : null);
     });
     quadro.setAttribute("aria-label", `Grafo com os vértices ${grafo.vertices.map((v) => v[0]).join(", ")}. `
       + (lidas.length ? `Arestas: ${lidas.join("; ")}.` : "Nenhuma aresta."));
