@@ -1,0 +1,300 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 32 · Revisão para a Prova 2"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Revisão para a Prova 2 {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 32
+:::
+
+::: {.secao-livro}
+Livro · capítulos 5 e 6
+:::
+
+## Roteiro da aula
+
+- O seu autodiagnóstico e as convenções da disciplina
+- Aquecimento: verdadeiro ou falso
+- Representação, buscas, ordem e componentes: questões 1 a 4
+- Caminhos mínimos e árvore geradora: questões 5 a 8
+- Escolha do algoritmo: questão 9
+- Dúvidas e como estudar até a prova
+
+Resolva no papel, sem executar nada. Anote o que discutirmos: em casa, você vai resolver as questões de novo.
+
+::: {.notes}
+Sugestão de tempo: autodiagnóstico e convenções, 4 min; aquecimento, 9 min; questões 1 a 4, 35 min (8, 9, 8 e 10); questões 5 a 8, 38 min (10, 10, 9 e 9); questão 9, 9 min; dúvidas e encerramento, 5 min. Em cada questão: alguns minutos sozinho, a comparação em dupla e a discussão com a turma. Se o tempo apertar, deixe para casa as questões 1 e 4 ou as da linha em que a turma está mais segura.
+:::
+
+## Por onde começar
+
+Dê a si mesmo uma nota em cada linha: **1**, não sei começar; **2**, faço com consulta; **3**, faço sozinho.
+
+| Você consegue, sem consulta... | Questões | Livro |
+|---|:-:|:-:|
+| passar do desenho à matriz e às listas, e comparar os custos | 1 | [5.1](../../livro/5-1-grafos.qmd) |
+| fazer as duas buscas, com a fila, a pilha e os anteriores | 2 | [5.2](../../livro/5-2-busca-em-largura.qmd) e [5.3](../../livro/5-3-busca-em-profundidade.qmd) |
+| achar uma ordem topológica, um ciclo e os componentes fortes | 3 e 4 | [5.4](../../livro/5-4-ordenacao-topologica.qmd) e [5.5](../../livro/5-5-componentes-fortemente-conexos.qmd) |
+| preencher as tabelas do Dijkstra e do Bellman-Ford | 5 e 6 | [6.1](../../livro/6-1-dijkstra.qmd) e [6.2](../../livro/6-2-bellman-ford.qmd) |
+| fazer o Kruskal, com os representantes, e o Prim | 7 | [6.3](../../livro/6-3-arvore-geradora-minima.qmd) |
+| fazer uma rodada do Floyd-Warshall; escolher o algoritmo | 8 e 9 | [6.4](../../livro/6-4-grafos-na-pratica.qmd) |
+
+: {tbl-colwidths="[62,16,22]"}
+
+::: {.notes}
+Um minuto para as notas. Peça que levantem a mão para cada nota 1 e anote a contagem no quadro. As linhas com mais mãos merecem mais tempo.
+:::
+
+## As convenções da disciplina
+
+Com elas, cada questão tem uma só resposta:
+
+| | Convenção |
+|---|---|
+| Empates e vizinhos | sempre em **ordem alfabética** |
+| Ordem topológica | a seta u → v diz que u vem **antes** de v |
+| Componentes fortes | a segunda busca é no **transposto**, do último a terminar para o primeiro |
+| Bellman-Ford | arestas em ordem alfabética, com a distância **mais recente**; para na rodada que não muda nada ou na rodada n |
+| Kruskal | para com **n − 1** aceites |
+| União de grupos | a raiz do menor aponta para a do maior; com tamanhos iguais, fica a de **nome menor** |
+| Floyd-Warshall | libera em ordem alfabética; para se surge um **negativo na diagonal** |
+
+: {tbl-colwidths="[27,73]"}
+
+::: {.notes}
+Estas convenções valem também na prova. Outros livros fazem algumas destas escolhas de outro jeito: as respostas finais costumam ser as mesmas, mas as tabelas do meio mudam. Na busca em largura, o vértice é marcado quando entra na fila.
+:::
+
+## Aquecimento: verdadeiro ou falso?
+
+Justifique em uma frase ou com um exemplo pequeno.
+
+1. Todo grafo sem direção com 10 vértices e 10 arestas tem um ciclo.
+2. Se a busca em largura dá a mesma distância a dois vértices, não há aresta entre eles.
+3. Se só há uma ordem topológica, um caminho passa por todos.
+4. A aresta mais pesada nunca está na árvore geradora mínima.
+5. Se há um peso negativo, o Dijkstra erra pelo menos uma distância.
+6. Em um grafo fortemente conexo e sem ciclo negativo, a matriz final do Floyd-Warshall não tem posição vazia.
+
+::: {.notes}
+Peça que levantem a mão antes de discutir cada item. Os itens que dividirem a turma mostram onde gastar mais tempo hoje. Para mostrar que uma frase é falsa, basta um exemplo, e dois ou três vértices costumam ser suficientes.
+:::
+
+## Questão 1 · Listas com defeito {.codigo-compacto}
+
+Estas listas deveriam representar um grafo **sem direção**, com pesos:
+
+```{.python code-line-numbers="false"}
+g = {"A": {"B": 4, "C": 2},
+     "B": {"A": 4, "D": 3},
+     "C": {"A": 2, "B": 7, "D": 6},
+     "D": {"B": 5, "C": 6, "E": 1}}
+```
+
+a. Ache os três defeitos.
+b. B–C existe, e B–D pesa 5. Desenhe o grafo e escreva a matriz.
+c. Com 50 mil vértices e 200 mil arestas, sem direção, quantas posições tem a matriz? E quantos vizinhos há nas listas?
+d. Em um grafo **dirigido**, u → v diz que u segue v. Escreva `mutuos(rede)`, que conta os pares que se seguem, cada um uma só vez. Quanto custa?
+
+::: {.notes}
+Se a turma travar no item a, peça que confiram cada aresta nos dois sentidos. No item d, aceite qualquer solução correta, mas discuta o custo: quem compara todos os pares de vértices paga mais do que precisa.
+:::
+
+## Questão 2 · Duas buscas, um grafo
+
+:::: {.columns}
+::: {.column width="44%"}
+![](../../livro/figuras/aula-32-buscas.svg){.nostretch fig-alt="Grafo sem direção com oito vértices. Arestas: A–B, A–D, B–C, B–E, C–F, D–E, E–F e G–H." width="100%"}
+:::
+::: {.column width="56%"}
+a. Busca em **largura** a partir de E: distâncias e anteriores. O que há na fila logo depois que B sai e os vizinhos dele entram?
+
+b. Busca em **profundidade** a partir de E: ordem da visita e de término.
+
+c. Que caminho de E até D cada busca dá?
+:::
+::::
+
+d. Que aresta nova deixa **todos** a no máximo 2 de E?
+e. Escreva `mais_longe(grafo, origem)`, que devolve a lista dos alcançados à maior distância. Quanto custa?
+
+::: {.notes}
+Peça a fila e a pilha no papel, e não só o resultado: na prova, elas mostram onde o raciocínio se perdeu. No item e, a função pode usar busca_em_largura, que devolve dois dicionários.
+:::
+
+## Questão 3 · Quem vem antes
+
+:::: {.columns}
+::: {.column width="44%"}
+![](../../livro/figuras/aula-32-tarefas.svg){.nostretch fig-alt="Grafo dirigido com sete tarefas. Setas: A para D, B para E, C para A, C para E, D para G, E para D, E para F e F para G." width="100%"}
+:::
+::: {.column width="56%"}
+a. Faça a busca em profundidade do grafo inteiro. Qual é a ordem de término? E a ordem topológica?
+
+b. Ache outra ordem pelo **grau de entrada**, com uma fila. Mostre os graus no começo.
+
+c. Qual destas setas criaria um ciclo: A → B, D → E ou F → A? Que ciclo?
+:::
+::::
+
+d. Com essa seta, que tarefas o método do item b libera? Das que sobram, quais **não** fazem parte do ciclo?
+
+::: {.notes}
+No item a, a primeira origem é A. Quem começar por C, porque nenhuma seta chega a ela, acha outra ordem: serve para mostrar que o método funciona com qualquer origem, mas a convenção é a alfabética.
+:::
+
+## Questão 4 · Ida e volta
+
+:::: {.columns}
+::: {.column width="48%"}
+![](../../livro/figuras/aula-32-componentes.svg){.nostretch fig-alt="Grafo dirigido com oito vértices. Setas: A para B, B para C, B para E, C para D, D para C, D para G, E para A, E para F, F para G, G para F, H para D e H para G." width="100%"}
+:::
+::: {.column width="52%"}
+a. Faça a primeira busca do algoritmo de Kosaraju. Qual é a ordem de término?
+
+b. Faça a segunda busca. Dê os componentes, na ordem em que aparecem.
+
+c. Desenhe o mapa dos componentes.
+:::
+::::
+
+d. Com **uma** seta nova, dá para deixar o grafo fortemente conexo? Se não der, quantas são necessárias? Mostre quais.
+
+::: {.notes}
+Desenhe o transposto no quadro só depois que a turma tentar. O erro comum é fazer a segunda busca no grafo original. No item d, o mapa do item c responde mais depressa que o grafo.
+:::
+
+## Questão 5 · Sete cidades, a partir de A
+
+:::: {.columns}
+::: {.column width="46%"}
+![](../../livro/figuras/aula-32-cidades.svg){.nostretch fig-alt="Grafo sem direção com sete cidades. Trechos: A–B 9, A–C 5, B–C 7, B–D 8, C–E 8, D–E 1, D–F 3, E–F 6, E–G 1 e F–G 2." width="100%"}
+:::
+::: {.column width="54%"}
+a. Faça a tabela do Dijkstra, a partir de **A**, e diga em que ordem as cidades fecham. **Risque** as distâncias trocadas, sem apagar.
+
+b. Qual é o caminho até F? E o custo?
+
+c. Com o heap, quantas entradas são inseridas, com a de A? E ignoradas: quais?
+:::
+::::
+
+d. Até que valor inteiro o trecho B–D pode cair sem mudar **nenhuma** distância?
+
+::: {.notes}
+Dê tempo para a tabela inteira. No item c, as entradas ignoradas são lidas na própria tabela, para quem riscou sem apagar. No item d, não é preciso refazer o algoritmo.
+:::
+
+## Questão 6 · Com pesos negativos
+
+:::: {.columns}
+::: {.column width="46%"}
+![](../../livro/figuras/aula-32-negativos.svg){.nostretch fig-alt="Grafo dirigido com cinco vértices. Setas: A para B, 5; A para E, menos 4; B para C, 2; B para E, 6; C para D, menos 3; D para B, 4; E para D, 2." width="100%"}
+:::
+::: {.column width="54%"}
+a. Faça a tabela do Bellman-Ford, a partir de A: uma coluna por rodada, com as distâncias e os anteriores.
+
+b. Por que o algoritmo para na rodada em que parou?
+
+c. Qual é o caminho mais barato até C?
+:::
+::::
+
+d. Até que inteiro o peso de C → D pode cair sem criar um ciclo negativo?
+e. Com um a menos que isso, em que rodada o algoritmo descobre o ciclo? O que `bellman_ford` devolve?
+
+::: {.notes}
+Escreva no quadro as setas em ordem alfabética: A→B, A→E, B→C, B→E, C→D, D→B e E→D. Cobre o uso da distância mais recente, mesmo que ela tenha mudado na mesma rodada. No item e, não é preciso fazer as contas de todas as rodadas.
+:::
+
+## Questão 7 · Outra pergunta
+
+:::: {.columns}
+::: {.column width="46%"}
+![](../../livro/figuras/aula-32-cidades.svg){.nostretch fig-alt="O mesmo grafo da questão 5. Trechos: A–B 9, A–C 5, B–C 7, B–D 8, C–E 8, D–E 1, D–F 3, E–F 6, E–G 1 e F–G 2." width="100%"}
+:::
+::: {.column width="54%"}
+Agora, o peso é o custo de **construir**.
+
+a. Kruskal: as arestas examinadas, em ordem, com aceita ou recusada, e a soma.
+
+b. Na última união, que raiz aponta para qual? Por quê?
+:::
+::::
+
+c. Prim a partir de A: em que ordem as cidades entram, e com que ligações?
+d. Que trechos estão só nesta árvore ou só na da questão 5? Por que o anterior de B muda?
+
+::: {.notes}
+Os erros comuns são somar o que já foi gasto, no Prim, e escolher o representante só pelo nome, sem olhar o tamanho. O item d pode ir para casa.
+:::
+
+## Questão 8 · Floyd-Warshall pela metade
+
+:::: {.columns}
+::: {.column width="40%"}
+
+| de \\ para | A | B | C | D |
+|:-:|:-:|:-:|:-:|:-:|
+| **A** | 0 | 5 | 7 | 14 |
+| **B** | | 0 | 2 | 9 |
+| **C** | 4 | 9 | 0 | −2 |
+| **D** | 4 | 6 | 8 | 0 |
+
+:::
+::: {.column width="60%"}
+Os vértices **A** e **B** já foram liberados.
+
+a. Libere C. Que posições mudam, e para quanto?
+
+b. Libere D e escreva a matriz final.
+
+c. Só por esta matriz, dá para ter certeza de que existe a seta C → D? E a seta A → C?
+:::
+::::
+
+d. Volte à matriz acima e troque o −2 por **−9**. O que acontece ao liberar C? O que `floyd_warshall` devolve?
+
+::: {.notes}
+Peça que destaquem a linha e a coluna do vértice liberado antes de fazer as contas. No item c, a pergunta é que caminhos a matriz já considerou até aqui.
+:::
+
+## Questão 9 · Que algoritmo?
+
+Dê os **vértices**, as **arestas**, a direção, o peso, o algoritmo e o **custo**.
+
+a. Manter só os cabos que ligam todas as cidades pelo menor custo.
+b. Achar o menor consumo de um carro elétrico, da garagem até cada cliente. Ele **recupera** bateria nas descidas. Pode haver um ciclo negativo?
+c. Achar os arquivos de um programa que dependem uns dos outros, em grupos.
+d. Mostrar a viagem de metrô que passa por menos estações.
+e. Calcular o tempo entre **todos** os pares de 300 postos de saúde, com 900 estradas.
+
+::: {.notes}
+Peça primeiro o grafo e só depois o algoritmo. No item e, pergunte se há mais de uma boa escolha. Quem travar deve voltar às perguntas da aula 31: a resposta é uma ordem, um grupo, uma rede ou um caminho? A partir de uma origem ou entre todos os pares?
+:::
+
+## Até a prova
+
+- **Dúvidas:** qual questão você ainda não saberia resolver sozinho?
+- **Refaça as nove questões sem consulta.** Depois, confira com as funções do livro.
+- **Escreva de memória:** `busca_em_largura`, `visitar`, `dijkstra` e `kruskal`.
+- **Uma página de resumo:** o que cada algoritmo responde, o que exige do grafo e quanto custa.
+- **Para praticar mais:** simuladores e exercícios do [livro](../../livro/index.qmd).
+
+Na próxima aula: a **Prova 2**, sobre as aulas 21 a 31 ([cronograma](../../cronograma.qmd)).

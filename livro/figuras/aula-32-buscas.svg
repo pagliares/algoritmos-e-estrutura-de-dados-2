@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 250" width="560" height="250" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Grafo sem direção com oito vértices, para as duas buscas</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="560" height="250" rx="10" fill="#fcf6f8"/>
+<line x1="60" y1="60" x2="200" y2="60" stroke="#62182d" stroke-width="2"/>
+<line x1="60" y1="60" x2="60" y2="190" stroke="#62182d" stroke-width="2"/>
+<line x1="200" y1="60" x2="340" y2="60" stroke="#62182d" stroke-width="2"/>
+<line x1="200" y1="60" x2="200" y2="190" stroke="#62182d" stroke-width="2"/>
+<line x1="340" y1="60" x2="340" y2="190" stroke="#62182d" stroke-width="2"/>
+<line x1="60" y1="190" x2="200" y2="190" stroke="#62182d" stroke-width="2"/>
+<line x1="200" y1="190" x2="340" y2="190" stroke="#62182d" stroke-width="2"/>
+<line x1="490" y1="60" x2="490" y2="190" stroke="#62182d" stroke-width="2"/>
+<circle cx="60" cy="60" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="60" y="66.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="200" cy="60" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="200" y="66.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="340" cy="60" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="340" y="66.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="60" cy="190" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="60" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="200" cy="190" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="200" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="340" cy="190" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="340" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="490" cy="60" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="490" y="66.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+<circle cx="490" cy="190" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="490" y="196.5" font-size="18" fill="#20090f" text-anchor="middle">H</text>
+</svg>
