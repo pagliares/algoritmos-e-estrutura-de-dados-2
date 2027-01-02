@@ -1296,6 +1296,56 @@ def peso_negativo():
     f.salvar("6-1-negativo.svg")
 
 
+def setas_com_peso(f, lugar, setas, destaque=()):
+    """Setas com o peso no meio; as de `destaque` ficam mais grossas, e as outras, apagadas."""
+    for u, v, peso in setas:
+        (x1, y1), (x2, y2) = lugar[u], lugar[v]
+        dx, dy = x2 - x1, y2 - y1
+        d = (dx * dx + dy * dy) ** 0.5
+        forte = u + v in destaque
+        f.linha(round(x1 + dx * 24 / d, 1), round(y1 + dy * 24 / d, 1),
+                round(x2 - dx * 27 / d, 1), round(y2 - dy * 27 / d, 1),
+                VINHO if forte or not destaque else SUAVE, 3.5 if forte else 1.5)
+        x, y = (x1 + x2) / 2, (y1 + y2) / 2
+        f.partes.append(f'<circle cx="{x}" cy="{y}" r="17" fill="{FUNDO}"/>')
+        f.texto(x, y + 6, f"−{-peso}" if peso < 0 else peso, 17, VINHO, negrito=True)
+
+
+def grafo_dos_fretes():
+    f = Figura(760, 350, "O trajeto mais barato da cidade A até a cidade E")
+    lugar = {"A": (90, 160), "D": (290, 70), "C": (290, 250), "E": (620, 70), "B": (620, 250)}
+    setas_com_peso(f, lugar, (("A", "C", 7), ("A", "D", 8), ("B", "E", 2), ("C", "B", -4),
+                              ("C", "E", 5), ("D", "C", -2), ("D", "E", 5)), ("AD", "DC", "CB", "BE"))
+    for nome, (x, y) in lugar.items():
+        f.circulo(x, y, nome, DESTAQUE)
+    f.texto(380, 328, "A, D, C, B, E: 8 − 2 − 4 + 2 = 4", 16)
+    f.salvar("6-2-fretes.svg")
+
+
+def rodadas_do_caminho():
+    f = Figura(860, 330, "As distâncias no caminho A, D, C, B, E depois de cada rodada")
+    for k, (distancias, certas) in enumerate((((0, 8, 6, 3, 12), 3), ((0, 8, 6, 2, 5), 4), ((0, 8, 6, 2, 4), 5))):
+        y = 60 + k * 100
+        f.texto(30, y + 6, f"Rodada {k + 1}", 16, ancora="start", negrito=True)
+        for i, (nome, d) in enumerate(zip("ADCBE", distancias)):
+            x = 210 + i * 145
+            if i:
+                ligar_circulos(f, x - 145, y, x, y)
+            f.circulo(x, y, nome, DESTAQUE if i < certas else VAZIA)
+            f.texto(x, y + 46, d, 16, TINTA if i < certas else SUAVE, negrito=i < certas)
+    f.salvar("6-2-rodadas.svg")
+
+
+def ciclo_negativo():
+    f = Figura(620, 310, "Um grafo dirigido com um ciclo negativo")
+    lugar = {"A": (80, 150), "B": (300, 70), "C": (300, 240), "D": (520, 70)}
+    setas_com_peso(f, lugar, (("A", "B", 2), ("A", "C", 5), ("B", "D", 3), ("C", "B", -4), ("D", "C", 0)),
+                   ("CB", "BD", "DC"))
+    for nome, (x, y) in lugar.items():
+        f.circulo(x, y, nome, CELULA if nome == "A" else DESTAQUE)
+    f.salvar("6-2-ciclo.svg")
+
+
 def quatro_arvores():
     """Para classificar na oficina da aula 18, sem fatores nem índices."""
     f = Figura(860, 330, "Quatro árvores com os códigos 10, 20, 30, 40 e 60, para classificar")
@@ -1349,6 +1399,7 @@ if __name__ == "__main__":
                      rotina_de_dados, rotina_em_linha, rotina_com_ciclo,
                      ruas_de_mao_unica, componentes_das_ruas, mapa_dos_componentes, ruas_transpostas,
                      dois_caminhos, relaxamento, fechados_e_abertos, arvore_de_caminhos, peso_negativo,
+                     grafo_dos_fretes, rodadas_do_caminho, ciclo_negativo,
                      quatro_arvores, avl_da_revisao):
         desenhar()
     print("Figuras em", SAIDA)

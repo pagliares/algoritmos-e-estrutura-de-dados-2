@@ -133,6 +133,7 @@ body.quarto-dark .sim .sim-no.sim-preto circle { stroke: #cbaeb7; }
 .sim .sim-aresta.sim-feito polygon { fill: var(--sim-certa-borda); }
 .sim .sim-matriz { width: auto; margin: 0.3rem 0 0.8rem; border-collapse: collapse; font-family: var(--bs-font-monospace, monospace); font-size: 0.9rem; }
 .sim .sim-matriz th, .sim .sim-matriz td { height: 1.9rem; min-width: 2.1rem; padding: 0 0.3rem; text-align: center; vertical-align: middle; }
+.sim[data-sim="bellman-ford"] .sim-matriz td { white-space: nowrap; }
 .sim .sim-matriz th { font-weight: 400; color: var(--sim-suave); border: 0; }
 .sim .sim-matriz td { color: var(--sim-suave); background: var(--sim-papel); border: 1px solid var(--sim-suave); }
 .sim .sim-matriz .sim-feito { font-weight: 700; color: var(--sim-tinta); background: var(--sim-certa-fundo); }
@@ -143,13 +144,13 @@ body.quarto-dark .sim .sim-no.sim-preto circle { stroke: #cbaeb7; }
 .sim .sim-listas .sim-dono { min-width: 3.2rem; text-align: right; font-family: var(--bs-font-monospace, monospace); color: var(--sim-suave); }
 .sim .sim-listas .sim-fileira { min-height: 0; margin: 0; padding: 0; }
 .sim[data-sim="grafo"] .sim-texto { min-height: 4.5em; }
-.sim[data-sim="dijkstra"] .sim-arvore { margin-top: 1.1rem; }
+.sim[data-sim="dijkstra"] .sim-arvore, .sim[data-sim="bellman-ford"] .sim-arvore { margin-top: 1.1rem; }
 @container (min-width: 640px) {
   .sim[data-sim="grafo"] .sim-bastidores, .sim[data-sim="busca-em-largura"] .sim-bastidores { grid-template-columns: 1fr 1fr; }
   .sim[data-sim="busca-em-profundidade"] .sim-bastidores { grid-template-columns: 5fr 7fr; }
   .sim[data-sim="ordenacao-topologica"] .sim-bastidores { grid-template-columns: 1fr 1fr; }
   .sim[data-sim="componentes-fortes"] .sim-bastidores { grid-template-columns: 1fr 1fr; }
-  .sim[data-sim="dijkstra"] .sim-bastidores { grid-template-columns: max-content minmax(0, 1fr); }
+  .sim[data-sim="dijkstra"] .sim-bastidores, .sim[data-sim="bellman-ford"] .sim-bastidores { grid-template-columns: max-content minmax(0, 1fr); }
 }
 
 /* Código e contas */

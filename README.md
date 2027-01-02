@@ -301,6 +301,17 @@ simuladores/dijkstra.html?etapa=heap&grafo=sorteado&semente=3&previsao=passo
 - `grafo`: `lojas`, `negativo` (em que o algoritmo erra) ou `sorteado`, que usa `semente` e tem pelo menos uma distância que melhora
 - `origem`: o nome do vértice; sem ele, o simulador escolhe um dos que têm mais melhoras
 
+### Simulador do algoritmo de Bellman-Ford
+
+O simulador é usado na seção 6.2. Mostra o grafo, a lista de arestas e a tabela com uma coluna por rodada. O aluno prevê o que acontece com a distância em cada aresta, o que se conclui no fim de cada rodada e, no fim, por onde passa o caminho ou o ciclo negativo:
+
+```
+simuladores/bellman-ford.html?grafo=sorteado&semente=4&previsao=passo
+```
+
+- `grafo`: `fretes`, `ciclo` (com um ciclo negativo) ou `sorteado`, que usa `semente` e tem ciclo negativo em cerca de metade das vezes
+- `origem`: o nome do vértice; sem ele, o simulador escolhe um dos que alcançam mais vértices
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores e de grafos ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.
