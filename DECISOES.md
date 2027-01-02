@@ -105,6 +105,7 @@ Registro das decisões de Algoritmos e Estruturas de Dados II (60h, 2028/01). Qu
 | 97 | 02/01/2027 | O texto mostra que 29 rotas não têm volta e supõe, por escrito, que toda rota tem. As contas usam o grafo sem direção. | Confirmado pelo professor. Conferir os dados e declarar o que se supôs faz parte do trabalho. Com direção, dez aeroportos ficariam sem ida e volta |
 | 98 | 02/01/2027 | A NetworkX aparece no fim da seção 6.4, depois das versões próprias, e entra no `requirements.txt`. O texto avisa que `nx.Graph` descarta os pesos do nosso dicionário. | Mesmo critério do `heapq` e do `graphlib`. Ela já vem no Colab e serve de gabarito nos dados reais |
 | 99 | 02/01/2027 | A seção 6.4 tem simulador, do Floyd-Warshall: o aluno diz quem chega ao vértice liberado, o que acontece com cada par e o que a diagonal diz. A escolha do algoritmo fica em uma figura e no papel. | Os erros comuns são trocar a linha pela coluna e somar só uma das partes. Escolher o algoritmo pede argumento, e não passos |
+| 100 | 02/01/2027 | A revisão da aula 32 segue a decisão 53: um aquecimento e nove questões novas no papel, na ordem dos capítulos 5 e 6, com o gabarito só para o professor. O autodiagnóstico é feito na própria aula, e um slide reúne as convenções dos dois capítulos. | Mesmo formato da revisão da aula 19. A unidade de grafos não tem uma oficina antes da prova, em que o aluno pudesse se avaliar. Os empates e as regras de parada já decididos dão uma só resposta |
 
 O detalhamento aula a aula está em [_cronograma_tabela.md](_cronograma_tabela.md).
 

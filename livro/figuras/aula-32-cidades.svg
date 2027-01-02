@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300" width="560" height="300" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Sete cidades e dez trechos, com os pesos</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="560" height="300" rx="10" fill="#fcf6f8"/>
+<line x1="50" y1="150" x2="190" y2="50" stroke="#62182d" stroke-width="2"/>
+<circle cx="120.0" cy="100.0" r="14" fill="#fcf6f8"/>
+<text x="120.0" y="106.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">9</text>
+<line x1="50" y1="150" x2="190" y2="250" stroke="#62182d" stroke-width="2"/>
+<circle cx="120.0" cy="200.0" r="14" fill="#fcf6f8"/>
+<text x="120.0" y="206.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">5</text>
+<line x1="190" y1="50" x2="190" y2="250" stroke="#62182d" stroke-width="2"/>
+<circle cx="190.0" cy="150.0" r="14" fill="#fcf6f8"/>
+<text x="190.0" y="156.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">7</text>
+<line x1="190" y1="50" x2="350" y2="50" stroke="#62182d" stroke-width="2"/>
+<circle cx="270.0" cy="50.0" r="14" fill="#fcf6f8"/>
+<text x="270.0" y="56.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">8</text>
+<line x1="190" y1="250" x2="350" y2="250" stroke="#62182d" stroke-width="2"/>
+<circle cx="270.0" cy="250.0" r="14" fill="#fcf6f8"/>
+<text x="270.0" y="256.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">8</text>
+<line x1="350" y1="50" x2="350" y2="250" stroke="#62182d" stroke-width="2"/>
+<circle cx="350.0" cy="150.0" r="14" fill="#fcf6f8"/>
+<text x="350.0" y="156.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">1</text>
+<line x1="350" y1="50" x2="510" y2="50" stroke="#62182d" stroke-width="2"/>
+<circle cx="430.0" cy="50.0" r="14" fill="#fcf6f8"/>
+<text x="430.0" y="56.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">3</text>
+<line x1="350" y1="250" x2="510" y2="50" stroke="#62182d" stroke-width="2"/>
+<circle cx="430.0" cy="150.0" r="14" fill="#fcf6f8"/>
+<text x="430.0" y="156.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">6</text>
+<line x1="350" y1="250" x2="510" y2="250" stroke="#62182d" stroke-width="2"/>
+<circle cx="430.0" cy="250.0" r="14" fill="#fcf6f8"/>
+<text x="430.0" y="256.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">1</text>
+<line x1="510" y1="50" x2="510" y2="250" stroke="#62182d" stroke-width="2"/>
+<circle cx="510.0" cy="150.0" r="14" fill="#fcf6f8"/>
+<text x="510.0" y="156.0" font-size="17" fill="#62182d" text-anchor="middle" font-weight="bold">2</text>
+<circle cx="50" cy="150" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="50" y="156.5" font-size="18" fill="#20090f" text-anchor="middle">A</text>
+<circle cx="190" cy="50" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="190" y="56.5" font-size="18" fill="#20090f" text-anchor="middle">B</text>
+<circle cx="190" cy="250" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="190" y="256.5" font-size="18" fill="#20090f" text-anchor="middle">C</text>
+<circle cx="350" cy="50" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="350" y="56.5" font-size="18" fill="#20090f" text-anchor="middle">D</text>
+<circle cx="350" cy="250" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="350" y="256.5" font-size="18" fill="#20090f" text-anchor="middle">E</text>
+<circle cx="510" cy="50" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="510" y="56.5" font-size="18" fill="#20090f" text-anchor="middle">F</text>
+<circle cx="510" cy="250" r="24" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="510" y="256.5" font-size="18" fill="#20090f" text-anchor="middle">G</text>
+</svg>

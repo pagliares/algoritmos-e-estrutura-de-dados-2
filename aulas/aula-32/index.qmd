@@ -11,7 +11,9 @@ Resolução de questões e dúvidas sobre as aulas 21 a 31.
 
 ## Materiais
 
-Em breve.
+- Livro: [capítulos 5 e 6](../../livro/index.qmd)
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-32-slides.pdf"}
+- Autodiagnóstico: [slide *Por onde começar*](slides.qmd#/por-onde-começar)
 
 ## Entregas
 

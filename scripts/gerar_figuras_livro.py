@@ -1622,6 +1622,71 @@ def avl_da_revisao():
     f.salvar("aula-19-avl.svg")
 
 
+# Grafos da revisão da aula 32. Não trazem respostas: as questões são feitas no papel.
+CIDADES_DA_REVISAO = {"A": (50, 150), "B": (190, 50), "C": (190, 250), "D": (350, 50),
+                      "E": (350, 250), "F": (510, 50), "G": (510, 250)}
+
+
+def buscas_da_revisao():
+    f = Figura(560, 250, "Grafo sem direção com oito vértices, para as duas buscas")
+    lugar = {"A": (60, 60), "B": (200, 60), "C": (340, 60), "D": (60, 190), "E": (200, 190),
+             "F": (340, 190), "G": (490, 60), "H": (490, 190)}
+    for u, v in ("AB", "AD", "BC", "BE", "CF", "DE", "EF", "GH"):
+        f.linha(*lugar[u], *lugar[v], seta=False)
+    for nome, (x, y) in lugar.items():
+        f.circulo(x, y, nome)
+    f.salvar("aula-32-buscas.svg")
+
+
+def setas_da_revisao(nome, largura, altura, descricao, lugar, setas):
+    f = Figura(largura, altura, descricao)
+    for u, v in setas:
+        # Quando há ida e volta, cada seta anda um pouco para a sua direita.
+        desvio = 11 if v + u in setas else 0
+        (x1, y1), (x2, y2) = lugar[u], lugar[v]
+        d = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+        dx, dy = -(y2 - y1) / d * desvio, (x2 - x1) / d * desvio
+        ligar_circulos(f, x1 + dx, y1 + dy, x2 + dx, y2 + dy)
+    for vertice, (x, y) in lugar.items():
+        f.circulo(x, y, vertice)
+    f.salvar(nome)
+
+
+def tarefas_da_revisao():
+    setas_da_revisao("aula-32-tarefas.svg", 560, 290, "Grafo dirigido com sete tarefas",
+                     {"A": (210, 50), "B": (60, 240), "C": (60, 50), "D": (360, 50),
+                      "E": (210, 145), "F": (360, 240), "G": (500, 145)},
+                     ("AD", "BE", "CA", "CE", "DG", "ED", "EF", "FG"))
+
+
+def componentes_da_revisao():
+    setas_da_revisao("aula-32-componentes.svg", 620, 270, "Grafo dirigido com oito vértices",
+                     {"A": (50, 55), "B": (190, 55), "C": (320, 55), "D": (450, 55),
+                      "E": (120, 210), "F": (320, 210), "G": (450, 210), "H": (570, 132)},
+                     ("AB", "BC", "BE", "CD", "DC", "DG", "EA", "EF", "FG", "GF", "HD", "HG"))
+
+
+def cidades_da_revisao():
+    f = Figura(560, 300, "Sete cidades e dez trechos, com os pesos")
+    for u, v, peso in (("A", "B", 9), ("A", "C", 5), ("B", "C", 7), ("B", "D", 8), ("C", "E", 8),
+                       ("D", "E", 1), ("D", "F", 3), ("E", "F", 6), ("E", "G", 1), ("F", "G", 2)):
+        f.linha(*CIDADES_DA_REVISAO[u], *CIDADES_DA_REVISAO[v], seta=False)
+        peso_da_aresta(f, *CIDADES_DA_REVISAO[u], *CIDADES_DA_REVISAO[v], peso)
+    for nome, (x, y) in CIDADES_DA_REVISAO.items():
+        f.circulo(x, y, nome)
+    f.salvar("aula-32-cidades.svg")
+
+
+def negativos_da_revisao():
+    f = Figura(560, 300, "Grafo dirigido com cinco vértices e dois pesos negativos")
+    lugar = {"A": (60, 150), "B": (240, 50), "C": (490, 50), "D": (490, 250), "E": (240, 250)}
+    setas_com_peso(f, lugar, (("A", "B", 5), ("A", "E", -4), ("B", "C", 2), ("B", "E", 6),
+                              ("C", "D", -3), ("D", "B", 4), ("E", "D", 2)))
+    for nome, (x, y) in lugar.items():
+        f.circulo(x, y, nome)
+    f.salvar("aula-32-negativos.svg")
+
+
 if __name__ == "__main__":
     for desenhar in (suporte, vocabulario, lista_e_arvore, passeio, ordens, alturas, expressao,
                      regra, fora_da_regra, insercao, remover_um_filho, remover_dois_filhos,
@@ -1639,6 +1704,7 @@ if __name__ == "__main__":
                      grafo_dos_fretes, rodadas_do_caminho, ciclo_negativo,
                      arvore_da_fibra, corte_da_fibra, conjuntos_disjuntos, duas_arvores_da_fibra, grupos_de_clientes,
                      mapa_dos_voos, duas_viagens, escolha_do_algoritmo, intermediario,
-                     quatro_arvores, avl_da_revisao):
+                     quatro_arvores, avl_da_revisao, buscas_da_revisao, tarefas_da_revisao,
+                     componentes_da_revisao, cidades_da_revisao, negativos_da_revisao):
         desenhar()
     print("Figuras em", SAIDA)
