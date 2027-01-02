@@ -1,0 +1,348 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 29 · Árvore geradora mínima I"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Árvore geradora mínima I {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 29
+:::
+
+::: {.secao-livro}
+Livro · seção 6.3
+:::
+
+## Roteiro da aula
+
+- Ligar sete lojas com fibra, gastando o mínimo
+- A ideia de Kruskal: da aresta mais leve para a mais pesada
+- Por que a escolha gulosa está certa
+- Conjuntos disjuntos: quem já está ligado a quem?
+- Laboratório: a classe, uma promoção e a proposta da colega
+
+::: {.notes}
+Sugestão de tempo: problema, árvore e Kruskal, 25 min; visualização e comparação com o Dijkstra, 10 min; conjuntos disjuntos, 10 min; previsão no papel e no simulador, 20 min; implementação, 10 min; laboratório, 20 min; custo e resumo, 5 min. O Kruskal em Python fica para a próxima aula. Os itens 4 e 5 do laboratório podem ir para casa.
+:::
+
+## Ligar todos, gastando o mínimo
+
+![](../../livro/figuras/6-3-fibra.svg){.nostretch fig-alt="Grafo sem direção com sete lojas. Os trechos são A com B, 5; A com C, 4; B com C, 2; B com D, 9; C com D, 8; C com E, 7; D com E, 3; D com F, 5; E com F, 7; E com G, 8; e F com G, 10. Estão em destaque B com C, D com E, A com C, D com F, C com E e E com G, com a conta 2 + 3 + 4 + 5 + 7 + 8 = 29." width="62%" fig-align="center"}
+
+É o orçamento de onze trechos de fibra, em milhares de reais. O sinal pode passar por lojas no meio do caminho.
+
+Tudo custaria **68**. Os trechos em destaque custam **29**. Por que não usar o Dijkstra?
+
+::: {.notes}
+Lá, queríamos o melhor caminho a partir de uma origem. Aqui, não há origem nem destino: queremos a menor soma da rede inteira. Otakar Borůvka resolveu o problema em 1926, para planejar a rede elétrica da Morávia, na atual República Tcheca.
+:::
+
+## Por que a resposta é uma árvore
+
+Alguém contrata A–B, A–C e B–C. O que dá para economizar?
+
+::: {.fragment}
+Os três formam um **ciclo**. Tirando um, as lojas continuam ligadas. A escolha mais barata **não tem ciclos**.
+:::
+
+- Um grafo sem direção, conexo e sem ciclos é uma **árvore**.
+- Se ela alcança todos os vértices do grafo, é uma **árvore geradora**.
+- A de menor soma é a **árvore geradora mínima**.
+
+Comece com n lojas separadas. Cada trecho útil junta **dois grupos**:
+
+> Toda árvore geradora de um grafo com n vértices tem exatamente **n − 1** arestas.
+
+::: {.notes}
+É a mesma ideia do capítulo 1, mas sem raiz escolhida e sem esquerda e direita. Começamos com n grupos e queremos um: são n − 1 uniões. Uma aresta a mais fecharia um ciclo. Com sete lojas, qualquer solução tem seis trechos; só falta escolher quais. No PDF, a resposta já está visível.
+:::
+
+## A ideia de Kruskal
+
+> Da aresta **mais leve** para a mais pesada, **aceite** a que liga dois grupos diferentes. **Recuse** a que tem as duas pontas no mesmo grupo.
+
+1. Liste as arestas por peso. Em um empate, siga a **ordem alfabética**.
+2. Escreva os grupos, um por vértice: {A}, {B}, {C}…
+3. Examine uma por vez. A cada aceite, junte os dois grupos.
+4. Pare com **n − 1** aceitas. Se a lista acabar antes, o grafo não é conexo.
+
+É um algoritmo **guloso**: nunca volta atrás. Isso sempre funciona?
+
+::: {.notes}
+Em muitos problemas, não. Peça um exemplo: no caminho mais barato, seguir sempre a aresta mais leve falha. Neste problema, funciona, e o próximo slide mostra por quê. Joseph Kruskal o publicou em 1956.
+:::
+
+## Por que a mais leve pode ser aceita? {.figura-justa}
+
+![](../../livro/figuras/6-3-corte.svg){.nostretch fig-alt="O grafo das lojas com um contorno tracejado em volta de A, B e C. Três trechos atravessam o contorno: B com D, 9; C com D, 8; e C com E, 7, que está em destaque. Os trechos já aceitos, B com C, A com C, D com E e D com F, aparecem em linha grossa." width="50%" fig-align="center"}
+
+Toda solução **atravessa o contorno**. E se uma delas não usar C–E?
+
+::: {.fragment}
+1. Acrescente C–E. O ciclo atravessa o contorno por **outro** trecho.
+2. Retire esse outro, que **não é mais leve**. A soma não aumentou.
+:::
+
+> A aresta **mais leve** que sai de um grupo pode entrar na árvore.
+
+::: {.notes}
+Peça à turma uma solução sem C–E, desenhe no quadro e faça a troca. Quando Kruskal aceita uma aresta, ela é a mais leve que sai do grupo de uma das pontas: se houvesse outra, teria sido examinada e aceita antes. O argumento não usa o sinal dos pesos, e por isso os negativos não atrapalham. Com empates, a árvore pode mudar, mas a soma, não. No PDF, a resposta já está visível.
+:::
+
+## Visualização: aresta por aresta
+
+| Aresta | Peso | Decisão | Grupos depois |
+|:-:|:-:|---|---|
+| B–C | 2 | aceita | A · **B** C · D · E · F · G |
+| D–E | 3 | aceita | A · **B** C · **D** E · F · G |
+| A–C | 4 | aceita | A **B** C · **D** E · F · G |
+| A–B | 5 | **recusada** | os mesmos |
+| D–F | 5 | aceita | A **B** C · **D** E F · G |
+| C–E | 7 | aceita | A **B** C D E F · G |
+| E–F | 7 | **recusada** | os mesmos |
+| C–D | 8 | **recusada** | os mesmos |
+| E–G | 8 | aceita | A **B** C D E F G |
+
+Por que A–B, com 5, ficou de fora, e E–G, com 8, entrou?
+
+Acompanhe [no simulador](../../simuladores/arvore-geradora.html?etapa=kruskal&grafo=fibra&previsao=nao).
+
+::: {.notes}
+A e B já estavam ligadas, por C, e G não tem opção melhor. Em negrito, o representante de cada grupo, que explicamos daqui a dois slides. São seis aceites, e paramos: B–D e F–G nem foram examinadas. As arestas aceitas não precisam se tocar: depois de B–C, o algoritmo foi para D–E.
+:::
+
+## Duas árvores, duas perguntas {.figura-justa}
+
+![](../../livro/figuras/6-3-duas-arvores.svg){.nostretch fig-alt="Dois painéis com as sete lojas. À esquerda, em destaque, B com C, D com E, A com C, D com F, C com E e E com G, com soma 29. À direita, em destaque, A com B, A com C, C com E, C com D, D com F e E com G, com soma 37." width="72%" fig-align="center"}
+
+| | Árvore geradora mínima | Árvore do Dijkstra, a partir de A |
+|---|:-:|:-:|
+| Soma dos trechos | **29** | 37 |
+| Custo de A até B | 6 | **5** |
+| Custo de A até F | 19 | **17** |
+
+Qual das duas é a melhor?
+
+::: {.notes}
+Cada uma é a melhor na sua pergunta. A primeira gasta menos com a rede; a segunda, em cada viagem que sai de A. Só a segunda depende de uma origem. É a confusão mais comum da unidade.
+:::
+
+## Quem já está ligado a quem?
+
+A cada aresta, o algoritmo faz a **mesma pergunta**: as duas pontas estão no mesmo grupo? E os grupos mudam a cada aceite.
+
+Refazer a busca da aula 23 a cada aresta custaria O(n + m) por pergunta.
+
+A estrutura feita para isso se chama **conjuntos disjuntos**:
+
+| Operação | O que faz |
+|---|---|
+| `representante(v)` | diz quem responde pelo grupo de v |
+| `unir(u, v)` | junta os grupos de u e de v |
+
+> Dois elementos estão no mesmo grupo quando têm o **mesmo representante**.
+
+::: {.notes}
+Em inglês, union-find ou disjoint set union. O representante é um membro qualquer do grupo, como o líder de uma turma: para saber se dois alunos são da mesma turma, basta comparar os líderes.
+:::
+
+## Cada grupo é uma árvore {.figura-justa}
+
+![](../../livro/figuras/6-3-conjuntos.svg){.nostretch fig-alt="Três painéis. Depois de aceitar B com C e D com E, C aponta para B, E aponta para D, e A, F e G estão sozinhas. Depois de A com C e D com F, A e C apontam para B, e E e F apontam para D; G está sozinha. Depois de C com E e E com G, A, C, D e G apontam para B, e E e F apontam para D." width="68%" fig-align="center"}
+
+Cada elemento guarda só um **pai**. O representante é a **raiz**.
+
+- Para achar o representante, suba de pai em pai.
+- Para unir, uma raiz aponta para a outra: muda **um** ponteiro.
+
+No último painel, D aponta para B. O trecho B–D foi contratado?
+
+::: {.notes}
+Não. Estas setas não são trechos de fibra: só respondem quem está com quem. Repita a pergunta com G, que também aponta para B, e o trecho B–G nem existe.
+:::
+
+## A união por tamanho
+
+Subir custa a **altura**. Unindo de qualquer jeito, a árvore pode virar uma fila, como na aula 8.
+
+> A raiz do grupo **menor** aponta para a raiz do **maior**. Em um empate de tamanho, fica como representante a de nome menor.
+
+Um elemento só desce um nível quando o grupo dele é o menor, ou empata. O grupo novo tem, então, pelo menos o **dobro** do tamanho.
+
+Quantas vezes um grupo pode dobrar até chegar a n?
+
+::: {.fragment}
+**log₂ n** vezes, e a altura nunca passa disso. Com um milhão de elementos, no máximo **19**.
+:::
+
+::: {.notes}
+Relacione com a AVL: lá, rotações controlavam a altura; aqui, basta escolher quem aponta para quem. O desempate pelo nome só serve para que todos tenham a mesma resposta no papel. No PDF, a resposta já está visível.
+:::
+
+## Previsão: Kruskal no papel
+
+1. Use o algoritmo na rede de lojas, dos **minutos**: A–B 7, A–C 3, B–C 2, B–D 6, C–E 9, D–E 4 e D–F 5. Que ligações são aceitas, em que ordem, e quanto somam? O que acontece com G?
+2. Um grafo conexo tem 50 vértices e 60 arestas. Quantas ficam **fora** da árvore geradora mínima?
+3. Um colega contrata os **seis trechos mais baratos** da fibra, sem conferir mais nada. Quais são? O que dá errado?
+
+::: {.notes}
+Para o item 3, deixe a lista da fibra, em ordem de peso, no quadro: B–C 2, D–E 3, A–C 4, A–B 5, D–F 5, C–E 7, E–F 7, C–D 8, E–G 8, B–D 9 e F–G 10.
+:::
+
+## Conferindo: Kruskal no papel
+
+1. **B–C 2, A–C 3, D–E 4, D–F 5 e B–D 6**, com soma **20**. A–B e C–E são recusadas. A lista acaba com **cinco** aceites, porque G não tem ligações.
+2. A árvore tem 49, e ficam fora **11**.
+3. **B–C, D–E, A–C, A–B, D–F e C–E**, com soma 26. A, B e C formam um ciclo, e **G fica sem ligação**.
+
+Com 9 lojas e 8 trechos, a rede está garantida?
+
+::: {.notes}
+Não. O número n − 1 só garante uma árvore se não houver ciclo. Item 1: restam dois grupos, e a próxima aula dá um nome ao resultado: floresta geradora mínima.
+:::
+
+## Previsão: pesos, raízes e programa {.codigo-compacto}
+
+1. Todos os trechos da fibra sobem **mil reais**. Os escolhidos mudam?
+2. O trecho A–B cai de 5 para **1**. Qual é a nova árvore, e quanto ela custa?
+3. Dois grupos têm as raízes K, com 4 elementos, e P, com 7. Quem aponta para quem? E se os dois tivessem 7?
+4. Com uma **etiqueta** por vértice, o que é impresso? E o custo?
+
+```{.python code-line-numbers="false"}
+grupo = {"P": 1, "Q": 2, "R": 3, "S": 4}
+for u, v in [("P", "Q"), ("R", "S"), ("Q", "P"), ("S", "Q")]:
+    velho, novo = grupo[v], grupo[u]
+    for x in grupo:
+        if grupo[x] == velho:
+            grupo[x] = novo
+print(grupo)
+```
+
+## Conferindo: pesos, raízes e programa
+
+1. **Não.** Toda árvore geradora tem seis trechos, e todas ficam 6 mil mais caras. A ordem entre elas é a mesma.
+2. **A–B 1, B–C 2, D–E 3, D–F 5, C–E 7 e E–G 8**, com soma **26**. Agora é A–C que fecha o ciclo.
+3. **K aponta para P.** Com 7 e 7, o nome decide: **P aponta para K**.
+4. `{'P': 3, 'Q': 3, 'R': 3, 'S': 3}`. Achar o grupo custa O(1), mas cada união percorre todos: **O(n)**.
+
+Na aula 26, somar 3 minutos por trecho **mudou** a resposta. Por que aqui não muda?
+
+::: {.notes}
+Lá, os caminhos tinham números diferentes de trechos. Aqui, todas as árvores têm n − 1. Item 2: 29 − 4 + 1 = 26. Item 4: a etiqueta substitui o pai. Com n − 1 uniões, são O(n²).
+:::
+
+## Previsão: no simulador
+
+1. [Faça o Kruskal em um grafo sorteado, com perguntas](../../simuladores/arvore-geradora.html?etapa=kruskal&grafo=sorteado&semente=5&previsao=passo). A aresta é aceita ou recusada? Quem fica como representante?
+2. Use **Sortear outro** até acertar uma execução inteira.
+3. Escolha a [rede de lojas](../../simuladores/arvore-geradora.html?etapa=kruskal&grafo=lojas&previsao=passo). O que acontece com o vértice sem ligações?
+
+::: {.notes}
+Em duplas: um decide as arestas, e o outro cuida dos representantes. Os erros comuns são aceitar a aresta leve que fecha um ciclo e escolher o representante só pelo nome, sem olhar o tamanho.
+:::
+
+## Implementação: a classe {.codigo-compacto}
+
+```python
+class ConjuntosDisjuntos:
+    def __init__(self, itens):
+        self.pai = {v: None for v in itens}
+        self.tamanho = {v: 1 for v in self.pai}
+
+    def representante(self, v):
+        while self.pai[v] is not None:
+            v = self.pai[v]
+        return v
+
+    def unir(self, u, v):
+        a, b = sorted([self.representante(u), self.representante(v)])
+        if a == b:
+            return False
+        if self.tamanho[a] < self.tamanho[b]:
+            a, b = b, a
+        self.pai[b] = a
+        self.tamanho[a] += self.tamanho[b]
+        return True
+```
+
+Por que `unir` não faz só `self.pai[u] = v`? E o `sorted`?
+
+::: {.notes}
+Com self.pai[u] = v, u perderia o pai que tinha, e os outros membros do grupo ficariam para trás. O sorted põe o nome menor em a, e a troca da linha seguinte só ocorre se o grupo de b for estritamente maior: é o desempate. None marca a raiz, como a origem em anterior; outros livros fazem a raiz apontar para ela mesma. Só vale o tamanho das raízes.
+:::
+
+## Implementação: a classe em uso
+
+```{.python code-line-numbers="false"}
+conjuntos = ConjuntosDisjuntos("ABCDEFG")
+for u, v in [("B", "C"), ("D", "E"), ("A", "C"), ("D", "F")]:
+    conjuntos.unir(u, v)
+print(conjuntos.pai)
+# {'A': 'B', 'B': None, 'C': 'B', 'D': None, 'E': 'D', 'F': 'D', 'G': None}
+print(conjuntos.unir("A", "B"))
+print(conjuntos.unir("C", "E"), conjuntos.pai["D"])
+```
+
+- O que imprimem as duas últimas linhas?
+- `unir` devolve `True` ou `False`. Que pergunta do Kruskal isso responde?
+
+Veja os ponteiros mudarem [no Python Tutor](https://pythontutor.com/visualize.html?via=ai#code=class%20ConjuntosDisjuntos%3A%0A%20%20%20%20def%20__init__%28self%2C%20itens%29%3A%0A%20%20%20%20%20%20%20%20self.pai%20%3D%20%7Bv%3A%20None%20for%20v%20in%20itens%7D%0A%20%20%20%20%20%20%20%20self.tamanho%20%3D%20%7Bv%3A%201%20for%20v%20in%20self.pai%7D%0A%0A%20%20%20%20def%20representante%28self%2C%20v%29%3A%0A%20%20%20%20%20%20%20%20while%20self.pai%5Bv%5D%20is%20not%20None%3A%0A%20%20%20%20%20%20%20%20%20%20%20%20v%20%3D%20self.pai%5Bv%5D%0A%20%20%20%20%20%20%20%20return%20v%0A%0A%20%20%20%20def%20unir%28self%2C%20u%2C%20v%29%3A%0A%20%20%20%20%20%20%20%20a%2C%20b%20%3D%20sorted%28%5Bself.representante%28u%29%2C%20self.representante%28v%29%5D%29%0A%20%20%20%20%20%20%20%20if%20a%20%3D%3D%20b%3A%0A%20%20%20%20%20%20%20%20%20%20%20%20return%20False%0A%20%20%20%20%20%20%20%20if%20self.tamanho%5Ba%5D%20%3C%20self.tamanho%5Bb%5D%3A%0A%20%20%20%20%20%20%20%20%20%20%20%20a%2C%20b%20%3D%20b%2C%20a%0A%20%20%20%20%20%20%20%20self.pai%5Bb%5D%20%3D%20a%0A%20%20%20%20%20%20%20%20self.tamanho%5Ba%5D%20%2B%3D%20self.tamanho%5Bb%5D%0A%20%20%20%20%20%20%20%20return%20True%0A%0Aconjuntos%20%3D%20ConjuntosDisjuntos%28%22ABCD%22%29%0Afor%20u%2C%20v%20in%20%5B%28%22B%22%2C%20%22C%22%29%2C%20%28%22A%22%2C%20%22C%22%29%2C%20%28%22A%22%2C%20%22B%22%29%2C%20%28%22C%22%2C%20%22D%22%29%5D%3A%0A%20%20%20%20print%28conjuntos.unir%28u%2C%20v%29%29%0Aprint%28conjuntos.pai%29&mode=display&py=311), com quatro lojas.
+
+::: {.notes}
+False, porque A e B já estavam juntas, e True B, porque os grupos empatam em 3 e fica o nome menor. O True responde se a aresta deve ser aceita. O simulador mostra só os representantes; no Python Tutor, dá para ver o dicionário pai.
+:::
+
+## No laboratório
+
+1. Programe `ConjuntosDisjuntos`. Una as pontas das arestas de um grafo sorteado e compare os grupos com os de `componentes`.
+2. Com a fibra já contratada, **B–D** cai de 9 para 4. **No papel**, sem refazer tudo, que trecho sai? Qual é a regra?
+3. "Cada loja contrata o trecho mais barato que sai dela." Na fibra, os trechos da colega estão certos? Bastam?
+4. Escreva `SemTamanho`, que une sem olhar o tamanho, e compare as alturas ao unir o 0 com cada um dos outros 1023.
+5. **Desafio:** programe a **compressão de caminhos**: na subida, todos passam a apontar direto para a raiz.
+
+::: {.notes}
+Item 1: etapa 5 da parte 1. Item 2: exercício 1; entra B–D, e sai a mais pesada do ciclo B, D, E, C, que é C–E; a soma é 26. Item 3: exercício 3; estão certos, mas faltam os que ligam os dois grupos que sobram; é o primeiro passo do algoritmo de Borůvka. Item 4: etapa 5; a altura é 1023 sem a regra e 1 com ela. Item 5: exercício 7, ComCompressao; a fila de 1024 é montada à mão, e os passos caem de 523 776 para 2045.
+:::
+
+## Quanto custa
+
+`representante` custa a altura, e `unir` acha dois representantes e muda um ponteiro. Com a união por tamanho, as duas custam **O(log n)**.
+
+A altura depois de juntar 1024 elementos em um só grupo:
+
+| Ordem das uniões | Sem olhar o tamanho | União por tamanho |
+|---|--:|--:|
+| O elemento 0 com cada um dos outros | **1023** | 1 |
+| Pares sorteados | 205 | 6 |
+| Blocos de mesmo tamanho, sempre com empate | 10 | **10** |
+
+Por que a última linha é o pior caso da regra?
+
+::: {.notes}
+Todos os encontros são empates, e cada um aumenta a altura em 1: log₂ 1024 = 10. Com a compressão de caminhos, do desafio, o custo médio por operação fica quase constante. Para o Kruskal, O(log n) já basta. As medidas são da etapa 5 do livro, com a semente 1.
+:::
+
+## Resumo
+
+- Uma **árvore geradora** liga todos, sem ciclos, com n − 1 arestas.
+- **Kruskal** vai da mais leve para a mais pesada e recusa a que liga vértices do mesmo grupo.
+- Nos **conjuntos disjuntos**, a raiz é o representante do grupo.
+- Com a **união por tamanho**, cada operação custa O(log n).
+
+Na próxima aula: o **Kruskal** em poucas linhas de Python e o **Prim**, que é quase o Dijkstra.
+
+**Para estudar:** [seção 6.3 do livro](../../livro/6-3-arvore-geradora-minima.qmd), parte 1.

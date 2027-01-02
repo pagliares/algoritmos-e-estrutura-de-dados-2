@@ -14,7 +14,7 @@ Escolher o algoritmo; um conjunto de dados real; ideia de Floyd-Warshall.
 - Livro: [seção 6.4, Grafos na prática](../../livro/6-4-grafos-na-pratica.qmd)
 - [Simulador do algoritmo de Floyd-Warshall](../../simuladores/floyd-warshall.html)
 - Dados: [aeroportos.csv](../../dados/aeroportos.csv) e [rotas.csv](../../dados/rotas.csv)
-- Slides: em breve
+- [Slides](slides.qmd) · [baixar em PDF](slides.pdf){download="aed2-aula-31-slides.pdf"}
 - Notebook: em breve
 
 ## Entregas

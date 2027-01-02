@@ -1,0 +1,334 @@
+---
+title: "Algoritmos e Estruturas de Dados II"
+subtitle: "Bacharelado em Ciência de Dados · 2028/01"
+pagetitle: "Aula 26 · Dijkstra I: a ideia"
+author:
+  - name: "Prof. Rodrigo Martins Pagliares"
+    affiliation: "Instituto de Ciências Sociais Aplicadas (ICSA) · UNIFAL-MG"
+title-slide-attributes:
+  data-background-image: ../../recursos/capa/capa-arvores.svg
+  data-background-size: cover
+  data-background-color: "#20090f"
+format:
+  revealjs:
+    slide-number: true
+    history: false
+    footer: "[← Página da aula](index.html) · [Slides em PDF](slides.pdf) · [Site da disciplina](../../index.html)"
+    css: ../../recursos/slides.css
+---
+
+# Dijkstra I: a ideia {.titulo-aula background-color="#20090f"}
+
+::: {.aula-numero}
+Aula 26
+:::
+
+::: {.secao-livro}
+Livro · seção 6.1
+:::
+
+## Roteiro da aula
+
+- O trajeto mais rápido, que pode ter mais paradas
+- Relaxar uma aresta: a distância provisória e a definitiva
+- A escolha de Dijkstra, e por que ela está certa
+- A tabela no papel, e a mesma tabela em Python
+- Laboratório: um teste com todos os caminhos, uma rua fechada e a rede mais confiável
+
+::: {.notes}
+Sugestão de tempo: problema, relaxamento e a escolha, 25 min; tabela, árvore e comparação, 15 min; previsão no papel e no simulador, 25 min; implementação, 5 min; laboratório, 20 min; custo e resumo, 10 min. A execução no papel é o objetivo da aula: se faltar tempo, corte no laboratório. Os itens 4 e 5 podem ir para casa.
+:::
+
+## O mais rápido não é o mais curto
+
+![](../../livro/figuras/6-1-caminhos.svg){.nostretch fig-alt="Grafo sem direção com sete lojas. As ligações são A com B, 7 minutos; A com C, 3; B com C, 2; B com D, 6; C com E, 9; D com E, 4; e D com F, 5. G não tem ligações. O caminho A, C, B, D, F está em destaque, com a conta 3 + 2 + 6 + 5 = 16 minutos." width="66%" fig-align="center"}
+
+Hoje a carga é comum, e o que custa caro é o **tempo na estrada**.
+
+- O que a busca em largura responde de A até F? Ela erra?
+- Testar todos os caminhos serve?
+
+::: {.notes}
+Ela responde A, B, D, F, com três ligações e 18 minutos. Não erra: responde a outra pergunta, porque nunca olha os pesos. Testar todos não serve: com 20 vértices, já seriam quatrilhões. Edsger Dijkstra criou o algoritmo em 1956 e o publicou em 1959, em um artigo de três páginas.
+:::
+
+## A distância agora soma pesos
+
+O **caminho mais barato** de u até v é o de menor **custo**, a soma dos pesos. Nesta unidade, **distância** é esse custo.
+
+| | Busca em largura | Agora |
+|---|---|---|
+| Distância | número de arestas | soma dos pesos |
+| A primeira distância anotada | já é a definitiva | é **provisória** |
+
+A primeira notícia de B é a ligação direta, com **7**. Depois, por C, aparece um caminho de **5**.
+
+> A distância anotada é o custo do melhor caminho encontrado **até agora**. Ela pode melhorar, e nunca piora.
+
+O peso pode ser minutos, quilômetros ou reais. Só não pode ser **negativo**.
+
+::: {.notes}
+O motivo da proibição aparece na aula 27. O aviso sobre a palavra distância é importante: na aula 22, ela era o menor número de arestas.
+:::
+
+## Relaxar uma aresta {.figura-justa}
+
+![](../../livro/figuras/6-1-relaxamento.svg){.nostretch fig-alt="Dois painéis com A, B e C. Antes, B tem distância 7, por A, e C tem 3, por A. Depois, B tem distância 5, por C, porque 3 mais 2 é 5, menor que 7." width="62%" fig-align="center"}
+
+Para a aresta de u para v, a conta é **distância de u + peso**:
+
+| Situação de v | O que fazer |
+|---|---|
+| ainda sem distância | **anote** a conta e o anterior u |
+| a conta é **menor** que a distância de v | **troque** a distância **e o anterior** |
+| a conta é igual ou maior | não mude nada |
+
+O que dá errado se trocarmos só o número?
+
+::: {.notes}
+O caminho recuperado no fim seria o antigo, A, B, com um custo que não é o dele. O nome relaxar é tradicional, e o aluno vai encontrá-lo em todos os livros.
+:::
+
+## Quando a distância é definitiva?
+
+Se usarmos os 7 minutos de B para calcular D, teremos de refazer a conta depois. O ideal é só partir de uma loja quando a distância dela **já não puder melhorar**.
+
+> Entre os vértices com distância provisória, o de **menor** distância já está certo. **Feche-o** e relaxe as arestas que saem dele.
+
+| Situação | Tem distância? | Ela pode mudar? |
+|---|:-:|:-:|
+| Ainda não alcançado | não | |
+| **Aberto** | sim, provisória | sim |
+| **Fechado** | sim, definitiva | não |
+
+Depois de fechar A, B tem 7 e C tem 3. Qual das duas fecha?
+
+::: {.notes}
+C, com 3. Esta é a ideia inteira do algoritmo. Os nomes aberto e fechado são os do livro; o de Cormen usa outros termos.
+:::
+
+## Por que o menor já está certo? {.figura-justa}
+
+![](../../livro/figuras/6-1-fechados.svg){.nostretch fig-alt="A rede de lojas. Um contorno tracejado reúne as fechadas: A, com 0, B, com 5, e C, com 3. As abertas, em destaque, são D, com 11, e E, com 12. F e G ainda não foram alcançadas." width="58%" fig-align="center"}
+
+Há um caminho até D com menos de 11? Todos precisam **sair do contorno**:
+
+::: {.fragment}
+- se sai por **D**, já gastou pelo menos 11;
+- se sai por **E**, já gastou 12, e o resto **não pode diminuir** a conta.
+:::
+
+::: {.notes}
+Pergunte se o mesmo argumento garante os 12 de E. Não: um caminho que sai por D, com 11, ainda poderia chegar a E com menos de 12, se a ligação entre as duas fosse de meio minuto. Só a menor das abertas está garantida. Sublinhe no quadro a frase "o resto não pode diminuir a conta": é ela que cai com pesos negativos, na próxima aula. No PDF, a resposta já está visível.
+:::
+
+## No papel, passo a passo
+
+Uma linha por vértice, com **distância**, **anterior** e **fechado**.
+
+1. Escreva 0 na origem, com um traço no anterior.
+2. Entre as linhas com distância e não fechadas, feche a de **menor distância**. Em um empate, siga a **ordem alfabética**. Ela é u.
+3. Para cada vizinho não fechado de u, faça a conta. Se ela é melhor, escreva a distância nova e o anterior u. **Risque** a velha, sem apagar.
+4. Repita 2 e 3 até não haver linha com distância e sem fechar.
+
+Linha vazia no fim quer dizer **não alcançado**.
+
+**Para conferir:** na ordem em que os vértices fecham, as distâncias **nunca diminuem**.
+
+::: {.notes}
+É o procedimento que vale na prova. Riscar sem apagar permite corrigir a conta e dar nota parcial. O desempate fixo faz com que todos cheguem à mesma tabela. Se uma distância diminuiu de um fechamento para o seguinte, há um erro de conta ou uma escolha errada no passo 2.
+:::
+
+## Visualização: a tabela, passo a passo
+
+| Fecha | Distância | Contas | Abertas depois |
+|:-:|:-:|------|-----|
+| A | 0 | B: 0 + 7 = 7; C: 0 + 3 = 3 | B 7 (A), C 3 (A) |
+| C | 3 | B: 3 + 2 = **5**, melhor que 7; E: 3 + 9 = 12 | B 5 (C), E 12 (C) |
+| B | 5 | D: 5 + 6 = 11 | D 11 (B), E 12 (C) |
+| D | 11 | E: 11 + 4 = 15, pior que 12; F: 11 + 5 = 16 | E 12 (C), F 16 (D) |
+| E | 12 | nenhuma: C e D já fecharam | F 16 (D) |
+| F | 16 | nenhuma: D já fechou | nenhuma |
+
+Seria seguro parar assim que B recebe uma distância?
+
+Acompanhe [no simulador](../../simuladores/dijkstra.html?etapa=tabela&grafo=lojas&origem=A&previsao=nao). Depois, troque a origem para F.
+
+::: {.notes}
+Não: B recebe 7 e fecha com 5. Parar quando o destino recebe uma distância funciona na busca em largura; aqui, é preciso esperar que ele feche. Construa a tabela no quadro, com a turma ditando quem fecha. As distâncias na ordem de fechamento são 0, 3, 5, 11, 12 e 16. De F até A, o caminho é o mesmo, ao contrário, com 16 minutos.
+:::
+
+## A árvore dos caminhos
+
+![](../../livro/figuras/6-1-arvore.svg){.nostretch fig-alt="A rede de lojas com setas de cada loja para a sua anterior: C para A, B para C, D para B, E para C e F para D. As distâncias são A 0, B 5, C 3, D 11, E 12 e F 16. As ligações entre A e B e entre D e E estão tracejadas. G não foi alcançada." width="68%" fig-align="center"}
+
+Os anteriores formam uma árvore, com a origem na raiz. Qual é o caminho até F?
+
+Por que basta guardar **um** anterior por vértice?
+
+::: {.notes}
+F veio de D, D de B, B de C e C de A. Ao contrário: A, C, B, D, F. Basta um anterior porque o trecho de A até B, dentro do caminho até F, é também o caminho mais barato até B: se houvesse um melhor, ele melhoraria o de F. A ligação direta de A a B, a primeira que a busca em largura usou, ficou fora da árvore.
+:::
+
+## As duas buscas, lado a lado
+
+| | Busca em largura | Dijkstra |
+|---|---|---|
+| Distância | número de arestas | soma dos pesos |
+| Quem sai primeiro | quem chegou antes | quem tem a **menor distância** |
+| A distância é definitiva quando o vértice | entra na fila | **fecha** |
+| O anterior pode mudar? | não | sim, até fechar |
+| Estrutura | fila | tabela, ou fila de prioridade |
+
+A onda de Dijkstra avança por **minutos**, e não por arestas.
+
+E se todos os pesos forem iguais?
+
+::: {.notes}
+As duas encontram caminhos do mesmo tamanho. Com todos os pesos 1, as distâncias são as mesmas, e isso vira um teste na aula 27.
+:::
+
+## Previsão: na rede de lojas
+
+1. Faça a busca a partir de **D**. Em que ordem as lojas fecham, e com que distâncias?
+2. Na mesma busca, que lojas recebem uma distância e depois a **trocam** por uma menor?
+3. Ainda a partir de D, qual é o caminho até A que os anteriores dão?
+
+As ligações: A–B 7, A–C 3, B–C 2, B–D 6, C–E 9, D–E 4 e D–F 5.
+
+::: {.notes}
+Dê tempo para a tabela inteira, com os riscos. Passe pelas carteiras: o erro comum é anotar só o peso da aresta, sem somar o que já foi gasto.
+:::
+
+## Conferindo: na rede de lojas
+
+1. A ordem é **D, E, F, B, C, A**:
+
+| Loja | D | E | F | B | C | A | G |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Distância | 0 | 4 | 5 | 6 | 8 | 11 | |
+| Anterior | – | D | D | D | B | C | |
+
+2. **C e A.** C recebe 13 por E e troca por 8, por B. A recebe 13 por B e troca por 11, por C.
+3. **D, B, C, A.** O caminho direto de B a A custaria 6 + 7 = 13.
+
+A distância de D até A é a mesma que a de A até D? Por quê?
+
+::: {.notes}
+Sim, 11: sem direção, o caminho serve nos dois sentidos, e a soma é a mesma. Com direção, não seria garantido. G não é alcançada, e a linha dela fica vazia.
+:::
+
+## Previsão: a garantia e um programa {.codigo-compacto}
+
+1. B tem 7, e C tem 3. Um colega quer fechar as **duas** de uma vez. Por que isso está errado para B?
+2. Com chuva, tudo demora o **dobro**. O melhor caminho de A até F muda? E se cada trecho ganhar **3 minutos** a mais?
+3. Um vértice fechou com distância 20. Pode haver outro, fechado **antes** dele, com distância 25?
+4. O que este programa imprime?
+
+```{.python code-line-numbers="false"}
+distancia = {"P": 0, "Q": 4, "R": 9}
+for u, v, peso in [("Q", "R", 3), ("P", "R", 8), ("R", "S", 2)]:
+    novo = distancia[u] + peso
+    if v not in distancia or novo < distancia[v]:
+        distancia[v] = novo
+print(distancia)
+```
+
+## Conferindo: a garantia e um programa
+
+1. Um caminho por C, que está mais perto, pode chegar a B com **menos** de 7. Só a **menor** das abertas está garantida.
+2. Com o **dobro**, não muda. Com **3 minutos a mais**, muda:
+
+| Caminho | Trechos | Antes | O dobro | 3 a mais por trecho |
+|---|:-:|:-:|:-:|:-:|
+| A, C, B, D, F | 4 | **16** | **32** | 28 |
+| A, B, D, F | 3 | 18 | 36 | **27** |
+
+3. **Não.** Os vértices fecham em ordem de distância.
+4. `{'P': 0, 'Q': 4, 'R': 7, 'S': 9}`
+
+::: {.notes}
+Item 2: somar por trecho castiga quem tem mais trechos. Guarde este resultado: na próxima aula, ele explica por que somar uma constante não conserta os pesos negativos. Item 4: a segunda conta, 0 + 8, não melhora o 7. A terceira usa o 7, e não o 9.
+:::
+
+## Previsão: no simulador
+
+1. [Faça uma busca sorteada, com perguntas](../../simuladores/dijkstra.html?etapa=tabela&grafo=sorteado&semente=7&previsao=passo). Quem fecha? O que acontece com cada vizinho?
+2. No fim, recupere o caminho, de trás para a frente.
+3. Use **Sortear outro** até acertar uma busca inteira.
+
+Em todos os grafos sorteados, pelo menos uma distância **melhora** no meio da busca. Encontre-a antes do simulador.
+
+::: {.notes}
+Em duplas: um escolhe quem fecha, e o outro faz as contas. Os erros comuns são seguir a aresta mais leve, sem somar o que já foi gasto, e mexer em um vértice fechado. Quem errar deve ler a explicação antes de avançar.
+:::
+
+## Implementação: da tabela ao código {.codigo-compacto}
+
+```python
+def dijkstra_simples(grafo, origem):
+    distancia = {origem: 0}
+    anterior = {origem: None}
+    fechados = set()
+    while len(fechados) < len(distancia):
+        abertos = [v for v in distancia if v not in fechados]
+        u = min(abertos, key=lambda v: (distancia[v], v))
+        fechados.add(u)
+        for v, peso in grafo[u].items():
+            novo = distancia[u] + peso
+            if v not in distancia or novo < distancia[v]:
+                distancia[v] = novo
+                anterior[v] = u
+    return distancia, anterior
+```
+
+- Que linhas são o passo 2 do papel? Para que serve a **tupla** em `key`?
+- O laço também olha os vizinhos já fechados. Por que isso não atrapalha?
+
+::: {.notes}
+O passo 2 são as linhas 6 a 8. A tupla compara a distância e, só no empate, o nome: é a ordem alfabética do papel. Um fechado já tem a menor distância, e a conta nunca é menor. Os dois dicionários têm a forma dos da busca em largura, e recuperar_caminho serve sem mudar nada. Muitos livros começam com a distância infinita em todos; aqui, quem não foi alcançado fica de fora.
+:::
+
+## No laboratório
+
+1. Programe `dijkstra_simples` e confira as tabelas a partir de A e de D.
+2. Em grafos sorteados pequenos, compare com o menor custo entre **todos** os caminhos, com `todos_os_caminhos`, da aula 23.
+3. A rua entre **B e D** fechou. Refaça a busca a partir de A **no papel**. Antes, diga que distâncias não podem mudar.
+4. Confira com a função a resposta da chuva: o dobro do tempo e 3 minutos a mais por trecho.
+5. **Desafio:** em uma rede, o peso é a **probabilidade** de a mensagem passar, e a de um caminho é o **produto** delas. Ache o caminho mais confiável, sem mudar a função.
+
+::: {.notes}
+As funções das aulas 21 a 23 precisam estar no arquivo. Item 2: etapa 5 da parte 1, com o sortear_grafo do livro. Item 3: exercício 1; mudam só D, para 16, e F, para 21. Item 4: monte outros grafos, com os pesos mudados. Item 5: exercício 5; o peso é -log p, que transforma produto em soma e troca o maior pelo menor. Os dados estão no livro, e a resposta é P, R, Q, S, com 0,8464.
+:::
+
+## Quanto custa
+
+| Parte do trabalho | Quantas vezes | No total |
+|---|---|:-:|
+| Relaxar | os vizinhos de cada vértice, uma vez | O(n + m) |
+| Procurar o menor | até n distâncias, a cada fechamento | **O(n²)** |
+
+O tempo é **O(n²)**, em média, e a memória extra, O(n).
+
+Em uma cidade com 10 mil cruzamentos e cerca de 20 mil quarteirões:
+
+- n² são **100 milhões**;
+- n + m são **30 mil**.
+
+Quase todo o tempo vai para **procurar o menor**. Que estrutura você conhece para isso?
+
+::: {.notes}
+O heap, da aula 15, ou a fila de prioridade, da 17. Em um grafo simples, m não passa de n², e por isso a soma dá O(n²). O "em média" vem dos dicionários. Não resolva agora: é o assunto da próxima aula.
+:::
+
+## Resumo
+
+- Com pesos, a distância é o menor **custo**, e não o menor número de arestas.
+- **Relaxar** a aresta de u para v é ver se passar por u melhora v. Mudam a distância **e** o anterior.
+- O algoritmo de Dijkstra fecha sempre o aberto de **menor distância**.
+- A distância só é definitiva quando o vértice **fecha**.
+- Procurando o menor na tabela, o custo é O(n²).
+
+Na próxima aula: a mesma ideia com um **heap**, e o que acontece quando um peso é **negativo**.
+
+**Para estudar:** [seção 6.1 do livro](../../livro/6-1-dijkstra.qmd), parte 1.
