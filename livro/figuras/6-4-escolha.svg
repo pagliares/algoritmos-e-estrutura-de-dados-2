@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 560" width="880" height="560" role="img" font-family="'DejaVu Sans Mono', Menlo, Consolas, monospace">
+<title>Da pergunta ao algoritmo</title>
+<defs><marker id="ponta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#62182d"/></marker></defs>
+<rect width="880" height="560" rx="10" fill="#fcf6f8"/>
+<rect x="20" y="19.0" width="270" height="60" rx="8" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="155" y="44.0" font-size="14.5" fill="#20090f" text-anchor="middle">Em que ordem fazer as</text>
+<text x="155" y="64.0" font-size="14.5" fill="#20090f" text-anchor="middle">tarefas?</text>
+<line x1="290" y1="49.0" x2="340" y2="49" stroke="#62182d" stroke-width="2"/>
+<line x1="340" y1="49" x2="622" y2="49" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="478" y="42" font-size="14" fill="#62575a" text-anchor="middle"></text>
+<rect x="626" y="30" width="234" height="38" rx="8" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="743" y="54" font-size="15" fill="#20090f" text-anchor="middle" font-weight="bold">ordem_topologica</text>
+<rect x="20" y="110.0" width="270" height="60" rx="8" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="155" y="145.0" font-size="14.5" fill="#20090f" text-anchor="middle">Quem está ligado a quem?</text>
+<line x1="290" y1="140.0" x2="340" y2="115" stroke="#62182d" stroke-width="2"/>
+<line x1="340" y1="115" x2="622" y2="115" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="478" y="108" font-size="14" fill="#62575a" text-anchor="middle">sem direção</text>
+<rect x="626" y="96" width="234" height="38" rx="8" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="743" y="120" font-size="15" fill="#20090f" text-anchor="middle" font-weight="bold">componentes</text>
+<line x1="290" y1="140.0" x2="340" y2="165" stroke="#62182d" stroke-width="2"/>
+<line x1="340" y1="165" x2="622" y2="165" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="478" y="158" font-size="14" fill="#62575a" text-anchor="middle">com direção, ida e volta</text>
+<rect x="626" y="146" width="234" height="38" rx="8" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="743" y="170" font-size="15" fill="#20090f" text-anchor="middle" font-weight="bold">componentes_fortes</text>
+<rect x="20" y="201.0" width="270" height="60" rx="8" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="155" y="226.0" font-size="14.5" fill="#20090f" text-anchor="middle">Como ligar todos gastando</text>
+<text x="155" y="246.0" font-size="14.5" fill="#20090f" text-anchor="middle">menos?</text>
+<line x1="290" y1="231.0" x2="340" y2="231" stroke="#62182d" stroke-width="2"/>
+<line x1="340" y1="231" x2="622" y2="231" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="478" y="224" font-size="14" fill="#62575a" text-anchor="middle">sem direção</text>
+<rect x="626" y="212" width="234" height="38" rx="8" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="743" y="236" font-size="15" fill="#20090f" text-anchor="middle" font-weight="bold">kruskal ou prim</text>
+<rect x="20" y="317.0" width="270" height="60" rx="8" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="155" y="342.0" font-size="14.5" fill="#20090f" text-anchor="middle">Qual é o melhor caminho a</text>
+<text x="155" y="362.0" font-size="14.5" fill="#20090f" text-anchor="middle">partir de uma origem?</text>
+<line x1="290" y1="347.0" x2="340" y2="297" stroke="#62182d" stroke-width="2"/>
+<line x1="340" y1="297" x2="622" y2="297" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="478" y="290" font-size="14" fill="#62575a" text-anchor="middle">conta só as arestas</text>
+<rect x="626" y="278" width="234" height="38" rx="8" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="743" y="302" font-size="15" fill="#20090f" text-anchor="middle" font-weight="bold">busca_em_largura</text>
+<line x1="290" y1="347.0" x2="340" y2="347" stroke="#62182d" stroke-width="2"/>
+<line x1="340" y1="347" x2="622" y2="347" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="478" y="340" font-size="14" fill="#62575a" text-anchor="middle">soma pesos, nenhum negativo</text>
+<rect x="626" y="328" width="234" height="38" rx="8" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="743" y="352" font-size="15" fill="#20090f" text-anchor="middle" font-weight="bold">dijkstra</text>
+<line x1="290" y1="347.0" x2="340" y2="397" stroke="#62182d" stroke-width="2"/>
+<line x1="340" y1="397" x2="622" y2="397" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="478" y="390" font-size="14" fill="#62575a" text-anchor="middle">há pesos negativos</text>
+<rect x="626" y="378" width="234" height="38" rx="8" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="743" y="402" font-size="15" fill="#20090f" text-anchor="middle" font-weight="bold">bellman_ford</text>
+<rect x="20" y="458.0" width="270" height="60" rx="8" fill="#ffc857" stroke="#20090f" stroke-width="1.5"/>
+<text x="155" y="483.0" font-size="14.5" fill="#20090f" text-anchor="middle">Qual é a distância entre</text>
+<text x="155" y="503.0" font-size="14.5" fill="#20090f" text-anchor="middle">todos os pares?</text>
+<line x1="290" y1="488.0" x2="340" y2="463" stroke="#62182d" stroke-width="2"/>
+<line x1="340" y1="463" x2="622" y2="463" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="478" y="456" font-size="14" fill="#62575a" text-anchor="middle">poucos vértices, ou denso</text>
+<rect x="626" y="444" width="234" height="38" rx="8" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="743" y="468" font-size="15" fill="#20090f" text-anchor="middle" font-weight="bold">floyd_warshall</text>
+<line x1="290" y1="488.0" x2="340" y2="513" stroke="#62182d" stroke-width="2"/>
+<line x1="340" y1="513" x2="622" y2="513" stroke="#62182d" stroke-width="2" marker-end="url(#ponta)"/>
+<text x="478" y="506" font-size="14" fill="#62575a" text-anchor="middle">grande e esparso</text>
+<rect x="626" y="494" width="234" height="38" rx="8" fill="#f6dfe6" stroke="#20090f" stroke-width="1.5"/>
+<text x="743" y="518" font-size="15" fill="#20090f" text-anchor="middle" font-weight="bold">um dijkstra por origem</text>
+</svg>

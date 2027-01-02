@@ -143,18 +143,19 @@ body.quarto-dark .sim .sim-no.sim-preto circle { stroke: #cbaeb7; }
 .sim .sim-matriz .sim-feito { font-weight: 700; color: var(--sim-tinta); background: var(--sim-certa-fundo); }
 .sim .sim-matriz .sim-espera { color: var(--sim-tinta); background: var(--sim-espera-fundo); }
 .sim .sim-matriz .sim-atual { font-weight: 700; color: var(--sim-acao-tinta); background: var(--sim-acao); }
+.sim .sim-matriz .sim-usada { font-weight: 700; outline: 2px solid var(--sim-espera-borda); outline-offset: -2px; }
 .sim .sim-listas { display: grid; gap: 0.3rem; margin: 0.3rem 0 0; padding: 0; list-style: none; }
 .sim .sim-listas > li { display: flex; align-items: center; gap: 0.5rem; min-height: 2.1rem; margin: 0; }
 .sim .sim-listas .sim-dono { min-width: 3.2rem; text-align: right; font-family: var(--bs-font-monospace, monospace); color: var(--sim-suave); }
 .sim .sim-listas .sim-fileira { min-height: 0; margin: 0; padding: 0; }
 .sim[data-sim="grafo"] .sim-texto { min-height: 4.5em; }
-.sim[data-sim="dijkstra"] .sim-arvore, .sim[data-sim="bellman-ford"] .sim-arvore, .sim[data-sim="arvore-geradora"] .sim-arvore { margin-top: 1.1rem; }
+.sim[data-sim="dijkstra"] .sim-arvore, .sim[data-sim="bellman-ford"] .sim-arvore, .sim[data-sim="arvore-geradora"] .sim-arvore, .sim[data-sim="floyd-warshall"] .sim-arvore { margin-top: 1.1rem; }
 @container (min-width: 640px) {
   .sim[data-sim="grafo"] .sim-bastidores, .sim[data-sim="busca-em-largura"] .sim-bastidores { grid-template-columns: 1fr 1fr; }
   .sim[data-sim="busca-em-profundidade"] .sim-bastidores { grid-template-columns: 5fr 7fr; }
   .sim[data-sim="ordenacao-topologica"] .sim-bastidores { grid-template-columns: 1fr 1fr; }
   .sim[data-sim="componentes-fortes"] .sim-bastidores { grid-template-columns: 1fr 1fr; }
-  .sim[data-sim="dijkstra"] .sim-bastidores, .sim[data-sim="bellman-ford"] .sim-bastidores, .sim[data-sim="arvore-geradora"] .sim-bastidores { grid-template-columns: max-content minmax(0, 1fr); }
+  .sim[data-sim="dijkstra"] .sim-bastidores, .sim[data-sim="bellman-ford"] .sim-bastidores, .sim[data-sim="arvore-geradora"] .sim-bastidores, .sim[data-sim="floyd-warshall"] .sim-bastidores { grid-template-columns: max-content minmax(0, 1fr); }
 }
 
 /* Código e contas */
