@@ -1,12 +1,832 @@
 ---
 title: "6.4 Grafos na prática"
 subtitle: "Capítulo 6 · Caminhos mínimos e árvores geradoras"
+css: ../simuladores/comum.css
 ---
 
-[Em breve]{.selo .selo-breve} Esta seção acompanha a aula [31](../aulas/aula-31/index.qmd). O texto ainda não foi publicado.
+[Em construção]{.selo .selo-construcao} Esta seção acompanha a aula [31](../aulas/aula-31/index.qmd).
 
-## Temas previstos
+Santana do Araguaia, no Pará, e Santa Terezinha, em Mato Grosso, ficam a 129 km uma da outra, em linha reta. Em junho de 2014, quem quisesse ir de uma à outra só em voos regulares precisaria de **oito voos** e de 2510 km, com uma passagem por Brasília. Nenhum outro par de aeroportos do país exigia tantos voos. A conta supõe que toda rota tem volta, e vamos ver por que foi preciso supor isso.
 
-- Escolher o algoritmo
-- Um conjunto de dados real
-- Ideia de Floyd-Warshall
+![As 365 ligações aéreas entre 122 aeroportos do Brasil, em junho de 2014. Em destaque, a viagem de oito voos entre duas cidades a 129 km uma da outra.](figuras/6-4-mapa.svg){fig-alt="Mapa com 122 pontos, um por aeroporto, ligados por linhas finas. Os pontos maiores têm mais ligações: Campinas, Guarulhos, Brasília e Confins. Uma linha grossa sai de Santana do Araguaia, passa por Conceição do Araguaia, Redenção e Marabá, desce até Brasília e volta ao norte por Minaçu, Gurupi e São Félix do Araguaia, até Santa Terezinha." width="85%"}
+
+Ninguém nos contou isso. Os dados são só uma lista de rotas, e a resposta saiu de um algoritmo que calcula as distâncias entre **todos** os pares de uma vez.
+
+Nos capítulos 5 e 6, cada seção começou com um problema e um algoritmo feito para ele. Na vida real, o problema chega sem etiqueta. Esta seção faz o caminho completo:
+
+- **escolher** o algoritmo a partir da pergunta;
+- conhecer o que faltava, o de **Floyd-Warshall**, para todos os pares;
+- usar o que já temos em um **conjunto de dados real**, com os defeitos que ele traz.
+
+::: {.callout-note}
+## O que você precisa lembrar
+Da [seção 5.1](5-1-grafos.qmd), `criar_grafo`, `criar_matriz` e a tabela que compara a matriz com a lista de adjacência. Da [6.1](6-1-dijkstra.qmd), o que é **relaxar**. Da [6.2](6-2-bellman-ford.qmd), o grafo dos fretes e o que é um **ciclo negativo**. Vamos usar também funções das outras seções, sempre com um link.
+:::
+
+## 1. O conceito
+
+### Antes do algoritmo, o grafo
+
+Um arquivo de dados não diz qual é o grafo. Quem decide é você, com quatro perguntas:
+
+1. O que é um **vértice**?
+2. O que é uma **aresta**?
+3. A aresta tem **direção**?
+4. Ela tem **peso**? O que ele mede, e pode ser negativo?
+
+As respostas dependem do que se quer saber. A mesma lista de voos pode ser um grafo sem pesos, para contar conexões, ou com quilômetros, para estimar o combustível. Uma escolha errada aqui não causa erro no programa: ele responde, com toda a segurança, a **outra** pergunta.
+
+### Da pergunta ao algoritmo
+
+Com o grafo definido, a pergunta quase sempre aponta o algoritmo:
+
+![Da pergunta ao algoritmo. As cinco perguntas da esquerda separam os problemas dos capítulos 5 e 6.](figuras/6-4-escolha.svg){fig-alt="Diagrama com perguntas à esquerda e algoritmos à direita. Em que ordem fazer as tarefas: ordem_topologica. Quem está ligado a quem: componentes, sem direção, ou componentes_fortes, com direção. Como ligar todos gastando menos: kruskal ou prim. Qual é o melhor caminho a partir de uma origem: busca_em_largura, se só o número de arestas importa; dijkstra, com pesos e nenhum negativo; bellman_ford, com pesos negativos. Quais são as distâncias entre todos os pares: floyd_warshall." width="100%"}
+
+Três palavras costumam decidir:
+
+- **"menos"**: menos o quê? Menos **arestas** é busca em largura. Menor **soma** é um dos três algoritmos de caminho com pesos;
+- **"ligar"**: se é para ligar **todos** e pagar pela rede, é árvore geradora. Se é para ir de um **a** outro, é caminho;
+- **"de ... até ..."**: a partir de uma origem, ou entre todos os pares?
+
+::: {.callout-warning}
+## Nem toda pergunta tem um algoritmo rápido
+"Qual é o menor trajeto que visita **todas** as cidades e volta ao começo?" parece um problema de caminho mínimo, mas não é. É o do **caixeiro-viajante**, e ninguém conhece um algoritmo que dê sempre a melhor resposta em tempo razoável. Se a sua pergunta não está na figura, desconfie antes de adaptar um algoritmo à força.
+:::
+
+### Todos os pares
+
+Falta um caso da figura. Uma empresa quer a tabela com a distância de **cada** cidade até **cada** outra. Uma saída é chamar `dijkstra` uma vez por origem. Ela funciona, e a etapa 5 mostra quando é a melhor.
+
+Robert Floyd publicou outra em 1962, a partir de um resultado de Stephen Warshall, do mesmo ano. O **algoritmo de Floyd-Warshall** cabe em poucas linhas, não usa heap e aceita pesos negativos. Ele trabalha na **matriz**, que traz uma posição para cada par.
+
+### Liberar um intermediário por vez
+
+No começo, a matriz só conhece as arestas: o caminho de i até j é direto, ou não existe. Agora, permita que os caminhos passem por um vértice k. Para cada par, há uma só dúvida: **vale a pena passar por k?**
+
+![A pergunta que o algoritmo repete: ir direto, com o que já se sabe, ou passar por k?](figuras/6-4-intermediario.svg){fig-alt="Três vértices, i, k e j. Uma seta direta de i para j tem o rótulo d[i][j]. Outras duas, de i para k e de k para j, têm os rótulos d[i][k] e d[k][j]." width="70%"}
+
+A conta é d[i][k] + d[k][j]. Se ela é menor que d[i][j], troque. É o **relaxamento** de sempre, com um caminho inteiro no lugar da aresta.
+
+> Libere os vértices como intermediários, **um por vez**. A cada vértice k liberado, teste todos os pares (i, j).
+
+Por que uma passada por vértice basta? Depois de liberar A e B, cada posição traz o melhor caminho que só usa A e B **no meio**. Ao liberar C, o melhor caminho novo entre i e j tem duas possibilidades:
+
+- **não passa por C**, e a matriz já tem o custo dele;
+- **passa por C**, uma vez. Então ele é um caminho de i até C seguido de um de C até j. Nenhum dos dois tem C no meio, só A e B. Os custos deles também **já estão** na matriz.
+
+O algoritmo escolhe o menor dos dois. Quando o último vértice é liberado, não há mais restrição, e a matriz tem as distâncias.
+
+O argumento não usa o sinal dos pesos. Só exige que não haja **ciclo negativo**, porque aí valeria a pena passar por C mais de uma vez. E ele aparece sozinho: a distância de um vértice até ele mesmo começa em 0, e um número **negativo na diagonal** é uma volta que dá lucro.
+
+### No papel, passo a passo
+
+1. Escreva a matriz de pesos. Ponha 0 na diagonal e deixe vazio onde não há aresta.
+2. Libere os vértices em ordem alfabética. Para cada k, destaque a **linha** e a **coluna** de k.
+3. Na coluna, veja quem chega a k. Na linha, veja aonde se vai a partir de k. Só os pares formados por **um da coluna e um da linha** podem mudar.
+4. Para cada um desses pares, some os dois números destacados. Se a posição está vazia, ou se a soma é menor, escreva a soma.
+5. Se aparecer um número negativo na diagonal, pare: há um ciclo negativo. Senão, passe ao próximo k.
+
+A linha e a coluna destacadas **não mudam** nessa rodada, porque ir até k passando por k só soma 0. Por isso, a ordem em que você testa os pares não importa.
+
+## 2. Visualização
+
+### Uma rodada por vértice
+
+::: {.content-visible when-format="html"}
+O simulador usa o grafo dos fretes, da [seção 6.2](6-2-bellman-ford.qmd). Use **Avançar**. A linha e a coluna do vértice liberado ficam destacadas:
+
+```{=html}
+<div class="sim" data-sim="floyd-warshall" data-grafo="fretes" data-previsao="nao">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+```
+
+Depois, troque o grafo para **Com ciclo negativo** e observe a diagonal.
+:::
+
+::: {.content-visible when-format="typst"}
+Para ver o desenho e a matriz mudarem juntos, abra o [simulador no site](../simuladores/floyd-warshall.html?grafo=fretes&previsao=nao).
+:::
+
+O grafo dos fretes tem as setas A→C 7, A→D 8, B→E 2, C→B −4, C→E 5, D→C −2 e D→E 5. Esta é a matriz do começo:
+
+| de \\ para | A | B | C | D | E |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| **A** | 0 | | 7 | 8 | |
+| **B** | | 0 | | | 2 |
+| **C** | | −4 | 0 | | 5 |
+| **D** | | | −2 | 0 | 5 |
+| **E** | | | | | 0 |
+
+: {tbl-colwidths="[20,16,16,16,16,16]"}
+
+E estas são as rodadas:
+
+| Libera | Quem chega (coluna) | Aonde se vai (linha) | O que muda |
+|:-:|---|---|---|
+| A | ninguém | C, D | nada |
+| B | C | E | C→E: −4 + 2 = **−2**, melhor que 5 |
+| C | A, D | B, E | A→B: 7 − 4 = **3**; A→E: 7 − 2 = **5**; D→B: −2 − 4 = **−6**; D→E: −2 − 2 = **−4** |
+| D | A | B, C, E | A→B: 8 − 6 = **2**; A→C: 8 − 2 = **6**; A→E: 8 − 4 = **4** |
+| E | A, B, C, D | ninguém | nada |
+
+: {tbl-colwidths="[11,20,20,49]"}
+
+O resultado:
+
+| de \\ para | A | B | C | D | E |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| **A** | 0 | 2 | 6 | 8 | 4 |
+| **B** | | 0 | | | 2 |
+| **C** | | −4 | 0 | | −2 |
+| **D** | | −6 | −2 | 0 | −4 |
+| **E** | | | | | 0 |
+
+: {tbl-colwidths="[20,16,16,16,16,16]"}
+
+- **A linha de A é a resposta do Bellman-Ford** a partir de A: 0, 2, 6, 8 e 4. As outras linhas são as das outras origens.
+- **O caminho A, D, C, B, E foi montado de dentro para fora.** Ao liberar B, surgiu C→E. Ao liberar C, D→E usou esse −2 pronto. Ao liberar D, A→E usou o −4.
+- **Uma posição pode melhorar mais de uma vez.** A→E ficou em 5 e depois em 4.
+
+### O mesmo destino, duas viagens
+
+Agora, os dados reais. Uma pessoa vai de Rio Branco a Fernando de Noronha. Há duas respostas para "qual é o melhor caminho?":
+
+![As duas viagens de Rio Branco (RBR) a Fernando de Noronha (FEN): três voos e 4424 km, ou cinco voos e 4412 km.](figuras/6-4-duas-viagens.svg){fig-alt="Mapa com dois trajetos entre Rio Branco e Fernando de Noronha. O contínuo passa por Brasília e Natal. O tracejado passa por Porto Velho, Manaus, Fortaleza e Natal." width="85%"}
+
+A busca em largura encontra três voos. O Dijkstra, com os quilômetros como peso, encontra cinco, para economizar **12 km**. Os dois algoritmos estão certos. Quem errou foi a pergunta: nenhum passageiro faz duas conexões a mais por 12 km. O peso precisa medir o que **importa** para quem perguntou. A etapa 4 conserta isso.
+
+## 3. Previsão do próximo passo
+
+### Primeiro, no papel {#sec-anote-6-4}
+
+Anote as respostas sem rodar nada. Você vai conferir na etapa 5.
+
+1. Para cada situação, diga que algoritmo usar:
+    a. Uma empresa quer trocar os cabos entre 40 prédios, com o menor comprimento total.
+    b. Um robô anda em uma planta de armazém, uma casa por vez, e quer chegar à doca com o menor número de passos.
+    c. Uma planilha tem fórmulas que usam outras células. Em que ordem recalcular?
+    d. Um motorista quer a rota mais barata, com pedágios e com um trecho em que recebe por uma entrega.
+    e. Uma rede social quer achar os grupos em que todos conseguem mandar uma mensagem a todos, repassando só a quem cada um segue.
+    f. Uma loja quer abrir um depósito no bairro com a menor média de minutos até todos os outros.
+2. Faça o algoritmo de Floyd-Warshall com as setas P→Q 3, P→S 10, Q→R 2, R→P 1 e R→S 4. Qual é a matriz final?
+3. Na questão 2, a linha de S termina como começou. Por quê?
+4. A malha aérea tem 122 aeroportos. Quantas somas o algoritmo testa, no máximo?
+5. As distâncias entre aeroportos são em linha reta. Se há voo direto de u para v, o Dijkstra com quilômetros pode preferir uma conexão?
+6. O aeroporto de Campinas é o que tem mais rotas, 50. Manaus tem 15. Se um dos dois fechar, em qual caso mais aeroportos ficam separados do resto?
+
+### Depois, no simulador
+
+::: {.content-visible when-format="html"}
+O grafo é sorteado e pode ter um ciclo negativo. Diga quem chega ao vértice liberado e o que acontece com cada par. O simulador só avança depois da sua resposta. Se errar, leia a explicação antes de continuar.
+
+```{=html}
+<div class="sim" data-sim="floyd-warshall" data-grafo="sorteado" data-semente="3" data-previsao="passo">
+  <noscript>O simulador precisa de JavaScript. Ative-o no navegador e recarregue a página.</noscript>
+</div>
+<script src="../simuladores/comum.js"></script>
+<script src="../simuladores/floyd-warshall.js"></script>
+```
+
+Use **Sortear outro** até acertar uma matriz inteira.
+:::
+
+::: {.content-visible when-format="typst"}
+Esta etapa é interativa e fica no site: abra o [simulador com previsão](../simuladores/floyd-warshall.html?grafo=sorteado&semente=3&previsao=passo). Ele só avança depois que você disser quem chega ao vértice liberado e o que acontece com cada par.
+
+Sem internet, desenhe um grafo dirigido com cinco vértices e sete setas, com pesos de 1 a 9. Faça o algoritmo e confira a linha de um dos vértices com o Dijkstra.
+:::
+
+## 4. Implementação em Python
+
+### Floyd-Warshall
+
+`criar_matriz`, da [seção 5.1](5-1-grafos.qmd), já põe `None` onde não há aresta. Faltam a diagonal e três laços:
+
+```python
+def floyd_warshall(grafo):
+    vertices, d = criar_matriz(grafo)
+    n = len(vertices)
+    for i in range(n):
+        d[i][i] = 0
+    for k in range(n):
+        for i in range(n):
+            if d[i][k] is None:
+                continue
+            for j in range(n):
+                if d[k][j] is None:
+                    continue
+                novo = d[i][k] + d[k][j]
+                if d[i][j] is None or novo < d[i][j]:
+                    d[i][j] = novo
+        if any(d[i][i] < 0 for i in range(n)):
+            return None
+    return vertices, d
+
+trechos = [("A", "C", 7), ("A", "D", 8), ("B", "E", 2), ("C", "B", -4),
+           ("C", "E", 5), ("D", "C", -2), ("D", "E", 5)]
+fretes = criar_grafo(trechos, vertices="ABCDE", dirigido=True)
+vertices, d = floyd_warshall(fretes)
+for v, linha in zip(vertices, d):
+    print(v, linha)
+```
+
+```
+A [0, 2, 6, 8, 4]
+B [None, 0, None, None, 2]
+C [None, -4, 0, None, -2]
+D [None, -6, -2, 0, -4]
+E [None, None, None, None, 0]
+```
+
+- **A forma da resposta é a de `criar_matriz`**: a lista de vértices e a matriz. Sem caminho, a posição fica `None`, como em todo o livro.
+- **O laço de k é o de fora.** Cada k precisa testar todos os pares antes do próximo. Trocar a ordem é o erro mais comum, e o exercício 2 mostra o estrago.
+- **Com ciclo negativo, a resposta é `None`**, como em `bellman_ford`. Aqui não há origem: basta que exista um ciclo em qualquer parte do grafo.
+- **Os testes de `None`** pulam quem não chega a k e aonde não se vai a partir de k. Com `float("inf")` no lugar de `None`, eles seriam dispensáveis.
+
+A matriz só usa números. Para consultar pelo nome, guarde a posição de cada vértice:
+
+```python
+posicao = {v: i for i, v in enumerate(vertices)}
+print(d[posicao["A"]][posicao["E"]], d[posicao["D"]][posicao["B"]])
+```
+
+```
+4 -6
+```
+
+### Ler os dados reais
+
+O projeto [OpenFlights](https://openflights.org/data) reúne rotas aéreas do mundo inteiro. Separamos as do Brasil em dois arquivos, publicados no site da disciplina:
+
+- [`aeroportos.csv`](../dados/aeroportos.csv): sigla, cidade, latitude e longitude;
+- [`rotas.csv`](../dados/rotas.csv): origem, destino e quilômetros em linha reta.
+
+```python
+import csv
+import io
+from urllib.request import urlopen
+
+SITE = "https://pagliares.github.io/algoritmos-e-estrutura-de-dados-2/dados/"
+
+def ler_csv(nome):
+    with urlopen(SITE + nome) as resposta:
+        texto = io.TextIOWrapper(resposta, encoding="utf-8")
+        return list(csv.DictReader(texto))
+
+cidade = {a["sigla"]: a["cidade"] for a in ler_csv("aeroportos.csv")}
+rotas = [(r["origem"], r["destino"], int(r["km"]))
+         for r in ler_csv("rotas.csv")]
+print(len(cidade), len(rotas), rotas[:2])
+```
+
+```
+122 701 [('AAX', 'POJ', 111), ('AFL', 'CGB', 643)]
+```
+
+Um arquivo CSV só tem textos, e por isso o `int` nos quilômetros. Sem ele, o primeiro relaxamento tentaria somar um número com um texto. Se você baixar os arquivos, troque `urlopen(SITE + nome)` por `open(nome, "rb")`.
+
+::: {.callout-note}
+## De quando são os dados
+As rotas são de **junho de 2014**, quando a fonte do OpenFlights parou de atualizá-las. Elas servem para estudar, e não para planejar uma viagem. Os dados estão sob a [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/): podem ser usados e modificados, desde que se cite a fonte e se mantenha a licença.
+:::
+
+### Conferir antes de usar
+
+Cada linha é uma rota de ida. O primeiro grafo que vem à cabeça é dirigido:
+
+```python
+voos = criar_grafo(rotas, vertices=cidade, dirigido=True)
+conferir_grafo(voos, dirigido=True)
+print(tem_peso_negativo(voos))
+so_ida = [(u, v) for u, v, _ in rotas if u not in voos[v]]
+print(len(so_ida), "rotas sem a volta")
+grupos = componentes_fortes(voos)
+print(sorted(len(grupo) for grupo in grupos))
+print(sorted(cidade[g[0]] for g in grupos if len(g) == 1))
+```
+
+```
+False
+29 rotas sem a volta
+[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 112]
+['Breves', 'Conceição do Araguaia', 'Gurupi', 'Minaçu', 'Oriximiná', 'Redenção', 'Santa Terezinha', 'Santana do Araguaia', 'São Félix do Araguaia', 'São Félix do Xingu']
+```
+
+São 112 aeroportos com ida e volta entre todos, e **dez** sozinhos: segundo o arquivo, dá para chegar a eles ou sair deles, mas não as duas coisas. Quem pousasse em Breves moraria lá para sempre.
+
+Os dados estão errados? Não necessariamente. Várias dessas cidades estão em sequências, como Brasília ← Minaçu ← Gurupi ← São Félix do Araguaia. Um avião pequeno pode fazer uma escala em cada uma, e o arquivo pode ter registrado só um dos sentidos. Ele não diz. Foi `componentes_fortes`, da [seção 5.5](5-5-componentes-fortemente-conexos.qmd), que nos mostrou o problema. Sem a conferência, as contas sairiam com vários `None` sem explicação.
+
+Precisamos decidir, e **escrever** a decisão: vamos supor que toda rota tem volta. O grafo passa a ser sem direção:
+
+```python
+malha = criar_grafo(rotas, vertices=cidade)
+print(len(listar_arestas(malha)), "ligações")
+print(len(componentes(malha)), "componente")
+mais_rotas = sorted(malha, key=lambda v: len(malha[v]), reverse=True)
+for v in mais_rotas[:4]:
+    print(v, cidade[v], len(malha[v]))
+```
+
+```
+365 ligações
+1 componente
+VCP Campinas 50
+GRU São Paulo (Guarulhos) 41
+BSB Brasília 39
+CNF Belo Horizonte (Confins) 31
+```
+
+### Uma pergunta, um peso
+
+Estas são as duas viagens da etapa 2:
+
+```python
+def mostrar_viagem(grafo, caminho):
+    print(" → ".join(caminho), f"| {len(caminho) - 1} voos,",
+          custo(grafo, caminho), "km")
+
+_, menos_voos = busca_em_largura(malha, "RBR")
+_, menos_km = dijkstra(malha, "RBR")
+mostrar_viagem(malha, recuperar_caminho(menos_voos, "FEN"))
+mostrar_viagem(malha, recuperar_caminho(menos_km, "FEN"))
+```
+
+```
+RBR → BSB → NAT → FEN | 3 voos, 4424 km
+RBR → PVH → MAO → FOR → NAT → FEN | 5 voos, 4412 km
+```
+
+O que o passageiro quer está no meio: poucos voos e, entre as opções parecidas, a mais curta. Em vez de mudar o algoritmo, mude o **peso**. Cada voo paga um fixo, que representa a espera e a conexão. Aqui, cada um conta como 300 km a mais:
+
+```python
+def com_fixo(grafo, fixo):
+    return {u: {v: peso + fixo for v, peso in grafo[u].items()}
+            for u in grafo}
+
+passageiro = com_fixo(malha, 300)
+for origem in ["RBR", "IGU"]:
+    _, por_voos = busca_em_largura(malha, origem)
+    _, equilibrado = dijkstra(passageiro, origem)
+    mostrar_viagem(malha, recuperar_caminho(por_voos, "FEN"))
+    mostrar_viagem(malha, recuperar_caminho(equilibrado, "FEN"))
+```
+
+```
+RBR → BSB → NAT → FEN | 3 voos, 4424 km
+RBR → BSB → NAT → FEN | 3 voos, 4424 km
+IGU → GIG → NAT → FEN | 3 voos, 3645 km
+IGU → VCP → REC → FEN | 3 voos, 3455 km
+```
+
+De Rio Branco, o Dijkstra agora prefere os três voos. De Foz do Iguaçu, a busca em largura também dava três, mas escolhia quaisquer três: com o peso novo, são 190 km a menos. Somar uma constante a cada aresta **muda** a resposta, como vimos na [seção 6.1](6-1-dijkstra.qmd). Lá, isso era um defeito. Aqui, é o que queremos.
+
+O valor 300 é uma escolha nossa, e não um dado. Ao apresentar um resultado assim, diga qual foi a escolha.
+
+### Todos os pares da malha
+
+Qual é a viagem com mais voos? E em que cidade fica mais fácil reunir gente do país todo? As duas perguntas pedem todos os pares. Para contar voos, todos os pesos viram 1:
+
+```python
+def sem_pesos(grafo):
+    return {u: {v: 1 for v in grafo[u]} for u in grafo}
+
+siglas, em_voos = floyd_warshall(sem_pesos(malha))
+maior = max(max(linha) for linha in em_voos)
+for i, linha in enumerate(em_voos):
+    for j in range(i):
+        if linha[j] == maior:
+            print(maior, cidade[siglas[j]], "e", cidade[siglas[i]])
+
+_, em_km = floyd_warshall(malha)
+for matriz in [em_voos, em_km]:
+    medias = sorted((round(sum(linha) / (len(siglas) - 1), 2), v)
+                    for linha, v in zip(matriz, siglas))
+    print([(cidade[v], media) for media, v in medias[:3]])
+```
+
+```
+8 Santana do Araguaia e Santa Terezinha
+[('Campinas', 1.82), ('Brasília', 1.83), ('São Paulo (Guarulhos)', 1.92)]
+[('Brasília', 1440.83), ('Uberlândia', 1491.24), ('Goiânia', 1491.93)]
+```
+
+A viagem do começo da seção é a única com oito voos. Para reunir gente do país todo, a resposta depende, de novo, do que se mede. Em voos, é Campinas, por muito pouco. Em quilômetros, é Brasília, e Uberlândia, que tem só 9 rotas, vem logo depois, porque está perto do centro dos aeroportos.
+
+### Cinco perguntas, uma malha
+
+| Pergunta | Algoritmo | Resposta |
+|---|---|---|
+| Dá para ir e voltar de qualquer lugar? | `componentes_fortes` | no arquivo, não: dez aeroportos ficam de fora |
+| Menos voos de Rio Branco a Noronha? | `busca_em_largura` | 3 |
+| Menos quilômetros? | `dijkstra` | 4412, em 5 voos |
+| Que par fica mais longe, em voos? | `floyd_warshall` | Santana do Araguaia e Santa Terezinha |
+| Quais rotas bastam para ligar todos, com a menor soma? | `kruskal` | 121 rotas, 40 252 km |
+
+: {tbl-colwidths="[42,24,34]"}
+
+A última vem da [seção 6.3](6-3-arvore-geradora-minima.qmd):
+
+```python
+essenciais = kruskal(malha)
+print(len(essenciais), soma_dos_pesos(essenciais))
+print(soma_dos_pesos(listar_arestas(malha)))
+```
+
+```
+121 40252
+282939
+```
+
+### E se um aeroporto fechar?
+
+Uma malha pode ser boa no dia a dia e frágil em uma emergência. `remover_vertice`, do exercício 3 da [seção 5.1](5-1-grafos.qmd), e `componentes` respondem quem fica separado do grupo principal:
+
+```python
+def isolados(grafo, fechado):
+    copia = {u: grafo[u].copy() for u in grafo}
+    remover_vertice(copia, fechado)
+    grupos = sorted(componentes(copia), key=len)
+    return [v for grupo in grupos[:-1] for v in grupo]
+
+por_estrago = sorted(malha, key=lambda v: len(isolados(malha, v)), reverse=True)
+for v in por_estrago[:3] + ["VCP", "GRU"]:
+    print(cidade[v], len(malha[v]), "rotas,",
+          len(isolados(malha, v)), "isolados")
+```
+
+```
+Manaus 15 rotas, 10 isolados
+Cuiabá 18 rotas, 5 isolados
+Porto Alegre 21 rotas, 5 isolados
+Campinas 50 rotas, 3 isolados
+São Paulo (Guarulhos) 41 rotas, 0 isolados
+```
+
+Ter muitas rotas não é o mesmo que ser **insubstituível**. Fechar Guarulhos, com 41 rotas, não isola ninguém, porque quem voa para lá também voa para outro lugar. Fechar Manaus, com 15, separa dez aeroportos da Amazônia.
+
+O cuidado com a cópia é importante. `remover_vertice` muda o grafo que recebe, e sem a cópia a malha encolheria a cada teste. `grafo.copy()` não bastaria: os dicionários de dentro continuariam a ser os mesmos.
+
+### A biblioteca pronta
+
+Agora que você sabe o que há por dentro, pode usar a **NetworkX**, a biblioteca de grafos mais conhecida do Python. Ela já vem no Colab. No seu computador, instale com `pip install networkx`.
+
+```python
+import networkx as nx
+
+G = nx.Graph()
+G.add_nodes_from(malha)
+G.add_weighted_edges_from(listar_arestas(malha))
+print(G)
+print(nx.shortest_path(G, "RBR", "FEN"))
+print(nx.shortest_path(G, "RBR", "FEN", weight="weight"))
+```
+
+```
+Graph with 122 nodes and 365 edges
+['RBR', 'BSB', 'NAT', 'FEN']
+['RBR', 'PVH', 'MAO', 'FOR', 'NAT', 'FEN']
+```
+
+| No livro | Na NetworkX |
+|---|---|
+| `criar_grafo(..., dirigido=True)` | `nx.DiGraph()` |
+| `busca_em_largura` | `nx.shortest_path(G, u, v)` |
+| `dijkstra` | `nx.single_source_dijkstra(G, u)` |
+| `bellman_ford` | `nx.single_source_bellman_ford(G, u)` |
+| `floyd_warshall` | `nx.floyd_warshall(G)` |
+| `kruskal`, `prim` | `nx.minimum_spanning_tree(G)` |
+| `componentes`, `componentes_fortes` | `nx.connected_components(G)`, `nx.strongly_connected_components(G)` |
+| `ordem_topologica` | `nx.topological_sort(G)` |
+
+: {tbl-colwidths="[40,60]"}
+
+::: {.callout-warning}
+## Dois erros silenciosos
+**Os pesos podem sumir.** `nx.Graph(malha)` aceita o nosso dicionário de dicionários, mas espera outra forma dentro dele e descarta os quilômetros, **sem aviso**. Use `add_weighted_edges_from`, como acima.
+
+**O peso precisa ser pedido.** Em `shortest_path`, sem `weight="weight"`, a biblioteca conta arestas. Já `minimum_spanning_tree` usa o peso sem que se peça. Leia a documentação de cada função.
+:::
+
+## 5. Testes e análise de complexidade
+
+### Testes
+
+O gabarito do Floyd-Warshall é o `bellman_ford`, da [seção 6.2](6-2-bellman-ford.qmd), a partir de cada origem. `sortear_dirigido` também é de lá, e inclui pesos negativos. Há um ciclo negativo em algum lugar quando pelo menos uma origem o encontra:
+
+```python
+import random
+
+random.seed(6)
+com, sem = 0, 0
+for _ in range(2000):
+    grafo = sortear_dirigido(random.randint(1, 8))
+    gabarito = {u: bellman_ford(grafo, u) for u in grafo}
+    resposta = floyd_warshall(grafo)
+    if None in gabarito.values():
+        assert resposta is None
+        com += 1
+        continue
+    vertices, d = resposta
+    for u, linha in zip(vertices, d):
+        distancia, _ = gabarito[u]
+        assert linha == [distancia.get(v) for v in vertices]
+    sem += 1
+print(com, "com ciclo negativo e", sem, "sem")
+```
+
+```
+209 com ciclo negativo e 1791 sem
+```
+
+Nos dados reais, o gabarito é a biblioteca:
+
+```python
+for u, linha in zip(siglas, em_km):
+    da_biblioteca = nx.single_source_dijkstra_path_length(G, u)
+    assert linha == [da_biblioteca[v] for v in siglas]
+arvore = nx.minimum_spanning_tree(G)
+total = sum(peso for _, _, peso in arvore.edges(data="weight"))
+assert total == soma_dos_pesos(essenciais)
+print("malha conferida")
+```
+
+```
+malha conferida
+```
+
+### Quanto custa
+
+São três laços de n voltas, um dentro do outro: **O(n³)**, sem depender de m. A memória é a da matriz, O(n²). A resposta já tem n² números, e nenhum método pode gastar menos que isso para entregá-la.
+
+A alternativa é um `dijkstra` por origem. Cada um olha os vizinhos de todos, e são n origens: O(n(n + m) log n), em média. Estes são os números para três redes, a malha e as duas da [seção 6.1](6-1-dijkstra.qmd). A tabela organiza a saída, e a última coluna não conta o trabalho do heap:
+
+```python
+for n, m in [(122, 365), (1000, 499500), (10000, 19800)]:
+    print(n, m, n ** 3, n * 2 * m)
+```
+
+| Rede | n | m | Floyd-Warshall, somas | n vezes o Dijkstra, vizinhos olhados |
+|---|--:|--:|--:|--:|
+| Malha aérea | 122 | 365 | 1 815 848 | 89 060 |
+| Densa | 1000 | 499 500 | 1 bilhão | 999 milhões |
+| Cidade | 10 000 | 19 800 | 1 trilhão | 396 milhões |
+
+: {tbl-colwidths="[17,11,13,26,33]"}
+
+- **Na malha**, o Dijkstra faz vinte vezes menos contas, mas 1,8 milhão é pouco. Os dois terminam em menos de um segundo, e o código mais curto é uma boa escolha.
+- **Na rede densa**, há empate no número de contas, e o Floyd-Warshall não tem o custo do heap.
+- **Na cidade**, ele é inviável. Mesmo com 10 milhões de contas por segundo, seria mais de um dia.
+
+| Situação | O que usar |
+|---|---|
+| Até algumas centenas de vértices | `floyd_warshall` |
+| Grafo denso | `floyd_warshall` |
+| Grafo grande e esparso, sem pesos negativos | um `dijkstra` por origem |
+| Sem pesos | uma `busca_em_largura` por origem |
+| Só algumas origens interessam | `dijkstra` ou `bellman_ford` a partir delas |
+
+: {tbl-colwidths="[55,45]"}
+
+### Confira as suas previsões
+
+Compare com as [suas anotações](#sec-anote-6-4).
+
+::: {.callout-tip collapse="true"}
+## Respostas
+1. **a.** Árvore geradora mínima: `kruskal` ou `prim`. **b.** Busca em largura, porque todos os passos valem o mesmo. **c.** Ordenação topológica. **d.** `bellman_ford`, porque receber por uma entrega é um peso negativo. **e.** `componentes_fortes`: seguir tem direção, e é preciso ida e volta. **f.** Todos os pares: `floyd_warshall`, e depois a menor média das linhas.
+2. A matriz final, com as linhas e as colunas na ordem P, Q, R, S:
+
+    | de \\ para | P | Q | R | S |
+    |:-:|:-:|:-:|:-:|:-:|
+    | **P** | 0 | 3 | 5 | 9 |
+    | **Q** | 3 | 0 | 2 | 6 |
+    | **R** | 1 | 4 | 0 | 4 |
+    | **S** | | | | 0 |
+
+    : {tbl-colwidths="[20,20,20,20,20]"}
+
+    O 10 de P→S só melhora quando R é liberado: 5 + 4 = 9.
+3. **Nenhuma seta sai de S.** Ele não chega a nenhum k, e nenhum par que começa em S pode melhorar.
+4. 122³ = **1 815 848**.
+5. **Não.** Em linha reta, passar por outro ponto nunca encurta o trajeto. A conexão só ganha quando não há voo direto. Com preços no lugar de quilômetros, a resposta seria outra: uma conexão pode ser mais barata que o voo direto.
+6. **Manaus**: 10 aeroportos, contra 3 no caso de Campinas.
+:::
+
+## Pratique
+
+1. A matriz diz quanto custa, mas não por onde passar. Escreva `floyd_com_caminhos(grafo)`, que devolve também uma matriz `anterior`: `anterior[i][j]` é o vértice que vem antes de j no caminho de i até j. Suponha que não há ciclo negativo. Depois, escreva `caminho_entre(vertices, anterior, u, v)`. Teste nos fretes, de A até E.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+No começo, o anterior de j é o próprio i, se há aresta. Quando o caminho por k ganha, o fim dele é o do caminho de k até j, e o anterior de j passa a ser o de lá:
+
+```python
+def floyd_com_caminhos(grafo):
+    vertices, d = criar_matriz(grafo)
+    n = len(vertices)
+    anterior = [[None if d[i][j] is None else vertices[i] for j in range(n)]
+                for i in range(n)]
+    for i in range(n):
+        d[i][i] = 0
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                if d[i][k] is None or d[k][j] is None:
+                    continue
+                novo = d[i][k] + d[k][j]
+                if d[i][j] is None or novo < d[i][j]:
+                    d[i][j] = novo
+                    anterior[i][j] = anterior[k][j]
+    return vertices, d, anterior
+
+def caminho_entre(vertices, anterior, u, v):
+    linha = anterior[vertices.index(u)]
+    return recuperar_caminho(dict(zip(vertices, linha)), v)
+
+vertices, d, anterior = floyd_com_caminhos(fretes)
+print(caminho_entre(vertices, anterior, "A", "E"))
+```
+
+```
+['A', 'D', 'C', 'B', 'E']
+```
+
+Cada **linha** da matriz `anterior` é o dicionário `anterior` de uma origem, e `recuperar_caminho` serve mais uma vez. Há um cuidado: se não há caminho de u até v, o anterior é `None`, como o da origem, e a função devolveria `[v]`. Teste antes se a distância é `None`.
+:::
+
+2. Um colega escreveu os três laços na ordem i, j, k, com o k por **dentro**. Aplique aos fretes. Que distâncias saem erradas, e por quê? E na malha em quilômetros, quantas são?
+
+```python
+def k_por_dentro(grafo):
+    vertices, d = criar_matriz(grafo)
+    n = len(vertices)
+    for i in range(n):
+        d[i][i] = 0
+    for i in range(n):
+        for j in range(n):
+            for k in range(n):
+                if d[i][k] is not None and d[k][j] is not None:
+                    novo = d[i][k] + d[k][j]
+                    if d[i][j] is None or novo < d[i][j]:
+                        d[i][j] = novo
+    return vertices, d
+```
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+def comparar(grafo):
+    vertices, certa = floyd_warshall(grafo)
+    _, errada = k_por_dentro(grafo)
+    return [(u, v, errada[i][j], certa[i][j])
+            for i, u in enumerate(vertices) for j, v in enumerate(vertices)
+            if errada[i][j] != certa[i][j]]
+
+print(comparar(fretes))
+print(len(comparar(malha)), "de", len(malha) ** 2)
+```
+
+```
+[('A', 'B', 3, 2), ('A', 'E', 5, 4)]
+3682 de 14884
+```
+
+Com o k por dentro, cada par é resolvido de uma vez e nunca mais é revisto. O de A até B foi o primeiro a sair errado. Naquele momento, D→B ainda estava vazio, e só o caminho por C, com 3, era conhecido. A→E também sofreu: usou o 3.
+
+Na rede de lojas da seção 5.1, essa versão acerta **tudo**. Um teste só, pequeno, não pegaria o erro. Por isso testamos com muitos grafos sorteados.
+:::
+
+3. Uma rota é **crítica** se o cancelamento dela deixa dois aeroportos sem nenhuma ligação, nem com conexões. Escreva `rotas_criticas(grafo)`. Quantas há na malha? Quantas delas não são a única rota de um aeroporto?
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Retire uma ligação por vez e veja se as pontas continuam ligadas. Depois, ponha-a de volta:
+
+```python
+def rotas_criticas(grafo):
+    copia = {u: grafo[u].copy() for u in grafo}
+    criticas = []
+    for u, v, peso in listar_arestas(grafo):
+        del copia[u][v], copia[v][u]
+        if v not in busca_em_largura(copia, u)[0]:
+            criticas.append((u, v))
+        copia[u][v] = copia[v][u] = peso
+    return criticas
+
+criticas = rotas_criticas(malha)
+print(len(criticas))
+print([(u, v) for u, v in criticas if len(malha[u]) > 1 and len(malha[v]) > 1])
+```
+
+```
+38
+[('BSB', 'MQH'), ('CDJ', 'RDC'), ('GRP', 'MQH'), ('GRP', 'SXO'), ('MAB', 'RDC'), ('MAO', 'TFF')]
+```
+
+São uma busca por aresta: O(m(n + m)), em média. Uma busca em profundidade com mais anotações acha todas em O(n + m). Em grafos, essas arestas se chamam **pontes**, e a NetworkX traz `nx.bridges`.
+
+Dá para economizar sem algoritmo novo: toda ponte está em **qualquer** árvore geradora, porque sem ela o grafo não seria conexo. Basta testar as 121 rotas que o `kruskal` devolveu.
+:::
+
+4. Uma empresa com funcionários em Manaus, Recife, Porto Alegre e Cuiabá vai fazer uma reunião. Escreva `melhor_sede(cidades, siglas, matriz)`, que devolve o aeroporto com a menor soma das distâncias até as quatro. Responda em voos e em quilômetros. A sede pode ser qualquer aeroporto.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+```python
+def melhor_sede(cidades, siglas, matriz):
+    colunas = [siglas.index(c) for c in cidades]
+    somas = [(sum(linha[j] for j in colunas), v)
+             for linha, v in zip(matriz, siglas)]
+    return min(somas)
+
+funcionarios = ["MAO", "REC", "POA", "CGB"]
+for matriz in [em_voos, em_km]:
+    soma, sede = melhor_sede(funcionarios, siglas, matriz)
+    print(cidade[sede], soma)
+```
+
+```
+Brasília 4
+Brasília 6085
+```
+
+Em voos, há um **empate**: também somam 4 os aeroportos de Confins, do Galeão, de Guarulhos e de Campinas. O `min` ficou com a primeira sigla em ordem alfabética. Os quilômetros desempatam.
+
+Com a matriz pronta, cada consulta custa O(n) para quatro pessoas. Se fosse uma só reunião, bastariam quatro buscas, uma a partir de cada funcionário: como a malha não tem direção, a distância de ida é a de volta. A matriz compensa quando as perguntas são muitas.
+:::
+
+5. E se só interessa **se** há caminho, e não quanto custa? Troque os números por `True` e `False` e escreva `alcance(grafo)`, que devolve a matriz. Use-a para contar, em `voos`, quantos pares (u, v) têm ida mas não têm volta.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Há caminho de i até j se já havia, ou se há de i até k **e** de k até j:
+
+```python
+def alcance(grafo):
+    vertices, pesos = criar_matriz(grafo)
+    n = len(vertices)
+    chega = [[i == j or pesos[i][j] is not None for j in range(n)]
+             for i in range(n)]
+    for k in range(n):
+        for i in range(n):
+            if chega[i][k]:
+                for j in range(n):
+                    chega[i][j] = chega[i][j] or chega[k][j]
+    return vertices, chega
+
+_, chega = alcance(voos)
+n = len(chega)
+print(sum(chega[i][j] and not chega[j][i] for i in range(n) for j in range(n)))
+```
+
+```
+1154
+```
+
+Este é o algoritmo que Warshall publicou, e o resultado se chama **fecho transitivo**. Dois vértices estão no mesmo componente forte quando `chega[i][j]` e `chega[j][i]` são verdadeiros. Para achar os componentes, porém, `componentes_fortes` custa O(n + m), e não O(n³).
+:::
+
+6. **Desafio.** Uma companhia vai abrir **uma** rota a partir de Brasília, para um aeroporto que ainda não tem voo direto de lá. Que destino mais reduz a soma dos voos entre todos os pares? Recalcular o Floyd-Warshall para cada candidato custaria O(n³) por vez. Encontre um jeito de testar cada um em O(n²), a partir da matriz pronta.
+
+::: {.callout-tip collapse="true"}
+## Resposta
+Com uma ligação nova entre a e b, o melhor caminho de i até j ou não a usa, ou a usa **uma** vez, em um dos dois sentidos. São três opções, e as distâncias necessárias já estão na matriz:
+
+```python
+def soma_com_nova(matriz, a, b):
+    soma = 0
+    for linha in matriz:
+        por_ab, por_ba = linha[a] + 1, linha[b] + 1
+        for j, atual in enumerate(linha):
+            soma += min(atual, por_ab + matriz[b][j], por_ba + matriz[a][j])
+    return soma
+
+bsb = siglas.index("BSB")
+antes = sum(map(sum, em_voos))
+ganhos = sorted(((antes - soma_com_nova(em_voos, bsb, b), cidade[v])
+                 for b, v in enumerate(siglas) if em_voos[bsb][b] > 1),
+                reverse=True)
+print(antes, ganhos[:3])
+```
+
+```
+44240 [(946, 'Santa Terezinha'), (944, 'São Félix do Araguaia'), (882, 'Santana do Araguaia')]
+```
+
+Ganha **Santa Terezinha**, no fim da sequência de escalas que sai de Brasília, e a vantagem sobre São Félix do Araguaia é mínima. A viagem de oito voos cairia para cinco.
+
+O mesmo raciocínio atualiza uma matriz de distâncias quando uma rua nova é aberta. Quando uma rua **fecha**, não há atalho parecido: os caminhos que passavam por ela precisam ser refeitos.
+
+O resultado também mostra o limite do modelo. Ele trata todos os pares como igualmente importantes, e nenhuma companhia decide assim. Faltam os passageiros, que os dados não trazem.
+:::
+
+## Resumo
+
+- Antes do algoritmo, defina o grafo: o que são os vértices, as arestas, a direção e o peso. O peso precisa medir o que a pergunta quer.
+- A pergunta aponta o algoritmo: ordem, grupos, rede mais barata, caminho a partir de uma origem ou distâncias entre todos os pares.
+- **Floyd-Warshall** libera um vértice intermediário por vez e, para cada par, testa se vale a pena passar por ele. O laço de k é o de **fora**.
+- `floyd_warshall` devolve os vértices e a matriz de distâncias, com `None` onde não há caminho, ou só `None`, se há ciclo negativo, que aparece como um número negativo na diagonal.
+- O tempo é O(n³), e a memória, O(n²). Em grafos grandes e esparsos, um `dijkstra` por origem é melhor.
+- Dados reais têm defeitos. Confira antes de usar, decida o que fazer e **escreva** a decisão.
+- A NetworkX traz todos estes algoritmos. Passe os pesos com `add_weighted_edges_from` e confira se a função os usa.

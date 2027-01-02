@@ -30,9 +30,10 @@ aulas/aula-NN/
   notebook.ipynb          notebook da aula, quando houver
 exercicios/               página dos exercícios
 projeto/                  enunciado do projeto final
+dados/                    dados reais usados no livro, com a fonte e a licença
 simuladores/              simuladores interativos usados no livro (HTML, CSS e JavaScript, sem dependências)
 recursos/                 estilos do site e dos slides, capa e fundos
-scripts/                  geração da capa, dos fundos, das figuras do livro, dos slides em PDF e do livro em PDF; medições das seções 3.3 e 3.4
+scripts/                  geração da capa, dos fundos, das figuras do livro, dos slides em PDF e do livro em PDF; medições das seções 3.3 e 3.4; dados da 6.4
 DECISOES.md               registro das decisões da disciplina
 .github/workflows/        publicação automática do site
 ```
@@ -324,6 +325,20 @@ simuladores/arvore-geradora.html?etapa=kruskal&grafo=sorteado&semente=5&previsao
 - `grafo`: `fibra`, `lojas` (não conexo) ou `sorteado`, que usa `semente` e é sempre conexo
 - `origem`: o nome do vértice, só para o Prim; sem ele, o primeiro
 
+### Simulador do algoritmo de Floyd-Warshall
+
+O simulador é usado na seção 6.4. Mostra o grafo e a matriz de distâncias, com a linha e a coluna do vértice liberado em destaque. O aluno prevê quem chega a esse vértice, o que acontece com cada par e o que a diagonal diz:
+
+```
+simuladores/floyd-warshall.html?grafo=sorteado&semente=3&previsao=passo
+```
+
+- `grafo`: `fretes`, `ciclo` (com um ciclo negativo) ou `sorteado`, que usa `semente` e tem ciclo negativo em cerca de um terço das vezes
+
+### Dados da seção 6.4
+
+`dados/aeroportos.csv` e `dados/rotas.csv` vêm do OpenFlights e são preparados por `scripts/preparar_voos.py`. A fonte e a licença estão em [dados/LEIA-ME.md](dados/LEIA-ME.md). Duas figuras da seção leem esses arquivos.
+
 ### Criar outro simulador
 
 A navegação, as perguntas, o resumo e o desenho de árvores e de grafos ficam em `simuladores/comum.js`, e o estilo, em `simuladores/comum.css`. O comentário no início de `comum.js` descreve o que cada simulador precisa oferecer. Use `percursos.js` e `percursos.html` como modelo.
@@ -381,4 +396,4 @@ Em **Settings → Pages**, escolha **Source: GitHub Actions**. Depois disso, cad
 
 ## Licença
 
-O código está sob a licença MIT (ver [LICENSE](LICENSE)).
+O código está sob a licença MIT (ver [LICENSE](LICENSE)). Os dados da pasta `dados/` seguem a Open Database License (ver [dados/LEIA-ME.md](dados/LEIA-ME.md)).

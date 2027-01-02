@@ -8,6 +8,7 @@ project:
     - "!DECISOES.md"
   resources:
     - simuladores/
+    - dados/
 
 lang: pt-BR
 

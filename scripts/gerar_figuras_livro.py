@@ -7,6 +7,7 @@ As figuras têm fundo claro próprio, para funcionarem no modo claro, no modo
 escuro e no PDF. O texto usa DejaVu Sans Mono, que já vem com o Typst do Quarto.
 Só usa a biblioteca padrão.
 """
+import csv
 import math
 import random
 from html import escape
@@ -1455,6 +1456,133 @@ def grupos_de_clientes():
     f.salvar("6-3-grupos.svg")
 
 
+DADOS = Path(__file__).resolve().parent.parent / "dados"
+
+
+def malha_aerea(f, x0=40, y0=30, escala=18.5):
+    """Desenha todas as ligações e devolve o lugar e o número de rotas de cada aeroporto."""
+    with open(DADOS / "aeroportos.csv", encoding="utf-8") as arquivo:
+        lugar = {a["sigla"]: (round(x0 + (float(a["longitude"]) + 73) * escala, 1),
+                              round(y0 + (3.2 - float(a["latitude"])) * escala, 1))
+                 for a in csv.DictReader(arquivo)}
+    with open(DADOS / "rotas.csv", encoding="utf-8") as arquivo:
+        ligacoes = sorted({tuple(sorted((r["origem"], r["destino"]))) for r in csv.DictReader(arquivo)})
+    grau = dict.fromkeys(lugar, 0)
+    for u, v in ligacoes:
+        f.linha(*lugar[u], *lugar[v], "#d9c3ca", 0.7, seta=False)
+        grau[u] += 1
+        grau[v] += 1
+    return lugar, grau
+
+
+def aeroportos(f, lugar, grau, destaque=()):
+    for v, (x, y) in lugar.items():
+        raio = round(2 + grau[v] ** 0.5, 1)
+        f.partes.append(f'<circle cx="{x}" cy="{y}" r="{raio}" fill="{DESTAQUE if v in destaque else CELULA}" '
+                        f'stroke="{TINTA}" stroke-width="1"/>')
+
+
+def rotulo(f, x, y, conteudo, ancora="start", tamanho=14):
+    """Texto com contorno claro, legível por cima das linhas."""
+    f.partes.append(f'<text x="{x}" y="{y}" font-size="{tamanho}" fill="{TINTA}" text-anchor="{ancora}" '
+                    f'font-weight="bold" stroke="{FUNDO}" stroke-width="5" paint-order="stroke">{escape(conteudo)}</text>')
+
+
+def trajeto(f, lugar, siglas, tracejado=False):
+    for u, v in zip(siglas, siglas[1:]):
+        f.linha(*lugar[u], *lugar[v], VINHO, 3, seta=False, tracejado=tracejado)
+
+
+def mapa_dos_voos():
+    f = Figura(830, 700, "As ligações aéreas do Brasil em junho de 2014 e a viagem de oito voos")
+    lugar, grau = malha_aerea(f)
+    viagem = ("CMP", "CDJ", "RDC", "MAB", "BSB", "MQH", "GRP", "SXO", "STZ")
+    trajeto(f, lugar, viagem)
+    aeroportos(f, lugar, grau, viagem)
+    for sigla, nome, dx, dy, ancora in (
+            ("CMP", "Santana do Araguaia", -10, 0, "end"), ("STZ", "Santa Terezinha", -10, 8, "end"),
+            ("MAB", "Marabá", 8, -8, "start"), ("BSB", "Brasília", 13, 5, "start"),
+            ("VCP", "Campinas", -13, 5, "end"), ("MAO", "Manaus", -10, -8, "end")):
+        x, y = lugar[sigla]
+        rotulo(f, x + dx, y + dy, nome, ancora)
+    f.texto(40, 640, "122 aeroportos", 15, SUAVE, "start")
+    f.texto(40, 662, "365 ligações", 15, SUAVE, "start")
+    f.salvar("6-4-mapa.svg")
+
+
+def duas_viagens():
+    f = Figura(830, 520, "Duas viagens de Rio Branco a Fernando de Noronha")
+    lugar, grau = malha_aerea(f)
+    f.partes = []  # só os lugares interessam; a malha inteira atrapalharia a leitura
+    tres, cinco = ("RBR", "BSB", "NAT", "FEN"), ("RBR", "PVH", "MAO", "FOR", "NAT", "FEN")
+    for v, (x, y) in lugar.items():
+        if y < 490:
+            f.partes.append(f'<circle cx="{x}" cy="{y}" r="2.5" fill="#d9c3ca"/>')
+    trajeto(f, lugar, tres)
+    trajeto(f, lugar, cinco[:-1], tracejado=True)
+    for v in set(tres + cinco):
+        x, y = lugar[v]
+        f.partes.append(f'<circle cx="{x}" cy="{y}" r="7" fill="{DESTAQUE if v in ("RBR", "FEN") else CELULA}" '
+                        f'stroke="{TINTA}" stroke-width="1.5"/>')
+    for sigla, nome, dx, dy, ancora in (
+            ("RBR", "Rio Branco", 0, 28, "middle"), ("PVH", "Porto Velho", -12, -6, "end"), ("MAO", "Manaus", 0, -14, "middle"),
+            ("FOR", "Fortaleza", 0, -14, "middle"), ("NAT", "Natal", 2, 26, "start"), ("FEN", "Noronha", 0, -14, "middle"),
+            ("BSB", "Brasília", 0, 28, "middle")):
+        x, y = lugar[sigla]
+        rotulo(f, x + dx, y + dy, nome, ancora)
+    f.linha(40, 450, 90, 450, VINHO, 3, seta=False)
+    f.texto(102, 455, "3 voos, 4424 km", 15, ancora="start")
+    f.linha(40, 480, 90, 480, VINHO, 3, seta=False, tracejado=True)
+    f.texto(102, 485, "5 voos, 4412 km", 15, ancora="start")
+    f.salvar("6-4-duas-viagens.svg")
+
+
+def escolha_do_algoritmo():
+    f = Figura(880, 560, "Da pergunta ao algoritmo")
+    grupos = (
+        ("Em que ordem fazer as tarefas?", (("", "ordem_topologica"),)),
+        ("Quem está ligado a quem?", (("sem direção", "componentes"), ("com direção, ida e volta", "componentes_fortes"))),
+        ("Como ligar todos gastando menos?", (("sem direção", "kruskal ou prim"),)),
+        ("Qual é o melhor caminho a partir de uma origem?", (("conta só as arestas", "busca_em_largura"),
+                                            ("soma pesos, nenhum negativo", "dijkstra"), ("há pesos negativos", "bellman_ford"))),
+        ("Qual é a distância entre todos os pares?", (("poucos vértices, ou denso", "floyd_warshall"),
+                                            ("grande e esparso", "um dijkstra por origem"))),
+    )
+    y = 24
+    for pergunta, saidas in grupos:
+        alto = 50 * len(saidas)
+        meio = y + alto / 2
+        f.caixa(20, meio - 30, 270, 60, DESTAQUE, raio=8)
+        palavras, linhas = pergunta.split(), [""]
+        for p in palavras:
+            if len(linhas[-1]) + len(p) > 28:
+                linhas.append("")
+            linhas[-1] = (linhas[-1] + " " + p).strip()
+        for k, linha in enumerate(linhas):
+            f.texto(155, meio + 5 + 20 * (k - (len(linhas) - 1) / 2), linha, 14.5)
+        for k, (condicao, nome) in enumerate(saidas):
+            ys = y + 25 + 50 * k
+            f.linha(290, meio, 340, ys, seta=False)
+            f.linha(340, ys, 622, ys)
+            f.texto(478, ys - 7, condicao, 14, SUAVE)
+            f.caixa(626, ys - 19, 234, 38, CELULA, raio=8)
+            f.texto(743, ys + 5, nome, 15, negrito=True)
+        y += alto + 16
+    f.altura = y + 6
+    f.salvar("6-4-escolha.svg")
+
+
+def intermediario():
+    f = Figura(600, 250, "Ir direto de i até j ou passar por k")
+    i, j, k = (80, 190), (520, 190), (300, 60)
+    for (a, b), conteudo, x, y in (((i, j), "d[i][j]", 300, 216), ((i, k), "d[i][k]", 142, 112), ((k, j), "d[k][j]", 458, 112)):
+        ligar_circulos(f, *a, *b)
+        f.texto(x, y, conteudo, 17, VINHO, negrito=True)
+    for (x, y), nome in ((i, "i"), (j, "j"), (k, "k")):
+        f.circulo(x, y, nome, DESTAQUE if nome == "k" else CELULA)
+    f.salvar("6-4-intermediario.svg")
+
+
 def quatro_arvores():
     """Para classificar na oficina da aula 18, sem fatores nem índices."""
     f = Figura(860, 330, "Quatro árvores com os códigos 10, 20, 30, 40 e 60, para classificar")
@@ -1510,6 +1638,7 @@ if __name__ == "__main__":
                      dois_caminhos, relaxamento, fechados_e_abertos, arvore_de_caminhos, peso_negativo,
                      grafo_dos_fretes, rodadas_do_caminho, ciclo_negativo,
                      arvore_da_fibra, corte_da_fibra, conjuntos_disjuntos, duas_arvores_da_fibra, grupos_de_clientes,
+                     mapa_dos_voos, duas_viagens, escolha_do_algoritmo, intermediario,
                      quatro_arvores, avl_da_revisao):
         desenhar()
     print("Figuras em", SAIDA)
